@@ -471,7 +471,7 @@ function sortVersionsDesc(versions) {
     return [...versions].sort((a, b) => {
         const ap = a.split('.').map(Number);
         const bp = b.split('.').map(Number);
-        for (let i = 0; i < Math.max(ap.length, bp.length); i++) {
+        for (let i = 0; i < Math.max(ap.length, bp.length); i += 1) {
             const diff = (bp[i] || 0) - (ap[i] || 0);
             if (diff !== 0) {return diff;}
         }
@@ -6190,7 +6190,7 @@ function compareSemver(current, latest) {
     if (!current || !latest) {return 0;}
     const a = current.split('.').map(Number);
     const b = latest.split('.').map(Number);
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 3; i += 1) {
         if ((a[i] || 0) < (b[i] || 0)) {return -1;}
         if ((a[i] || 0) > (b[i] || 0)) {return 1;}
     }
@@ -7107,11 +7107,11 @@ function FilterDrawer({
         let sc4sOnly = 0;
         src.forEach((p) => {
             if (!p.addon) {
-                if (p.sc4s_supported) { sc4sOnly++; } else { standalone++; }
+                if (p.sc4s_supported) { sc4sOnly += 1; } else { standalone += 1; }
                 return;
             }
             if (!map[p.addon]) {map[p.addon] = { label: resolveLabel(p.addon_splunkbase_uid, p.addon_label, p.addon, splunkbaseData), folder: p.addon, uid: p.addon_splunkbase_uid || '', count: 0 };}
-            map[p.addon].count++;
+            map[p.addon].count += 1;
         });
         const entries = Object.entries(map)
             .sort((a, b) => b[1].count - a[1].count || a[1].label.localeCompare(b[1].label));
@@ -8710,15 +8710,15 @@ function SCANProductsPage() {
     const crossCutLabels = { soar: 1, alert_actions: 1, secure_networking: 1, secops: 1, itops: 1, sc4s: 1, netflow: 1 };
     const activeFilterCount = useMemo(() => {
         let count = 0;
-        if (selectedCategory && crossCutLabels[selectedCategory]) {count++;}
-        if (supportLevelFilter.length > 0) {count++;}
-        if (showRetired) {count++;}
-        if (showDeprecated) {count++;}
-        if (showComingSoon) {count++;}
-        if (showGtmRoadmap) {count++;}
-        if (platformFilter.length > 0) {count++;}
-        if (versionFilter.length > 0) {count++;}
-        if (selectedAddon) {count++;}
+        if (selectedCategory && crossCutLabels[selectedCategory]) {count += 1;}
+        if (supportLevelFilter.length > 0) {count += 1;}
+        if (showRetired) {count += 1;}
+        if (showDeprecated) {count += 1;}
+        if (showComingSoon) {count += 1;}
+        if (showGtmRoadmap) {count += 1;}
+        if (platformFilter.length > 0) {count += 1;}
+        if (versionFilter.length > 0) {count += 1;}
+        if (selectedAddon) {count += 1;}
         return count;
     }, [selectedCategory, supportLevelFilter, showRetired, showDeprecated, showComingSoon, showGtmRoadmap, platformFilter, versionFilter, selectedAddon]);
 
