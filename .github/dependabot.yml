@@ -10,6 +10,10 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 10
+    ignore:
+      # v8+ is ESM-only and needs ESLint 9; we are on ESLint 7
+      - dependency-name: "@babel/eslint-parser"
+        update-types: ["version-update:semver-major"]
     labels:
       - "dependencies"
     groups:
