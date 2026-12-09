@@ -46,8 +46,8 @@ When using this app:
 
 This repository uses:
 
-- **GitHub CodeQL:** Automated code scanning for common vulnerabilities
-- **Dependabot:** Continuous dependency vulnerability monitoring
+- **GitHub CodeQL:** Automated code scanning of JavaScript, Python, and GitHub Actions workflows
+- **Dependabot:** Vulnerability alerts plus weekly version updates for npm and GitHub Actions (`.github/dependabot.yml`)
 - **npm Audit:** Local package vulnerability checks
 
 Run security checks locally:

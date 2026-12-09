@@ -5,6 +5,10 @@ dist/
 # === Dependencies ===
 node_modules/
 
+# === Logs & local reports ===
+*.log
+*_validation_report.txt
+
 # === OS ===
 .DS_Store
 Thumbs.db
