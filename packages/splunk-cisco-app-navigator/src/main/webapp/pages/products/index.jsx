@@ -37,11 +37,9 @@ import Close from '@splunk/react-icons/Cross';
 import QuestionCircle from '@splunk/react-icons/QuestionCircle';
 import InfoCircle from '@splunk/react-icons/InformationCircle';
 import ChevronDown from '@splunk/react-icons/ChevronDown';
-import ChevronUp from '@splunk/react-icons/ChevronUp';
 import CylinderMagnifier from '@splunk/react-icons/CylinderMagnifier';
 import CylinderIndex from '@splunk/react-icons/CylinderIndex';
 import ForwarderHeavy from '@splunk/react-icons/ForwarderHeavy';
-import External from '@splunk/react-icons/ArrowSquareTopRight';
 import Clipboard from '@splunk/react-icons/Clipboard';
 import Code from '@splunk/react-icons/Script';
 import Search from '@splunk/react-icons/Magnifier';
@@ -59,10 +57,8 @@ import CollapsiblePanel from '@splunk/react-ui/CollapsiblePanel';
 import WaitSpinner from '@splunk/react-ui/WaitSpinner';
 import Message from '@splunk/react-ui/Message';
 import Modal from '@splunk/react-ui/Modal';
-import Card from '@splunk/react-ui/Card';
 // eslint-disable-next-line import/no-extraneous-dependencies -- Splunk UI is declared in this app's devDependencies.
 import Link from '@splunk/react-ui/Link';
-import Tooltip from '@splunk/react-ui/Tooltip';
 import { readUserTheme } from '../../common/shellTheme';
 
 // Icon mapping removed — all products now use icon_svg with letter fallback.
@@ -1255,7 +1251,7 @@ function getBestPractices(product, platformType, splunkbaseData) {
 
 // ───────────────────  INTELLIGENCE BADGES COMPONENT  ────────────────
 
-function IntelligenceBadges({ appStatus, vizAppStatus, vizApp2Status, sourcetypeInfo, sourcetypeSearchUrl, isArchived, isRoadmapCard }) {
+function IntelligenceBadges({ appStatus, sourcetypeInfo, sourcetypeSearchUrl, isArchived, isRoadmapCard }) {
     const items = [];
 
     if (isArchived) {
@@ -3359,7 +3355,7 @@ function BestPracticesModal({ open, onClose, product, platformType, splunkbaseDa
 
 // ────────────────────  LEGACY AUDIT MODAL  ───────────────────────
 
-function LegacyAuditModal({ open, onClose, legacyUids, installedApps, indexerApps, splunkbaseData, onMigrate }) {
+function LegacyAuditModal({ open, onClose, legacyUids, installedApps, indexerApps, splunkbaseData }) {
     const returnFocusRef = useRef(null);
     if (!open) {return null;}
 
@@ -3561,7 +3557,6 @@ function InfoTooltip({ placement = 'bottom', width = 500, delay = 400, content, 
             if (!wrapperRef.current) {return;}
             const r = wrapperRef.current.getBoundingClientRect();
             const vw = window.innerWidth;
-            const vh = window.innerHeight;
             const gap = 10;
             let pos;
             if (placement === 'right') {
@@ -4004,7 +3999,7 @@ function EssentialsRecommendation({ product, installedApps = {} }) {
 
 function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcetypeData, splunkbaseData, appidToUidMap, isConfigured, isComingSoon, noIntegration, platformType, onToggleConfigured, onShowBestPractices, onViewLegacy, onSetCustomDashboard, devMode, onViewConfig, showGtmRibbon = false, onEditCustom, onCloneCustom, onDeleteCustom, sharedSourcetypeMap }) {
     const {
-        product_id, display_name, version, status, description, value_proposition, vendor, tagline,
+        product_id, display_name, status, description, value_proposition, tagline,
         icon_svg, icon_emoji, learn_more_url, addon_docs_url, addon_setup_url, addon_troubleshoot_url, addon_install_url,
         addon, addon_label,
         app_viz, app_viz_label, app_viz_docs_url, app_viz_troubleshoot_url, app_viz_install_url,
@@ -4015,7 +4010,7 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
         sc4s_search_head_ta_splunkbase_id, sc4s_sourcetypes, sc4s_config_notes,
         netflow_supported, netflow_addon, netflow_addon_label,
         netflow_addon_splunkbase_id, netflow_addon_docs_url,
-        netflow_setup_url, stream_docs_url, netflow_sourcetypes, netflow_config_notes,
+        netflow_setup_url, netflow_config_notes,
         es_compatible, es_cim_data_models, escu_analytic_stories, escu_detection_count, escu_detections,
     } = product;
 
@@ -4099,7 +4094,6 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
     if (sc4s_supported && !addon) {depItems.push({ label: 'SC4S', installed: true, sc4sOnly: true });}
     if (netflow_supported) {depItems.push({ label: 'NetFlow', installed: !!netflowAddonStatus?.installed });}
     const allDeps = [...depItems];
-    const depsMissing = allDeps.filter(d => !d.installed).length;
     const hasDeps = allDeps.length > 0;
 
     // Launch handlers
@@ -4196,10 +4190,8 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
     }, [product, splunkbaseData]);
 
     const isInstalled = appStatus?.installed || vizAppStatus?.installed || vizApp2Status?.installed;
-    const hasItsi = !!itsi_content_pack;
     const hasItops = !!itsi_content_pack || !!product.ite_learn_content;
     const hasSoar = soar_connector_uids && soar_connector_uids.length > 0;
-    const hasEs = !!es_compatible;
     const hasSecops = !!es_compatible || !!product.sse_content;
     const [soarInfoOpen, setSoarInfoOpen] = useState(false);
     const [alertActionsInfoOpen, setAlertActionsInfoOpen] = useState(false);
@@ -6816,7 +6808,6 @@ function FilterDrawer({
     platformFilter, onSelectPlatform,
     versionFilter, onSelectVersion,
     splunkbaseData,
-    csvSyncStatus, csvSyncMessage, onSyncSplunkbase,
     selectedAddon, onSelectAddon,
     products, allProducts, preAddonProducts, categoryCounts,
     showFullPortfolio, versionFilterMode, onToggleVersionFilterMode,
@@ -6957,7 +6948,6 @@ function FilterDrawer({
         return entries;
     }, [preAddonProducts, splunkbaseData]);
 
-    const isCrossCutting = (cat) => ['soar', 'alert_actions', 'secure_networking', 'secops', 'itops', 'sc4s', 'netflow'].includes(cat);
     const addonTotal = (preAddonProducts || []).length;
 
     return (
@@ -7432,93 +7422,6 @@ function ActiveFilterChips({
     );
 }
 
-// ──────────────────────  ADDON  FILTER  ─────────────────────
-
-/**
- * "Powered by" filter pills — auto-derived from the product catalog.
- * Shows each unique addon with a product count.  "Standalone" catches
- * products whose addon field is empty.
- */
-function AddonFilterBar({ selectedAddon, onSelectAddon, products, splunkbaseData }) {
-    const [open, setOpen] = useState(false);
-    const ref = useRef(null);
-
-    const groups = useMemo(() => {
-        const map = {};          // addon → { label, folder, uid, count }
-        let standalone = 0;
-        let sc4sOnly = 0;
-        (products || []).forEach((p) => {
-            if (!p.addon) {
-                if (p.sc4s_supported) { sc4sOnly++; }
-                else { standalone++; }
-                return;
-            }
-            if (!map[p.addon]) {map[p.addon] = { label: resolveLabel(p.addon_splunkbase_uid, p.addon_label, p.addon, splunkbaseData), folder: p.addon, uid: p.addon_splunkbase_uid || '', count: 0 };}
-            map[p.addon].count++;
-        });
-        // Sort by count desc, then alphabetical
-        const entries = Object.entries(map)
-            .sort((a, b) => b[1].count - a[1].count || a[1].label.localeCompare(b[1].label));
-        if (sc4sOnly > 0) {entries.push(['__sc4s__', { label: 'Splunk Connect for Syslog (SC4S)', count: sc4sOnly }]);}
-        if (standalone > 0) {entries.push(['__standalone__', { label: 'Standalone', count: standalone }]);}
-        return entries;          // [[ addonId, { label, folder, uid, count }], …]
-    }, [products, splunkbaseData]);
-
-    // Close on outside click
-    useEffect(() => {
-        if (!open) {return;}
-        const handler = (e) => { if (ref.current && !ref.current.contains(e.target)) {setOpen(false);} };
-        document.addEventListener('mousedown', handler);
-        return () => document.removeEventListener('mousedown', handler);
-    }, [open]);
-
-    if (groups.length <= 1) {return null;}   // nothing to filter
-
-    const total = (products || []).length;
-    const activeLabel = selectedAddon
-        ? (groups.find(([id]) => id === selectedAddon)?.[1]?.label || 'Filter')
-        : 'All';
-    const activeCount = selectedAddon
-        ? (groups.find(([id]) => id === selectedAddon)?.[1]?.count || 0)
-        : total;
-
-    const handleSelect = (id) => {
-        onSelectAddon(selectedAddon === id ? null : id);
-        setOpen(false);
-    };
-
-    return (
-        <div className="addon-dropdown-wrap" ref={ref}>
-            <button type="button" className="addon-dropdown-trigger" onClick={() => setOpen(!open)}>
-                <span className="addon-dropdown-label">Powered by</span>
-                <span className="addon-dropdown-value">{activeLabel}</span>
-                <span className="addon-pill-count">{activeCount}</span>
-                <span className="addon-dropdown-caret">{open ? '▲' : '▼'}</span>
-            </button>
-            {open && (
-                <div className="addon-dropdown-menu">
-                    <button type="button"
-                        className={`addon-dropdown-item${!selectedAddon ? ' addon-dropdown-item-active' : ''}`}
-                        onClick={() => handleSelect(null)}
-                    >
-                        All <span className="addon-pill-count">{total}</span>
-                    </button>
-                    {groups.map(([id, g]) => (
-                        <button type="button"
-                            key={id}
-                            className={`addon-dropdown-item${selectedAddon === id ? ' addon-dropdown-item-active' : ''}`}
-                            onClick={() => handleSelect(id)}
-                            title={id === '__standalone__' ? 'Products with their own dedicated add-on' : id === '__sc4s__' ? 'Products powered exclusively by Splunk Connect for Syslog' : g.folder ? `${g.folder}${g.uid ? `  •  UID ${g.uid}` : ''}` : g.label}
-                        >
-                            {g.label} <span className="addon-pill-count">{g.count}</span>
-                        </button>
-                    ))}
-                </div>
-            )}
-        </div>
-    );
-}
-
 // ──────────────────────  PERSONA QUICK START MODAL  ────────────────────
 
 function PersonaModal({ open, onClose, onSelectPersona, products }) {
@@ -7626,19 +7529,6 @@ function CategoryFilterBar({
         return result;
     };
 
-    // Cisco official category SVG icons
-    const catIconMap = { security: 'cat-security', observability: 'cat-observability', networking: 'cat-networking', collaboration: 'cat-collaboration' };
-    const isDark = document.documentElement.classList.contains('dce-dark');
-    const renderCatIcon = (catId, active) => {
-        const svgName = catIconMap[catId];
-        if (!svgName) {return null;}
-        return React.createElement('img', {
-            src: createURL(`/static/app/${APP_ID}/icons/${svgName}.svg`),
-            alt: '',
-            className: 'csc-filter-pill-icon',
-            style: { width: '18px', height: '18px', filter: active ? (isDark ? 'brightness(0.15)' : 'brightness(0) invert(1)') : 'none', transition: 'filter 0.2s' },
-        });
-    };
     const btnStyle = () => {
         return {
             display: 'flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap',
@@ -7810,7 +7700,6 @@ function SCANProductsPage() {
     const [configViewerProductId, setConfigViewerProductId] = useState(null);
     const [techStackOpen, setTechStackOpen] = useState(false);
     const [searchBarQuery, setSearchBarQuery] = useState('');
-    const [advancedFiltersOpen, setAdvancedFiltersOpen] = useState(false);
     const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
     const [supportLevelFilter, setSupportLevelFilter] = useState(_savedFilters.supportLevelFilter || []);
     const [showRetired, setShowRetired] = useState(_savedFilters.showRetired || false);
@@ -7822,7 +7711,7 @@ function SCANProductsPage() {
     });
     const [splunkbaseData, setSplunkbaseData] = useState({});    // uid → { version_compatibility, product_compatibility, app_version, title, appid }
     const [appidToUidMap, setAppidToUidMap] = useState({});      // appid (folder name) → uid (for legacy/prereq/community app lookups)
-    const [splunkbaseLoaded, setSplunkbaseLoaded] = useState(false);
+    const [, setSplunkbaseLoaded] = useState(false);
     const [csvSyncStatus, setCsvSyncStatus] = useState(null);    // null | 'syncing' | 'success' | 'error'
     const [csvSyncMessage, setCsvSyncMessage] = useState('');
     const [platformFilter, setPlatformFilter] = useState(_savedFilters.platformFilter || []);    // [] | ['Splunk Cloud'] | ...
@@ -9407,7 +9296,7 @@ function SCANProductsPage() {
                                 <button type="button" className="csc-issues-panel-close" onClick={() => setIssuesPanelOpen(false)} title="Close">{'\u2715'}</button>
                             </div>
                             <div className="csc-issues-panel-body">
-                                {issues.map((issue, idx) => (
+                                {issues.map(issue => (
                                     <div key={`${issue.product.product_id}-${issue.type}`} className={`csc-issue-row csc-issue-row--${issue.severity}`}>
                                         <span className="csc-issue-severity-icon">
                                             {issue.severity === 'critical' ? '\u26D4' : issue.severity === 'warning' ? '\u26A0' : '\u2139\uFE0F'}

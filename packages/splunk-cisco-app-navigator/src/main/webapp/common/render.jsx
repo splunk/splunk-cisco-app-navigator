@@ -1,6 +1,5 @@
 import layout from '@splunk/react-page';
 import { getUserTheme } from '@splunk/splunk-utils/themes';
-import React from 'react';
 
 export function renderAsPage(PageComponent) {
     getUserTheme()
