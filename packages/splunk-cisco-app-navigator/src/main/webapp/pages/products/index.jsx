@@ -1,4 +1,4 @@
-import { readUserTheme } from '../../common/shellTheme';
+/* global SCAN_DEPENDENCY_VERSIONS:readonly, SCAN_BUILD_HASH:readonly */
 /**
  * Splunk Cisco App Navigator — Products Page ("The Glass Pane")
  *
@@ -38,11 +38,9 @@ import Close from '@splunk/react-icons/Cross';
 import QuestionCircle from '@splunk/react-icons/QuestionCircle';
 import InfoCircle from '@splunk/react-icons/InformationCircle';
 import ChevronDown from '@splunk/react-icons/ChevronDown';
-import ChevronUp from '@splunk/react-icons/ChevronUp';
 import CylinderMagnifier from '@splunk/react-icons/CylinderMagnifier';
 import CylinderIndex from '@splunk/react-icons/CylinderIndex';
 import ForwarderHeavy from '@splunk/react-icons/ForwarderHeavy';
-import External from '@splunk/react-icons/ArrowSquareTopRight';
 import Clipboard from '@splunk/react-icons/Clipboard';
 import Code from '@splunk/react-icons/Script';
 import Search from '@splunk/react-icons/Magnifier';
@@ -60,10 +58,16 @@ import CollapsiblePanel from '@splunk/react-ui/CollapsiblePanel';
 import WaitSpinner from '@splunk/react-ui/WaitSpinner';
 import Message from '@splunk/react-ui/Message';
 import Modal from '@splunk/react-ui/Modal';
-import Card from '@splunk/react-ui/Card';
 // eslint-disable-next-line import/no-extraneous-dependencies -- Splunk UI is declared in this app's devDependencies.
 import Link from '@splunk/react-ui/Link';
-import Tooltip from '@splunk/react-ui/Tooltip';
+import { readUserTheme } from '../../common/shellTheme';
+
+// Icon mapping removed — all products now use icon_svg with letter fallback.
+
+// ─────────────────  STATIC PRODUCT CATALOG  ─────────────────
+// Generated at build time from products.conf by bin/generate-catalog.js.
+// To add/edit products, update products.conf and rebuild.
+import { PRODUCT_CATALOG } from './productCatalog.generated';
 
 // ─────────────────────────────  CONSTANTS  ─────────────────────────────
 
@@ -216,13 +220,6 @@ const GTM_PILLAR_LABELS = {
     5: 'Pillar 5: Industrial / OT',
 };
 
-// Icon mapping removed — all products now use icon_svg with letter fallback.
-
-// ─────────────────  STATIC PRODUCT CATALOG  ─────────────────
-// Generated at build time from products.conf by bin/generate-catalog.js.
-// To add/edit products, update products.conf and rebuild.
-import { PRODUCT_CATALOG } from './productCatalog.generated';
-
 // ─────────────────────────────  HELPERS  ─────────────────────────────
 
 function getConfiguredIds() {
@@ -283,7 +280,7 @@ function splunkFetch(url, options = {}) {
 }
 
 function csvToArray(val) {
-    if (!val) return [];
+    if (!val) {return [];}
     return val.split(',').map(s => s.trim()).filter(Boolean);
 }
 
@@ -325,7 +322,7 @@ function uniqueProductsById(productList, source = 'catalog') {
  * false positives like "enterprise" matching a query of "ise".
  */
 function keywordMatchesQuery(keyword, query) {
-    if (keyword === query) return true;
+    if (keyword === query) {return true;}
     const re = new RegExp(`(?:^|[\\s,\\-_/])${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:$|[\\s,\\-_/])`, 'i');
     return re.test(keyword);
 }
@@ -337,13 +334,13 @@ function keywordMatchesQuery(keyword, query) {
 function productMatchesSearch(p, q) {
     if (p.essentials_dashboards?.length && ESSENTIALS_NAME.toLowerCase().includes(q)) { return true; }
     const nameField = `${p.display_name} ${p.vendor} ${p.product_id}`.toLowerCase();
-    if (nameField.includes(q)) return true;
+    if (nameField.includes(q)) {return true;}
     const als = (p.aliases || []).map(a => a.toLowerCase());
-    if (als.some(a => a.includes(q) || q.includes(a))) return true;
+    if (als.some(a => a.includes(q) || q.includes(a))) {return true;}
     const kws = (p.keywords || []).map(k => k.toLowerCase());
-    if (kws.some(k => k === q || keywordMatchesQuery(k, q))) return true;
+    if (kws.some(k => k === q || keywordMatchesQuery(k, q))) {return true;}
     const sts = (p.sourcetypes || []).map(s => s.toLowerCase());
-    if (sts.some(s => s === q || s.includes(q))) return true;
+    if (sts.some(s => s === q || s.includes(q))) {return true;}
     return false;
 }
 
@@ -355,7 +352,7 @@ const CISCO_PRODUCT_DIRECTORY_URL = 'https://www.cisco.com/site/us/en/products/i
  * e.g. 7404 → "https://splunkbase.splunk.com/app/7404"
  */
 function generateSplunkbaseUrl(uid) {
-    if (!uid) return '';
+    if (!uid) {return '';}
     return `https://splunkbase.splunk.com/app/${uid}`;
 }
 
@@ -364,7 +361,7 @@ function generateSplunkbaseUrl(uid) {
  * e.g. "https://splunkbase.splunk.com/app/7404" → "7404"
  */
 function extractSplunkbaseUid(url) {
-    if (!url) return null;
+    if (!url) {return null;}
     const m = url.match(/\/app\/(\d+)/);
     return m ? m[1] : null;
 }
@@ -375,9 +372,9 @@ function extractSplunkbaseUid(url) {
  */
 function getProductUids(product) {
     const uids = new Set();
-    if (product.addon_splunkbase_uid) uids.add(String(product.addon_splunkbase_uid));
-    if (product.app_viz_splunkbase_uid) uids.add(String(product.app_viz_splunkbase_uid));
-    if (product.app_viz_2_splunkbase_uid) uids.add(String(product.app_viz_2_splunkbase_uid));
+    if (product.addon_splunkbase_uid) {uids.add(String(product.addon_splunkbase_uid));}
+    if (product.app_viz_splunkbase_uid) {uids.add(String(product.app_viz_splunkbase_uid));}
+    if (product.app_viz_2_splunkbase_uid) {uids.add(String(product.app_viz_2_splunkbase_uid));}
     return [...uids];
 }
 
@@ -391,19 +388,19 @@ function getAllProductUids(product, appidToUidMap) {
     mainUids.forEach(uid => uids.add(uid));
     
     // Add legacy, legacy viz, and community UIDs directly
-    (product.legacy_uids || []).forEach(uid => { if (uid) uids.add(String(uid)); });
-    (product.legacy_viz_uids || []).forEach(uid => { if (uid) uids.add(String(uid)); });
-    (product.community_uids || []).forEach(uid => { if (uid) uids.add(String(uid)); });
+    (product.legacy_uids || []).forEach(uid => { if (uid) {uids.add(String(uid));} });
+    (product.legacy_viz_uids || []).forEach(uid => { if (uid) {uids.add(String(uid));} });
+    (product.community_uids || []).forEach(uid => { if (uid) {uids.add(String(uid));} });
 
     // Also resolve addon/viz app folder names to UIDs via the lookup map
     const appFolders = [];
-    if (product.addon) appFolders.push(product.addon);
-    if (product.app_viz) appFolders.push(product.app_viz);
-    if (product.app_viz_2) appFolders.push(product.app_viz_2);
+    if (product.addon) {appFolders.push(product.addon);}
+    if (product.app_viz) {appFolders.push(product.app_viz);}
+    if (product.app_viz_2) {appFolders.push(product.app_viz_2);}
     if (appidToUidMap) {
         appFolders.forEach(folder => {
             const uid = appidToUidMap[folder];
-            if (uid) uids.add(String(uid));
+            if (uid) {uids.add(String(uid));}
         });
     }
     
@@ -426,7 +423,7 @@ function getAllProductUids(product, appidToUidMap) {
  * filter values, allowing the caller to skip Splunkbase lookups.
  */
 function sc4sCoversFilter(product, platformFilter) {
-    if (!product.sc4s_supported) return false;
+    if (!product.sc4s_supported) {return false;}
     return platformFilter.some(pf => {
         const lc = pf.toLowerCase();
         return lc.includes('cloud') || lc.includes('enterprise');
@@ -444,20 +441,26 @@ function resolveLabel(uid, staticLabel, folderName, splunkbaseData) {
 }
 
 function productSupportsVersions(product, versions, splunkbaseData, appidToUidMap) {
-    if (product.sc4s_supported) return true;
+    if (product.sc4s_supported) {return true;}
     const uidSupports = (uid) => {
         const entry = splunkbaseData[uid];
-        if (!entry || !entry.version_compatibility) return false;
+        if (!entry || !entry.version_compatibility) {return false;}
         const supported = entry.version_compatibility.split(/[|,]/).map(v => v.trim());
         return versions.some(vf => supported.includes(vf));
     };
     // If product has an addon, the addon MUST support the version
-    const addonUid = product.addon_splunkbase_uid ? String(product.addon_splunkbase_uid)
-        : (appidToUidMap && product.addon ? appidToUidMap[product.addon] : null);
-    if (addonUid) return uidSupports(addonUid);
+    let addonUid;
+    if (product.addon_splunkbase_uid) {
+        addonUid = String(product.addon_splunkbase_uid);
+    } else if (appidToUidMap && product.addon) {
+        addonUid = appidToUidMap[product.addon];
+    } else {
+        addonUid = null;
+    }
+    if (addonUid) {return uidSupports(addonUid);}
     // No addon — check all other UIDs (viz apps, community apps, etc.)
     const uids = getAllProductUids(product, appidToUidMap);
-    if (uids.length === 0) return true; // no Splunkbase apps = pass through (e.g. SC4S-only)
+    if (uids.length === 0) {return true;} // no Splunkbase apps = pass through (e.g. SC4S-only)
     return uids.some(uid => uidSupports(uid));
 }
 
@@ -469,9 +472,9 @@ function sortVersionsDesc(versions) {
     return [...versions].sort((a, b) => {
         const ap = a.split('.').map(Number);
         const bp = b.split('.').map(Number);
-        for (let i = 0; i < Math.max(ap.length, bp.length); i++) {
+        for (let i = 0; i < Math.max(ap.length, bp.length); i += 1) {
             const diff = (bp[i] || 0) - (ap[i] || 0);
-            if (diff !== 0) return diff;
+            if (diff !== 0) {return diff;}
         }
         return 0;
     });
@@ -490,7 +493,7 @@ async function loadProductsFromConf() {
         const c = entry.content || {};
         const d = c.disabled;
         const isDisabled = d === true || d === "true" || d === "1" || d === 1;
-        const name = entry.name;
+        const {name} = entry;
         const laUids   = csvToArray(c.legacy_uids);
         const lvUids   = csvToArray(c.legacy_viz_uids);
         const caUids   = csvToArray(c.community_uids);
@@ -594,10 +597,10 @@ async function loadProductsFromConf() {
  * Check a single Splunk app: installed? version? update available?
  */
 async function checkAppStatus(appId) {
-    if (!appId) return { installed: false, version: null, updateVersion: null, disabled: false, visible: false };
+    if (!appId) {return { installed: false, version: null, updateVersion: null, disabled: false, visible: false };}
     try {
         const res = await splunkFetch(`${APPS_LOCAL_ENDPOINT}/${encodeURIComponent(appId)}?output_mode=json`);
-        if (!res.ok) return { installed: false, version: null, updateVersion: null, disabled: false, visible: false };
+        if (!res.ok) {return { installed: false, version: null, updateVersion: null, disabled: false, visible: false };}
         const data = await res.json();
         const c = data.entry?.[0]?.content || {};
         return {
@@ -617,9 +620,9 @@ async function checkAppStatus(appId) {
  * e.g. 1234 → "1.2K", 2500000 → "2.5M", 45 → "45"
  */
 function formatCount(n) {
-    if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, '') + 'B';
-    if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
-    if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+    if (n >= 1e9) {return `${(n / 1e9).toFixed(1).replace(/\.0$/, '')  }B`;}
+    if (n >= 1e6) {return `${(n / 1e6).toFixed(1).replace(/\.0$/, '')  }M`;}
+    if (n >= 1e3) {return `${(n / 1e3).toFixed(1).replace(/\.0$/, '')  }K`;}
     return String(n);
 }
 
@@ -631,16 +634,16 @@ function formatCount(n) {
 function collectReferencedUids(productList) {
     const uids = new Set();
     for (const p of productList) {
-        if (p.addon_splunkbase_uid) uids.add(String(p.addon_splunkbase_uid));
-        if (p.app_viz_splunkbase_uid) uids.add(String(p.app_viz_splunkbase_uid));
-        if (p.app_viz_2_splunkbase_uid) uids.add(String(p.app_viz_2_splunkbase_uid));
-        if (p.sc4s_search_head_ta_splunkbase_id) uids.add(String(p.sc4s_search_head_ta_splunkbase_id));
-        if (p.netflow_addon_splunkbase_id) uids.add(String(p.netflow_addon_splunkbase_id));
-        (p.legacy_uids || []).forEach(u => { if (u) uids.add(String(u)); });
-        (p.legacy_viz_uids || []).forEach(u => { if (u) uids.add(String(u)); });
-        (p.community_uids || []).forEach(u => { if (u) uids.add(String(u)); });
-        (p.alert_action_uids || []).forEach(u => { if (u) uids.add(String(u)); });
-        (p.soar_connector_uids || []).forEach(u => { if (u) uids.add(String(u)); });
+        if (p.addon_splunkbase_uid) {uids.add(String(p.addon_splunkbase_uid));}
+        if (p.app_viz_splunkbase_uid) {uids.add(String(p.app_viz_splunkbase_uid));}
+        if (p.app_viz_2_splunkbase_uid) {uids.add(String(p.app_viz_2_splunkbase_uid));}
+        if (p.sc4s_search_head_ta_splunkbase_id) {uids.add(String(p.sc4s_search_head_ta_splunkbase_id));}
+        if (p.netflow_addon_splunkbase_id) {uids.add(String(p.netflow_addon_splunkbase_id));}
+        (p.legacy_uids || []).forEach(u => { if (u) {uids.add(String(u));} });
+        (p.legacy_viz_uids || []).forEach(u => { if (u) {uids.add(String(u));} });
+        (p.community_uids || []).forEach(u => { if (u) {uids.add(String(u));} });
+        (p.alert_action_uids || []).forEach(u => { if (u) {uids.add(String(u));} });
+        (p.soar_connector_uids || []).forEach(u => { if (u) {uids.add(String(u));} });
     }
     uids.delete('');
     return [...uids].sort();
@@ -654,7 +657,7 @@ function collectReferencedUids(productList) {
  */
 function buildSplunkbaseLookupSPL(productList) {
     const uids = collectReferencedUids(productList);
-    if (uids.length === 0) return null;
+    if (uids.length === 0) {return null;}
     const whereClause = uids.map(u => `uid=${u}`).join(' OR ');
     return `| inputlookup scan_splunkbase_apps where ${whereClause} | fields uid appid version_compatibility product_compatibility app_version title archive_status`;
 }
@@ -669,8 +672,8 @@ function sourcetypePatternToRegex(pattern) {
 }
 
 function sourcetypeMatchesPattern(sourcetype, pattern) {
-    if (!sourcetype || !pattern) return false;
-    if (!String(pattern).includes('*')) return sourcetype === pattern;
+    if (!sourcetype || !pattern) {return false;}
+    if (!String(pattern).includes('*')) {return sourcetype === pattern;}
     return sourcetypePatternToRegex(pattern).test(sourcetype);
 }
 
@@ -680,7 +683,7 @@ function sourcetypeMatchesAnyPattern(sourcetype, patterns) {
 
 function catalogSourcetypeHasFlow(catalogSourcetype, sourcetypeInfo) {
     const matchedCatalogSTs = sourcetypeInfo?.matchedCatalogSTs || [];
-    if (matchedCatalogSTs.includes(catalogSourcetype)) return true;
+    if (matchedCatalogSTs.includes(catalogSourcetype)) {return true;}
     return (sourcetypeInfo?.matchedSTs || []).some(st => sourcetypeMatchesPattern(st, catalogSourcetype));
 }
 
@@ -703,7 +706,7 @@ function buildSourcetypeMatchRegex(patterns) {
 
 function buildSourcetypeMetadataSPL(sourcetypes) {
     const pattern = buildSourcetypeMatchRegex(sourcetypes);
-    if (!pattern) return null;
+    if (!pattern) {return null;}
     const splPattern = pattern.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
     return `| metadata type=sourcetypes index=* | where match(sourcetype, "${splPattern}") | convert ctime(*Time) | table sourcetype recentTime firstTime lastTime totalCount | eventstats sum(totalCount) as GrandTotal | sort - totalCount`;
 }
@@ -965,7 +968,7 @@ async function detectAllSourcetypeData(products, onDiagnostic = () => {}) {
  */
 async function detectIndexerTierApps() {
     const csrf = getCSRFToken();
-    if (!csrf) return null;
+    if (!csrf) {return null;}
     try {
         // The subsearch filters to servers that are BOTH "indexer" AND "search_peer".
         // On standalone the local server has "indexer" but NOT "search_peer", so the
@@ -986,11 +989,11 @@ async function detectIndexerTierApps() {
             body: `search=${encodeURIComponent(spl)}&output_mode=json&exec_mode=normal&count=0&timeout=120`,
         });
         if (!dispatchRes.ok) {
-            console.warn('[SCAN] Indexer tier detection dispatch failed (HTTP ' + dispatchRes.status + ')');
+            console.warn(`[SCAN] Indexer tier detection dispatch failed (HTTP ${  dispatchRes.status  })`);
             return null;
         }
         const dispatchData = await dispatchRes.json();
-        const sid = dispatchData.sid;
+        const {sid} = dispatchData;
         if (!sid) { console.warn('[SCAN] Indexer tier detection: no SID returned'); return null; }
 
         // Poll for completion
@@ -1001,18 +1004,18 @@ async function detectIndexerTierApps() {
         while (Date.now() - start < maxWait) {
             await new Promise(r => setTimeout(r, 2000));
             const statusRes = await splunkFetch(statusUrl);
-            if (!statusRes.ok) break;
+            if (!statusRes.ok) {break;}
             const statusData = await statusRes.json();
             const state = statusData.entry?.[0]?.content?.dispatchState;
-            if (state === 'DONE' || state === 'FINALIZED') break;
+            if (state === 'DONE' || state === 'FINALIZED') {break;}
             if (state === 'FAILED') { console.warn('[SCAN] Indexer tier detection search failed'); return null; }
         }
 
         const res = await splunkFetch(resultsUrl);
-        if (!res.ok) { console.warn('[SCAN] Indexer tier detection results failed (HTTP ' + res.status + ')'); return null; }
+        if (!res.ok) { console.warn(`[SCAN] Indexer tier detection results failed (HTTP ${  res.status  })`); return null; }
         const data = await res.json();
         const rows = data.results || [];
-        if (rows.length === 0) return {};
+        if (rows.length === 0) {return {};}
         const lookup = {};
         rows.forEach(r => {
             lookup[r.title] = {
@@ -1033,9 +1036,9 @@ async function detectIndexerTierApps() {
  *   | metadata type=sourcetypes | where match(sourcetype, "pattern")
  */
 function buildSourcetypeSearchUrl(sourcetypes) {
-    if (!sourcetypes || sourcetypes.length === 0) return null;
+    if (!sourcetypes || sourcetypes.length === 0) {return null;}
     const spl = buildSourcetypeMetadataSPL(sourcetypes);
-    if (!spl) return null;
+    if (!spl) {return null;}
     return buildAppSearchUrl(spl);
 }
 
@@ -1076,7 +1079,7 @@ async function createCustomProduct(productId, fields) {
     const url = `/splunkd/__raw/servicesNS/nobody/${APP_ID}/configs/conf-products`;
     const params = new URLSearchParams({ output_mode: 'json', name: productId });
     Object.entries(fields).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== '') params.append(k, String(v));
+        if (v !== undefined && v !== null && v !== '') {params.append(k, String(v));}
     });
     const res = await splunkFetch(url, {
         method: 'POST',
@@ -1143,7 +1146,7 @@ async function deleteCustomProduct(productId) {
  *   {h}text{/h}         → heading-style text (16px bold)
  */
 function renderFormattedText(text) {
-    if (!text) return null;
+    if (!text) {return null;}
 
     // Split on pipe or literal \n to create paragraphs/line breaks
     const lines = text.replace(/\\n/g, '|').split('|');
@@ -1154,11 +1157,10 @@ function renderFormattedText(text) {
         const tokens = [];
         const regex = /\{(small|large|h)\}(.*?)\{\/\1\}|\*\*(.+?)\*\*|\*(.+?)\*|`(.+?)`|\[([^\]]+)\]\(([^)]+)\)/g;
         let lastIndex = 0;
-        let match;
-
-        while ((match = regex.exec(line)) !== null) {
+        for (let match = regex.exec(line); match !== null; match = regex.exec(line)) {
             // Push plain text before this match
             if (match.index > lastIndex) {
+                // eslint-disable-next-line react/no-array-index-key -- Generated text tokens use positions because the source supplies no IDs.
                 tokens.push(<span key={`t${lineIdx}-${lastIndex}`}>{line.slice(lastIndex, match.index)}</span>);
             }
 
@@ -1166,20 +1168,32 @@ function renderFormattedText(text) {
                 // {small}, {large}, {h} tags
                 const tag = match[1];
                 const inner = match[2];
-                const cls = tag === 'small' ? 'csc-fmt-small' : tag === 'large' ? 'csc-fmt-large' : 'csc-fmt-heading';
+                let cls;
+                if (tag === 'small') {
+                    cls = 'csc-fmt-small';
+                } else if (tag === 'large') {
+                    cls = 'csc-fmt-large';
+                } else {
+                    cls = 'csc-fmt-heading';
+                }
+                // eslint-disable-next-line react/no-array-index-key -- Generated text tokens use positions because the source supplies no IDs.
                 tokens.push(<span key={`sz${lineIdx}-${match.index}`} className={cls}>{inner}</span>);
             } else if (match[3]) {
                 // **bold**
+                // eslint-disable-next-line react/no-array-index-key -- Generated text tokens use positions because the source supplies no IDs.
                 tokens.push(<strong key={`b${lineIdx}-${match.index}`}>{match[3]}</strong>);
             } else if (match[4]) {
                 // *italic*
+                // eslint-disable-next-line react/no-array-index-key -- Generated text tokens use positions because the source supplies no IDs.
                 tokens.push(<em key={`i${lineIdx}-${match.index}`}>{match[4]}</em>);
             } else if (match[5]) {
                 // `code`
+                // eslint-disable-next-line react/no-array-index-key -- Generated text tokens use positions because the source supplies no IDs.
                 tokens.push(<code key={`c${lineIdx}-${match.index}`} className="csc-fmt-code">{match[5]}</code>);
             } else if (match[6]) {
                 // [text](url)
                 tokens.push(
+                    // eslint-disable-next-line react/no-array-index-key -- Generated text tokens use positions because the source supplies no IDs.
                     <a key={`a${lineIdx}-${match.index}`} href={match[7]} target="_blank" rel="noopener noreferrer" className="csc-fmt-link">
                         {match[6]}
                     </a>
@@ -1190,10 +1204,12 @@ function renderFormattedText(text) {
 
         // Remaining plain text
         if (lastIndex < line.length) {
+            // eslint-disable-next-line react/no-array-index-key -- Generated text tokens use positions because the source supplies no IDs.
             tokens.push(<span key={`e${lineIdx}-${lastIndex}`}>{line.slice(lastIndex)}</span>);
         }
 
         return (
+            // eslint-disable-next-line react/no-array-index-key -- Generated text tokens use positions because the source supplies no IDs.
             <React.Fragment key={lineIdx}>
                 {lineIdx > 0 && <br />}
                 {tokens.length > 0 ? tokens : line}
@@ -1255,7 +1271,7 @@ function getBestPractices(product, platformType, splunkbaseData) {
 
 // ───────────────────  INTELLIGENCE BADGES COMPONENT  ────────────────
 
-function IntelligenceBadges({ appStatus, vizAppStatus, vizApp2Status, sourcetypeInfo, sourcetypeSearchUrl, isArchived, isRoadmapCard }) {
+function IntelligenceBadges({ appStatus, sourcetypeInfo, sourcetypeSearchUrl, isArchived, isRoadmapCard }) {
     const items = [];
 
     if (isArchived) {
@@ -1273,7 +1289,7 @@ function IntelligenceBadges({ appStatus, vizAppStatus, vizApp2Status, sourcetype
             items.push({ cls: 'data-none', label: sourcetypeInfo.detail || 'No data (7d)', key: 'data-none', url: sourcetypeSearchUrl });
         }
     }
-    if (items.length === 0) return null;
+    if (items.length === 0) {return null;}
 
     return (
         <div className="csc-intelligence-badges">
@@ -1299,7 +1315,7 @@ function CopyModalButton() {
     const handleClick = useCallback(() => {
         const modal = btnRef.current?.closest('[data-test="modal"]');
         const body = modal?.querySelector('.csc-sc4s-info');
-        if (!body) return;
+        if (!body) {return;}
         // Expand any collapsed sections before cloning (e.g. "Show all N detections")
         body.querySelectorAll('.csc-es-show-all-btn').forEach(btn => btn.click());
         // Allow React to re-render expanded content, then proceed
@@ -1313,8 +1329,8 @@ function CopyModalButton() {
         clone.querySelectorAll('button, input, select, .scan-modal-resize-handle, .csc-sc4s-info-footer, .csc-sc4s-info-card-icon').forEach(el => el.remove());
         // Remove install status blocks by class before classes are stripped
         clone.querySelectorAll('[class*="scan-m8-"]').forEach(el => {
-            let target = el.closest('[class*="csc-sc4s-info-section"]') ? el.closest('div[style]') : el.closest('div');
-            if (target && /install\s*status|not on this SH/i.test(target.textContent)) target.remove();
+            const target = el.closest('[class*="csc-sc4s-info-section"]') ? el.closest('div[style]') : el.closest('div');
+            if (target && /install\s*status|not on this SH/i.test(target.textContent)) {target.remove();}
         });
         // Convert info-card grids into clean separated blocks
         clone.querySelectorAll('.csc-sc4s-info-grid').forEach(grid => {
@@ -1330,7 +1346,7 @@ function CopyModalButton() {
                     block.appendChild(h);
                 }
                 card.querySelectorAll(':scope > span').forEach(sp => {
-                    if (sp.classList.contains('csc-sc4s-info-card-icon')) return;
+                    if (sp.classList.contains('csc-sc4s-info-card-icon')) {return;}
                     const p = document.createElement('p');
                     p.style.cssText = 'margin:0 0 3px;font-size:12px;line-height:1.5;color:#333;';
                     p.innerHTML = sp.innerHTML;
@@ -1404,27 +1420,38 @@ function CopyModalButton() {
             el.removeAttribute('tabindex');
         });
         // Phase 3: apply clean document-only styles
-        clone.querySelectorAll('h3').forEach(el => { el.style.cssText = 'margin:16px 0 6px;color:#003366;font-size:16px;font-weight:700;border-bottom:1px solid #003366;padding-bottom:4px;'; });
-        clone.querySelectorAll('h4').forEach(el => { el.style.cssText = 'margin:12px 0 4px;color:#003366;font-size:14px;font-weight:700;'; });
-        clone.querySelectorAll('a').forEach(el => { el.style.cssText = 'color:#0066cc;text-decoration:underline;'; });
-        clone.querySelectorAll('p').forEach(el => { if (!el.style.cssText) el.style.cssText = 'margin:0 0 8px;font-size:13px;line-height:1.5;'; });
-        clone.querySelectorAll('ul').forEach(el => { el.style.cssText = 'margin:4px 0 10px;padding-left:24px;'; });
-        clone.querySelectorAll('li').forEach(el => { el.style.cssText = 'margin:0 0 4px;font-size:13px;line-height:1.5;'; });
-        clone.querySelectorAll('strong').forEach(el => { el.style.cssText = 'font-weight:700;color:#1a1a1a;'; });
-        clone.querySelectorAll('em, i').forEach(el => { el.style.cssText = 'font-style:italic;color:#555;'; });
-        clone.querySelectorAll('code').forEach(el => { el.style.cssText = 'background:#f4f4f4;border:1px solid #ddd;border-radius:3px;padding:1px 5px;font-family:Menlo,Consolas,monospace;font-size:12px;color:#333;'; });
-        clone.querySelectorAll('table').forEach(el => { el.style.cssText = 'border-collapse:collapse;width:100%;margin:10px 0;'; });
-        clone.querySelectorAll('th').forEach(el => { el.style.cssText = 'padding:8px 10px;border:1px solid #ccc;text-align:left;font-size:13px;font-weight:700;color:#003366;background:#f3f0ec;'; });
-        clone.querySelectorAll('td').forEach(el => { el.style.cssText = 'padding:6px 10px;border:1px solid #e0e0e0;text-align:left;font-size:13px;vertical-align:top;'; });
+        const setDocumentStyle = (selector, cssText) => {
+            clone.querySelectorAll(selector).forEach(element => {
+                const { style } = element;
+                style.cssText = cssText;
+            });
+        };
+        setDocumentStyle('h3', 'margin:16px 0 6px;color:#003366;font-size:16px;font-weight:700;border-bottom:1px solid #003366;padding-bottom:4px;');
+        setDocumentStyle('h4', 'margin:12px 0 4px;color:#003366;font-size:14px;font-weight:700;');
+        setDocumentStyle('a', 'color:#0066cc;text-decoration:underline;');
+        clone.querySelectorAll('p').forEach(element => {
+            const { style } = element;
+            if (!style.cssText) {
+                style.cssText = 'margin:0 0 8px;font-size:13px;line-height:1.5;';
+            }
+        });
+        setDocumentStyle('ul', 'margin:4px 0 10px;padding-left:24px;');
+        setDocumentStyle('li', 'margin:0 0 4px;font-size:13px;line-height:1.5;');
+        setDocumentStyle('strong', 'font-weight:700;color:#1a1a1a;');
+        setDocumentStyle('em, i', 'font-style:italic;color:#555;');
+        setDocumentStyle('code', 'background:#f4f4f4;border:1px solid #ddd;border-radius:3px;padding:1px 5px;font-family:Menlo,Consolas,monospace;font-size:12px;color:#333;');
+        setDocumentStyle('table', 'border-collapse:collapse;width:100%;margin:10px 0;');
+        setDocumentStyle('th', 'padding:8px 10px;border:1px solid #ccc;text-align:left;font-size:13px;font-weight:700;color:#003366;background:#f3f0ec;');
+        setDocumentStyle('td', 'padding:6px 10px;border:1px solid #e0e0e0;text-align:left;font-size:13px;vertical-align:top;');
         const wrap = `<div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#1a1a1a;line-height:1.6;background:#ffffff;max-width:700px;">${clone.innerHTML}<hr style="border:none;border-top:1px solid #ccc;margin:16px 0 6px;" /><p style="margin:0;font-size:11px;color:#888;">Generated by Splunk Cisco App Navigator (SCAN)</p></div>`;
-        const text = (clone.innerText || clone.textContent || '').trim() + '\n\nGenerated by Splunk Cisco App Navigator (SCAN)';
+        const text = `${(clone.innerText || clone.textContent || '').trim()  }\n\nGenerated by Splunk Cisco App Navigator (SCAN)`;
         copyRichToClipboard(wrap, text, () => {
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         });
     }, []); // end _doCopy
     return (
-        <button
+        <button type="button"
             ref={btnRef}
             className={`csc-btn csc-btn-icon csc-btn-outline csc-modal-copy-btn ${copied ? 'csc-btn-copied' : ''}`}
             onClick={handleClick}
@@ -1442,7 +1469,7 @@ function CopyModalButton() {
 
 function SC4SInfoModal({ open, onClose, productContext }) {
     const returnFocusRef = useRef(null);
-    if (!open) return null;
+    if (!open) {return null;}
     const pc = productContext || null;
     return (
         <Modal className="scan-app-modal" open returnFocus={returnFocusRef} onRequestClose={onClose} style={{ maxWidth: '820px', width: '92vw' }}>
@@ -1476,7 +1503,10 @@ function SC4SInfoModal({ open, onClose, productContext }) {
                             )}
                             {pc.sc4sConfigNotes && pc.sc4sConfigNotes.length > 0 && (
                                 <ul className="scan-modal-pc-notes">
-                                    {pc.sc4sConfigNotes.map((note, i) => <li key={i}>{note}</li>)}
+                                    {pc.sc4sConfigNotes.map((note, i) => (
+                                        // eslint-disable-next-line react/no-array-index-key -- Catalog notes are ordered strings with no unique IDs.
+                                        <li key={i}>{note}</li>
+                                    ))}
                                 </ul>
                             )}
                             {pc.sc4sUrl && (
@@ -1487,7 +1517,7 @@ function SC4SInfoModal({ open, onClose, productContext }) {
                         </div>
                     )}
                     <div className="csc-sc4s-info-hero">
-                        <div className="csc-sc4s-info-hero-icon"></div>
+                        <div className="csc-sc4s-info-hero-icon" />
                         <div className="csc-sc4s-info-hero-text">
                             <h3>Technical Overview</h3>
                             <p>SC4S is an open-source, containerized solution designed to streamline the ingestion of syslog data into Splunk. Built on the <strong>syslog-ng Open Source Edition (OSE)</strong> engine, SC4S shifts the paradigm from traditional disk-based collection to a high-performance, streaming architecture.</p>
@@ -1496,39 +1526,39 @@ function SC4SInfoModal({ open, onClose, productContext }) {
 
                     <div className="csc-sc4s-info-section">
                         <h4>What is SC4S?</h4>
-                        <p>SC4S is a "turnkey" solution that replaces the traditional method of using a Universal Forwarder (UF) to monitor flat files written by a syslog daemon. Instead, SC4S receives syslog traffic directly, parses it in memory using pre-defined vendor filters, and transmits the events to Splunk via the <strong>HTTP Event Collector (HEC)</strong>.</p>
+                        <p>SC4S is a &quot;turnkey&quot; solution that replaces the traditional method of using a Universal Forwarder (UF) to monitor flat files written by a syslog daemon. Instead, SC4S receives syslog traffic directly, parses it in memory using pre-defined vendor filters, and transmits the events to Splunk via the <strong>HTTP Event Collector (HEC)</strong>.</p>
                     </div>
 
                     <div className="csc-sc4s-info-section">
                         <h4>Key Technical Benefits</h4>
                         <div className="csc-sc4s-info-grid">
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Prescriptive & Repeatable</strong>
-                                <span>Standardized "Splunk-best-practice" approach to syslog, reducing "snowflake" configurations.</span>
+                                <span>Standardized &quot;Splunk-best-practice&quot; approach to syslog, reducing &quot;snowflake&quot; configurations.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Reduced Overhead</strong>
                                 <span>Eliminates the need for a Universal Forwarder on the syslog server, simplifying architecture and reducing disk I/O.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Containerized Agility</strong>
                                 <span>Deployed via Docker or Podman for easy updates and consistent Dev/Test/Prod behavior.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Optimized Search</strong>
-                                <span>Natively balances traffic across all Splunk Indexers via HEC, preventing "hot indexers."</span>
+                                <span>Natively balances traffic across all Splunk Indexers via HEC, preventing &quot;hot indexers.&quot;</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Metadata Enrichment</strong>
                                 <span>Injects rich metadata (vendor, product, geo info) at the point of ingestion, beyond standard host and sourcetype.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Extensive Library</strong>
                                 <span>Out-of-the-box support for 100+ common technology platforms (Cisco, Palo Alto, Checkpoint, etc.).</span>
                             </div>
@@ -1559,28 +1589,28 @@ function SC4SInfoModal({ open, onClose, productContext }) {
                         <h4>Best Practices & Recommendations</h4>
                         <div className="csc-sc4s-info-bp">
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-warn">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
-                                    <strong>Avoid Direct "514" Ingestion</strong>
+                                    <strong>Avoid Direct &quot;514&quot; Ingestion</strong>
                                     <p>Sending raw UDP/514 traffic directly to a Splunk Heavy Forwarder or Indexer is a deprecated practice. It lacks buffering, creates load-balancing issues, and often results in malformed data.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-good">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Use SC4S</strong>
                                     <p>For all enterprise-grade syslog requirements, especially for high-volume sources like Cisco ISE, ASA, and Firepower.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-alt">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Use a TA on a Heavy Forwarder</strong>
-                                    <p>Only for "micro" environments or single-integration POCs where the overhead of a container runtime is not feasible.</p>
+                                    <p>Only for &quot;micro&quot; environments or single-integration POCs where the overhead of a container runtime is not feasible.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Load Balancing</strong>
                                     <p>For HA environments, place a Load Balancer (F5 or HAProxy) in front of multiple SC4S instances to ensure zero data loss during maintenance.</p>
@@ -1594,7 +1624,7 @@ function SC4SInfoModal({ open, onClose, productContext }) {
                         <ul className="csc-sc4s-info-list">
                             <li><strong>Core Requirements:</strong> Dedicated HEC Token, HEC URL (Load Balancer or Indexer Cluster), and a default index.</li>
                             <li><strong>Cisco-Specific Tuning:</strong> Supports flags like <code>SC4S_ENABLE_CISCO_IOS_RAW_MSG=yes</code> to preserve original message format for audit compliance.</li>
-                            <li><strong>Custom Parsers:</strong> Developers can create bespoke "app-parsers" to handle proprietary or legacy syslog formats.</li>
+                            <li><strong>Custom Parsers:</strong> Developers can create bespoke &quot;app-parsers&quot; to handle proprietary or legacy syslog formats.</li>
                         </ul>
                     </div>
 
@@ -1603,7 +1633,7 @@ function SC4SInfoModal({ open, onClose, productContext }) {
                         <ul className="csc-sc4s-info-list csc-sc4s-info-list-notes">
                             <li>SC4S is a <strong>container image</strong>, not a monolithic OVA/Virtual Appliance. While it <em>can</em> be packaged as an appliance, its native form is a container.</li>
                             <li>SC4S <em>can</em> buffer to disk (Disk-Assisted Queues) if the HEC endpoint is down, preventing data loss during network outages.</li>
-                            <li>SC4S's primary goal is <strong>data integrity and performance</strong>, which indirectly supports license efficiency and search performance.</li>
+                            <li>SC4S&#39;s primary goal is <strong>data integrity and performance</strong>, which indirectly supports license efficiency and search performance.</li>
                         </ul>
                     </div>
 
@@ -1632,7 +1662,7 @@ function SC4SInfoModal({ open, onClose, productContext }) {
 
 function NetFlowInfoModal({ open, onClose, installedApps, productContext }) {
     const returnFocusRef = useRef(null);
-    if (!open) return null;
+    if (!open) {return null;}
     const pc = productContext || null;
     const setupUrl = pc?.netflowSetupUrl || pc?.addonSetupUrl || '';
     const hasNetFlowSetup = Boolean(pc?.netflowSetupUrl);
@@ -1680,7 +1710,10 @@ function NetFlowInfoModal({ open, onClose, installedApps, productContext }) {
                             )}
                             {pc.netflowConfigNotes && pc.netflowConfigNotes.length > 0 && (
                                 <ul className="scan-modal-pc-notes">
-                                    {pc.netflowConfigNotes.map((note, i) => <li key={i}>{note}</li>)}
+                                    {pc.netflowConfigNotes.map((note, i) => (
+                                        // eslint-disable-next-line react/no-array-index-key -- Catalog notes are ordered strings with no unique IDs.
+                                        <li key={i}>{note}</li>
+                                    ))}
                                 </ul>
                             )}
                             {pc.netflowAddonDocsUrl && (
@@ -1691,7 +1724,7 @@ function NetFlowInfoModal({ open, onClose, installedApps, productContext }) {
                         </div>
                     )}
                     <div className="csc-sc4s-info-hero">
-                        <div className="csc-sc4s-info-hero-icon"></div>
+                        <div className="csc-sc4s-info-hero-icon" />
                         <div className="csc-sc4s-info-hero-text">
                             <h3>Technical overview</h3>
                             <p>The core NetFlow solution uses <strong>3 Splunk Stream packages</strong>. For supported Cisco Catalyst SD-WAN enterprise IPFIX or High Speed Logging (HSL) fields, also install <strong>Cisco Catalyst Enhanced NetFlow Add-on (6872)</strong> on the Stream Forwarder. <strong>Cisco Catalyst Add-on for Splunk (7538)</strong> provides the SD-WAN guided setup, deployment guide, <code>cisco_netflow</code> eventtype, and bounded Common Information Model (CIM) normalization.</p>
@@ -1734,25 +1767,25 @@ function NetFlowInfoModal({ open, onClose, installedApps, productContext }) {
 
                         <div className="csc-sc4s-info-grid">
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Splunk Add-on for Stream Forwarders</strong>
                                 <span style={{ fontSize: '11px', fontStyle: 'italic' }}><a href="https://splunkbase.splunk.com/app/5238" target="_blank" rel="noopener noreferrer">Splunkbase 5238</a> &middot; Splunk</span>
                                 <span>The <strong>collection agent</strong>. Receives NetFlow/IPFIX exports from Cisco devices on configured UDP ports. Install on any <strong>Heavy Forwarder or Universal Forwarder</strong> that receives network flow traffic.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Splunk App for Stream</strong>
                                 <span style={{ fontSize: '11px', fontStyle: 'italic' }}><a href="https://splunkbase.splunk.com/app/1809" target="_blank" rel="noopener noreferrer">Splunkbase 1809</a> &middot; Splunk</span>
                                 <span>The <strong>management UI</strong>. Provides dashboards, stream configurations, and forwarder management. Install on <strong>Search Heads</strong>.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Splunk Add-on for Stream Wire Data</strong>
                                 <span style={{ fontSize: '11px', fontStyle: 'italic' }}><a href="https://splunkbase.splunk.com/app/5234" target="_blank" rel="noopener noreferrer">Splunkbase 5234</a> &middot; Splunk</span>
                                 <span>Provides Stream parsing on <strong>indexers</strong> and search-time knowledge on <strong>search heads</strong>. Install package 5234 on both tiers so indexed Stream events and search-time fields use the same supported knowledge package.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Cisco Catalyst Enhanced NetFlow Add-on</strong>
                                 <span style={{ fontSize: '11px', fontStyle: 'italic' }}><a href="https://splunkbase.splunk.com/app/6872" target="_blank" rel="noopener noreferrer">Splunkbase 6872</a> &middot; Cisco</span>
                                 <span>Provides <strong>NetFlow element mapping</strong> for supported Cisco Catalyst SD-WAN HSL and enterprise IPFIX templates. Install it on each <strong>Stream Forwarder</strong> that decodes those records. If Splunk App for Stream does not show the Cisco stream definition, also install package 6872 on its search head for management visibility.</span>
@@ -1849,22 +1882,22 @@ function NetFlowInfoModal({ open, onClose, installedApps, productContext }) {
                         <h4>Technical benefits</h4>
                         <div className="csc-sc4s-info-grid">
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Cisco SD-WAN visibility</strong>
                                 <span>Cisco Catalyst Enhanced NetFlow Add-on decodes supported Cisco Catalyst SD-WAN enterprise HSL/IPFIX information elements. Cisco Catalyst Add-on for Splunk adds the <code>cisco_netflow</code> eventtype and bounded field normalization.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Flow aggregation</strong>
                                 <span>Stream aggregation can reduce indexed volume. Validate retained fields, event counts, and troubleshooting value with representative traffic before production use.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Multiple protocols</strong>
                                 <span>Splunk Stream supports NetFlow v5, NetFlow v9, IPFIX, sFlow v5, and jFlow over UDP. SPAN and ERSPAN are separate packet-mirroring inputs, not NetFlow protocol variants.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>CIM alignment</strong>
                                 <span>Splunk Add-on for Stream Wire Data supplies Stream parsing and search-time knowledge. Cisco Catalyst Add-on for Splunk adds the <code>cisco_netflow</code> eventtype, Network Traffic tags, and bounded field normalization; package 6872 does not make every enterprise field CIM-compliant.</span>
                             </div>
@@ -1875,35 +1908,35 @@ function NetFlowInfoModal({ open, onClose, installedApps, productContext }) {
                         <h4>Best practices</h4>
                         <div className="csc-sc4s-info-bp">
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-good">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Install all 3 Stream packages</strong>
                                     <p>Install Splunk Add-on for Stream Forwarders (5238) on flow collectors, Splunk App for Stream (1809) on search heads, and Splunk Add-on for Stream Wire Data (5234) on indexers and search heads.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-good">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Add Cisco Enhanced NetFlow for Catalyst SD-WAN</strong>
                                     <p>Cisco Catalyst Enhanced NetFlow Add-on (6872) supports Cisco Catalyst SD-WAN HSL and IPFIX templates. Install it on Stream Forwarders that decode those records. Do not use it as the default enterprise decoder for other IOS-XE, IOS-XR, NX-OS, ACI, or Meraki exporters.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-good">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Use the Catalyst TA workflow for SD-WAN</strong>
                                     <p>Open <strong>Application Setup → Cisco Catalyst SD-WAN → NetFlow</strong> in Cisco Catalyst Add-on for Splunk. Check dependencies, choose v9/HSL or v10/Unified Logging, configure receiver 0, confirm the destination index, and validate one canary edge.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-good">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Keep one production definition enabled</strong>
                                     <p>Splunk Stream owns the production <code>stream:netflow</code> sourcetype. Use <code>eventtype=cisco_netflow</code> for CIM-scoped searches, and avoid duplicate indexing from overlapping enabled definitions.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Validate capacity before expansion</strong>
                                     <p>Start with one canary edge. Measure packet rate, decoded records, UDP receive loss, template misses, CPU, queue growth, indexed bytes, and indexing delay before expanding to the planned collector load.</p>
@@ -1939,14 +1972,14 @@ function NetFlowInfoModal({ open, onClose, installedApps, productContext }) {
 
 function HFInfoModal({ open, onClose, isCloud }) {
     const returnFocusRef = useRef(null);
-    if (!open) return null;
+    if (!open) {return null;}
     return (
         <Modal className="scan-app-modal" open returnFocus={returnFocusRef} onRequestClose={onClose} style={{ maxWidth: '720px', width: '92vw' }}>
             <Modal.Header title="Heavy Forwarder Deployment" />
             <Modal.Body>
                 <div className="csc-sc4s-info" style={{ '--info-accent': '#0A60FF' }}>
                     <div className="csc-sc4s-info-hero">
-                        <div className="csc-sc4s-info-hero-icon"></div>
+                        <div className="csc-sc4s-info-hero-icon" />
                         <div className="csc-sc4s-info-hero-text">
                             <h3>What is a Heavy Forwarder?</h3>
                             <p>A <strong>Heavy Forwarder (HF)</strong> is a full Splunk Enterprise instance configured to forward data to indexers rather than indexing it locally. It provides capabilities that Universal Forwarders cannot — such as receiving <strong>syslog (TCP/UDP)</strong>, running <strong>HEC (HTTP Event Collector)</strong> endpoints, and performing <strong>data routing, filtering, and masking</strong> before forwarding.</p>
@@ -1957,22 +1990,22 @@ function HFInfoModal({ open, onClose, isCloud }) {
                         <h4>When Do You Need a Heavy Forwarder?</h4>
                         <div className="csc-sc4s-info-grid">
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Syslog Collection</strong>
                                 <span>When Cisco devices send syslog over TCP/UDP, a Heavy Forwarder can act as the syslog receiver with the appropriate Splunk Add-on installed.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>API / HEC Inputs</strong>
                                 <span>Some Cisco add-ons require modular inputs or scripted inputs that pull data from APIs. These run on the Heavy Forwarder, not the Search Head.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Data Routing & Filtering</strong>
                                 <span>Heavy Forwarders can route data to specific indexes, filter out unwanted events, and mask sensitive fields before forwarding to indexers.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Splunk Cloud Deployments</strong>
                                 <span>In Splunk Cloud, you cannot enable TCP/UDP inputs directly. A Heavy Forwarder bridges your on-prem data sources to your Cloud environment.</span>
                             </div>
@@ -1984,7 +2017,7 @@ function HFInfoModal({ open, onClose, isCloud }) {
                             <h4>Splunk Cloud Note</h4>
                             <div className="csc-sc4s-info-bp">
                                 <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-warn">
-                                    <span className="csc-sc4s-info-bp-marker"></span>
+                                    <span className="csc-sc4s-info-bp-marker" />
                                     <div>
                                         <strong>Restricted Permissions</strong>
                                         <p>In Splunk Cloud, certain permissions are restricted, such as enabling TCP/UDP streams directly. Contact Splunk Cloud Support to request the necessary permissions, or set up the add-on locally using a Heavy Forwarder and configure a secure connection to your Splunk Cloud instance.</p>
@@ -1995,7 +2028,7 @@ function HFInfoModal({ open, onClose, isCloud }) {
                     )}
 
                     <div className="csc-sc4s-info-section">
-                        <h4>Why Can't SCAN Detect It?</h4>
+                        <h4>Why Can&#39;t SCAN Detect It?</h4>
                         <p>Heavy Forwarders are standalone Splunk instances in your network — they do not register as search peers on the Search Head. SCAN can only detect apps installed on the Search Head cluster and indexer tier, not on independent Heavy Forwarders.</p>
                     </div>
 
@@ -2157,6 +2190,16 @@ const MAGIC_EIGHT = [
     },
 ];
 
+function getDifficultyColors(difficulty) {
+    if (difficulty === 'Easy') {
+        return { background: 'rgba(61,133,28,0.10)', color: '#3D851C' };
+    }
+    if (difficulty === 'Medium') {
+        return { background: 'rgba(192,118,0,0.10)', color: '#C07600' };
+    }
+    return { background: 'rgba(217,24,33,0.10)', color: '#D91821' };
+}
+
 function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, addonLabel, appViz, appViz2, installedApps, indexerApps, platformType }) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -2166,9 +2209,9 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
     const [sortDirection, setSortDirection] = useState('asc');
 
     // Portal-based resizable modal (bypasses @splunk/react-ui Modal + react-spring)
-    const INIT_W = 960, INIT_H = 640;
-    const MIN_W = 600, MAX_W = Math.round(window.innerWidth * 0.96);
-    const MIN_H = 400, MAX_H = Math.round(window.innerHeight * 0.92);
+    const INIT_W = 960; const INIT_H = 640;
+    const MIN_W = 600; const MAX_W = Math.round(window.innerWidth * 0.96);
+    const MIN_H = 400; const MAX_H = Math.round(window.innerHeight * 0.92);
     const [size, setSize] = useState({ w: INIT_W, h: INIT_H });
     const [pos, setPos] = useState({ x: Math.round((window.innerWidth - INIT_W) / 2), y: Math.max(24, Math.round((window.innerHeight - INIT_H) / 2)) });
     const [isDragging, setIsDragging] = useState(false);
@@ -2178,14 +2221,14 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
 
     // Drag-to-move (header)
     const onDragStart = useCallback((e) => {
-        if (e.target.closest('button')) return; // don't drag on close button
+        if (e.target.closest('button')) {return;} // don't drag on close button
         e.preventDefault();
         dragRef.current = { x: e.clientX, y: e.clientY, startX: pos.x, startY: pos.y };
         setIsDragging(true);
     }, [pos]);
 
     useEffect(() => {
-        if (!isDragging) return;
+        if (!isDragging) {return;}
         const onMove = (e) => {
             const dx = e.clientX - dragRef.current.x;
             const dy = e.clientY - dragRef.current.y;
@@ -2206,7 +2249,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
     }, [size]);
 
     useEffect(() => {
-        if (!isResizing) return;
+        if (!isResizing) {return;}
         const onMove = (e) => {
             const dx = e.clientX - resizeRef.current.x;
             const dy = e.clientY - resizeRef.current.y;
@@ -2230,8 +2273,8 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
 
     // ESC key to close
     useEffect(() => {
-        if (!open) return;
-        const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+        if (!open) {return;}
+        const onKey = (e) => { if (e.key === 'Escape') {onClose();} };
         document.addEventListener('keydown', onKey);
         return () => document.removeEventListener('keydown', onKey);
     }, [open, onClose]);
@@ -2239,11 +2282,11 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
 
     // Build tier version rows for addon + app_viz + app_viz_2
     const tierRows = useMemo(() => {
-        if (!installedApps) return [];
+        if (!installedApps) {return [];}
         const apps = [];
-        if (addonApp) apps.push({ id: addonApp, label: addonLabel || addonApp, role: 'Add-on' });
-        if (appViz) apps.push({ id: appViz, label: appViz, role: 'App' });
-        if (appViz2) apps.push({ id: appViz2, label: appViz2, role: 'App' });
+        if (addonApp) {apps.push({ id: addonApp, label: addonLabel || addonApp, role: 'Add-on' });}
+        if (appViz) {apps.push({ id: appViz, label: appViz, role: 'App' });}
+        if (appViz2) {apps.push({ id: appViz2, label: appViz2, role: 'App' });}
         return apps.map(a => {
             const sh = installedApps[a.id];
             const isAddon = a.role === 'Add-on';
@@ -2274,7 +2317,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
     }, [addonApp, addonLabel, appViz, appViz2, installedApps, indexerApps]);
 
     useEffect(() => {
-        if (!open || !sourcetypes || sourcetypes.length === 0) return;
+        if (!open || !sourcetypes || sourcetypes.length === 0) {return;}
         let cancelled = false;
         setLoading(true);
         setError(null);
@@ -2326,13 +2369,13 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                 setSearchSpl(spl);
 
                 const csrf = getCSRFToken();
-                if (!csrf) throw new Error('No CSRF token');
+                if (!csrf) {throw new Error('No CSRF token');}
                 const res = await splunkFetch(SEARCH_ENDPOINT, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                     body: `search=${encodeURIComponent(spl)}&output_mode=json&exec_mode=oneshot&count=0&timeout=60`,
                 });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) {throw new Error(`HTTP ${res.status}`);}
                 const data = await res.json();
                 const rows = data.results || [];
 
@@ -2345,7 +2388,11 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                         lookup[st][m.key] = r[m.key] !== undefined ? r[m.key] : null;
                     });
                     const da = r.defining_apps;
-                    lookup[st].defining_apps = Array.isArray(da) ? da : (da ? [da] : []);
+                    let definingApps = da;
+                    if (!Array.isArray(da)) {
+                        definingApps = da ? [da] : [];
+                    }
+                    lookup[st].defining_apps = definingApps;
                 });
 
                 // Add entries for sourcetypes that had no stanza found
@@ -2356,18 +2403,18 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                     }
                 });
 
-                if (!cancelled) setResults(lookup);
+                if (!cancelled) {setResults(lookup);}
             } catch (e) {
-                if (!cancelled) setError(e.message || 'Failed to load props.conf data');
+                if (!cancelled) {setError(e.message || 'Failed to load props.conf data');}
             } finally {
-                if (!cancelled) setLoading(false);
+                if (!cancelled) {setLoading(false);}
             }
         })();
 
         return () => { cancelled = true; };
     }, [open, sourcetypes]);
 
-    if (!open) return null;
+    if (!open) {return null;}
 
     const sortedSts = results ? Object.keys(results).sort((a, b) => {
         const dir = sortDirection === 'asc' ? 1 : -1;
@@ -2377,9 +2424,9 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
         if (sortColumn === 'defining_apps') {
             const aVal = (results[a].defining_apps || []).join(', ');
             const bVal = (results[b].defining_apps || []).join(', ');
-            if (!aVal && !bVal) return a.localeCompare(b);
-            if (!aVal) return 1;
-            if (!bVal) return -1;
+            if (!aVal && !bVal) {return a.localeCompare(b);}
+            if (!aVal) {return 1;}
+            if (!bVal) {return -1;}
             return dir * aVal.localeCompare(bVal);
         }
         // Config columns: group empty/missing together at the end
@@ -2387,9 +2434,9 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
         const bRaw = results[b][sortColumn];
         const aEmpty = aRaw === null || aRaw === undefined || aRaw === '';
         const bEmpty = bRaw === null || bRaw === undefined || bRaw === '';
-        if (aEmpty && bEmpty) return a.localeCompare(b);
-        if (aEmpty) return 1;
-        if (bEmpty) return -1;
+        if (aEmpty && bEmpty) {return a.localeCompare(b);}
+        if (aEmpty) {return 1;}
+        if (bEmpty) {return -1;}
         return dir * String(aRaw).localeCompare(String(bRaw));
     }) : [];
     const handleSort = (col) => {
@@ -2412,7 +2459,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
         });
     });
 
-    if (!open) return null;
+    if (!open) {return null;}
 
     const modalStyle = {
         position: 'fixed',
@@ -2457,7 +2504,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                     <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: 'var(--text-primary, #1a2029)' }}>
                         Props.conf Audit — {productName || 'Product'}
                     </h2>
-                    <button
+                    <button type="button"
                         onClick={onClose}
                         style={{
                             background: 'none', border: 'none', cursor: 'pointer', padding: '4px 8px',
@@ -2519,15 +2566,18 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                                                         <code style={{ fontSize: '11px', padding: '1px 6px', background: 'var(--bg-surface, #f0ede9)', borderRadius: '3px' }}>{r.shVer || '—'}</code>
                                                     </td>
                                                     <td style={{ padding: '4px 8px' }}>
-                                                        {r.state === 'standalone' || r.state === 'cloud' || r.state === 'sh_only' ? (
-                                                            <span className="scan-m8-muted">N/A</span>
-                                                        ) : r.state === 'loading' ? (
-                                                            <span className="scan-m8-muted">…</span>
-                                                        ) : r.state === 'missing' ? (
-                                                            <span className="scan-m8-warn">Not installed</span>
-                                                        ) : (
-                                                            <code className={r.state === 'mismatch' ? 'scan-m8-state-mismatch' : ''} style={{ fontSize: '11px', padding: '1px 6px', background: 'var(--bg-surface, #f0ede9)', borderRadius: '3px' }}>{r.idxVer || '—'}</code>
-                                                        )}
+                                                        {(() => {
+                                                            if (r.state === 'standalone' || r.state === 'cloud' || r.state === 'sh_only') {
+                                                                return <span className="scan-m8-muted">N/A</span>;
+                                                            }
+                                                            if (r.state === 'loading') {
+                                                                return <span className="scan-m8-muted">…</span>;
+                                                            }
+                                                            if (r.state === 'missing') {
+                                                                return <span className="scan-m8-warn">Not installed</span>;
+                                                            }
+                                                            return <code className={r.state === 'mismatch' ? 'scan-m8-state-mismatch' : ''} style={{ fontSize: '11px', padding: '1px 6px', background: 'var(--bg-surface, #f0ede9)', borderRadius: '3px' }}>{r.idxVer || '—'}</code>;
+                                                        })()}
                                                     </td>
                                                     <td style={{ padding: '4px 8px' }}>
                                                         <span className={stateStyle.cls} style={{ fontSize: '11px', fontWeight: 600 }}>{stateStyle.label}</span>
@@ -2571,7 +2621,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                                 Add-on not installed
                             </div>
                             <div style={{ color: 'var(--text-secondary, #5a5450)', lineHeight: 1.5 }}>
-                                <strong>{addonLabel || addonApp}</strong> is not installed on this search head. Install it to enable index-time parsing (props.conf, transforms.conf) and search-time field extractions for this product's sourcetypes.
+                                <strong>{addonLabel || addonApp}</strong> is not installed on this search head. Install it to enable index-time parsing (props.conf, transforms.conf) and search-time field extractions for this product&#39;s sourcetypes.
                             </div>
                         </div>
                     )}
@@ -2592,7 +2642,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                     {error && (
                         <div className="csc-sc4s-info-bp">
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-warn">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div><strong>Error:</strong> {error}</div>
                             </div>
                         </div>
@@ -2600,7 +2650,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
 
                     {results && sortedSts.length === 0 && (
                         <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-secondary, #5a5450)' }}>
-                            No props.conf stanzas found for this product's sourcetypes.
+                            No props.conf stanzas found for this product&#39;s sourcetypes.
                             This is expected if no add-on is installed.
                         </div>
                     )}
@@ -2644,9 +2694,10 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                                                         const val = r[m.key];
                                                         const isDefined = val !== null && val !== undefined && val !== '';
                                                         const bad = isDefined && m.isBad(String(val));
-                                                        const cellClass = isDefined
-                                                            ? (bad ? 'scan-magic6-bad' : 'scan-magic6-ok')
-                                                            : 'scan-magic6-miss';
+                                                        let cellClass = 'scan-magic6-miss';
+                                                        if (isDefined) {
+                                                            cellClass = bad ? 'scan-magic6-bad' : 'scan-magic6-ok';
+                                                        }
                                                         const tip = isDefined
                                                             ? `${m.key} = ${val}${bad ? ' — Not recommended' : ''}`
                                                             : `${m.key} not explicitly set — using default: ${m.defaultVal}`;
@@ -2700,9 +2751,9 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                                     <div className="csc-sc4s-info-card" style={{ cursor: 'help' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                             <strong><code>{m.key}</code></strong>
-                                            <span style={{ fontSize: '10px', padding: '1px 6px', borderRadius: '8px', border: 'none', fontWeight: 600, background: m.difficulty === 'Easy' ? 'rgba(61,133,28,0.10)' : m.difficulty === 'Medium' ? 'rgba(192,118,0,0.10)' : 'rgba(217,24,33,0.10)', color: m.difficulty === 'Easy' ? '#3D851C' : m.difficulty === 'Medium' ? '#C07600' : '#D91821' }}>{m.difficulty}</span>
+                                            <span style={{ fontSize: '10px', padding: '1px 6px', borderRadius: '8px', border: 'none', fontWeight: 600, ...getDifficultyColors(m.difficulty) }}>{m.difficulty}</span>
                                         </div>
-                                        <span style={{ fontSize: '12px', fontStyle: 'italic', color: 'var(--text-secondary, #5a5450)', fontWeight: 600 }}>"{m.nickname}"</span>
+                                        <span style={{ fontSize: '12px', fontStyle: 'italic', color: 'var(--text-secondary, #5a5450)', fontWeight: 600 }}>&quot;{m.nickname}&quot;</span>
                                         <span>{m.desc}</span>
                                         {m.gotcha && (
                                             <span style={{ fontSize: '11px', color: 'var(--text-secondary, #5a5450)' }}>{m.gotcha}</span>
@@ -2719,7 +2770,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                         <h4>Why Does This Matter?</h4>
                         <p style={{ marginBottom: 14, fontSize: '13px', lineHeight: 1.6 }}>
                             Without explicit props.conf settings, you are asking Splunk to <em>guess</em> how to onboard your data.
-                            Don't let Splunk guess — give it a recipe. A well-defined recipe means Splunk spends its CPU on
+                            Don&#39;t let Splunk guess — give it a recipe. A well-defined recipe means Splunk spends its CPU on
                             answering your searches, not on figuring out where one event ends and the next begins.
                         </p>
                         <div className="csc-sc4s-info-bp">
@@ -2728,11 +2779,11 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                                     <strong>Up to 60% CPU Reduction — Measured</strong>
                                     <p>Splunk Professional Services has documented that providing explicit Magic Eight values can
                                     <strong> reduce the CPU and wall-clock cost of ingesting a data set by as much as 60%</strong>.
-                                    The two biggest contributors are SHOULD_LINEMERGE (disabling the aggregator's 4-regex heuristic cycle)
+                                    The two biggest contributors are SHOULD_LINEMERGE (disabling the aggregator&#39;s 4-regex heuristic cycle)
                                     and TIME_FORMAT (eliminating the datetime.xml keyring scan). These savings are cumulative — each
                                     setting you define removes an entire phase of guesswork from the indexing pipeline.</p>
                                     <p className="scan-m8-subtle" style={{ fontSize: '11px', marginTop: 6 }}>
-                                        Source: <em>"The Importance of Being Earnest/Propped"</em> — Splunk Professional Services
+                                        Source: <em>&quot;The Importance of Being Earnest/Propped&quot;</em> — Splunk Professional Services
                                     </p>
                                 </div>
                             </div>
@@ -2741,12 +2792,12 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                                     <strong>The SHOULD_LINEMERGE Cost — 4 Regexes × Every Line Boundary</strong>
                                     <p>When SHOULD_LINEMERGE = true (the default), the aggregator processor runs <strong>four separate
                                     regex evaluations</strong> (BREAK_ONLY_BEFORE, MUST_NOT_BREAK_BEFORE, MUST_BREAK_AFTER,
-                                    MUST_NOT_BREAK_AFTER) on <strong>every single line boundary</strong> to decide whether to "glue"
+                                    MUST_NOT_BREAK_AFTER) on <strong>every single line boundary</strong> to decide whether to &quot;glue&quot;
                                     adjacent lines into one event.</p>
                                     <p style={{ marginTop: 6 }}>For a data source ingesting <strong>1 million events per day</strong> with
-                                    an average of 5 lines each, that's <strong>5 million line boundaries × 4 regexes = 20 million
-                                    unnecessary regex operations per day</strong> — all to decide something you already know: "each
-                                    line is its own event." Setting SHOULD_LINEMERGE = false eliminates the entire aggregation phase.</p>
+                                    an average of 5 lines each, that&#39;s <strong>5 million line boundaries × 4 regexes = 20 million
+                                    unnecessary regex operations per day</strong> — all to decide something you already know: &quot;each
+                                    line is its own event.&quot; Setting SHOULD_LINEMERGE = false eliminates the entire aggregation phase.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-info">
@@ -2754,7 +2805,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                                     <strong>The datetime.xml Tax — 30+ Patterns Tested Per Event</strong>
                                     <p>Without an explicit TIME_FORMAT, Splunk loads datetime.xml — a file containing <strong>30+
                                     timestamp patterns</strong> — and tries each one sequentially against every event, like a janitor
-                                    trying every key on a giant keyring to open one door. With 1 million events, that's potentially
+                                    trying every key on a giant keyring to open one door. With 1 million events, that&#39;s potentially
                                     <strong>30 million pattern tests per day</strong>. An explicit strptime format makes it a single
                                     O(1) operation per event. Worse, auto-detection can produce <em>wrong timestamps</em> — serial
                                     numbers, IP octets, or build IDs that look like dates — causing events to appear at incorrect times.</p>
@@ -2769,9 +2820,9 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                                     props.conf), the chef goes straight to cooking.</p>
                                     <p style={{ marginTop: 6 }}>The impact compounds: <strong>faster indexing = more headroom for searches</strong>. Your indexers have
                                     a finite CPU budget. Every cycle spent on heuristic guesswork during ingestion is a cycle stolen from
-                                    search processing. When you optimize props.conf, you're not just making ingestion faster — you're making
-                                    your entire Splunk deployment faster because the indexers aren't burning CPU trying to figure out
-                                    data they've already been told how to handle.</p>
+                                    search processing. When you optimize props.conf, you&#39;re not just making ingestion faster — you&#39;re making
+                                    your entire Splunk deployment faster because the indexers aren&#39;t burning CPU trying to figure out
+                                    data they&#39;ve already been told how to handle.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-warn">
@@ -2779,9 +2830,9 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                                     <strong>The Cascade: Missing One Setting Amplifies Others</strong>
                                     <p>These six settings are interconnected. Without TIME_PREFIX, Splunk scans the entire event for timestamps — but
                                     that scan uses TIME_FORMAT (or datetime.xml), which is bounded by MAX_TIMESTAMP_LOOKAHEAD. Without
-                                    LINE_BREAKER, events aren't properly split — so SHOULD_LINEMERGE kicks in to try to reassemble them,
+                                    LINE_BREAKER, events aren&#39;t properly split — so SHOULD_LINEMERGE kicks in to try to reassemble them,
                                     triggering 4 regexes per boundary. And without TRUNCATE tuning, multi-line events silently lose data.
-                                    Each missing setting doesn't just add cost — it amplifies the cost of every other missing setting.</p>
+                                    Each missing setting doesn&#39;t just add cost — it amplifies the cost of every other missing setting.</p>
                                 </div>
                             </div>
                         </div>
@@ -2836,7 +2887,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
 
 function SOARInfoModal({ open, onClose, soarConnectorUids, splunkbaseData, productName }) {
     const returnFocusRef = useRef(null);
-    if (!open) return null;
+    if (!open) {return null;}
     const connectors = (soarConnectorUids || []).map(uid => {
         const sb = splunkbaseData && splunkbaseData[uid];
         return { uid, label: sb ? (sb.title || sb.appid || `App #${uid}`) : `App #${uid}` };
@@ -2847,7 +2898,7 @@ function SOARInfoModal({ open, onClose, soarConnectorUids, splunkbaseData, produ
             <Modal.Body>
                 <div className="csc-sc4s-info" style={{ '--info-accent': '#00838f' }}>
                     <div className="csc-sc4s-info-hero">
-                        <div className="csc-sc4s-info-hero-icon"></div>
+                        <div className="csc-sc4s-info-hero-icon" />
                         <div className="csc-sc4s-info-hero-text">
                             <h3>Security Orchestration, Automation & Response</h3>
                             <p>Splunk SOAR (formerly Phantom) enables organizations to <strong>automate security workflows</strong>, orchestrate actions across tools, and respond to threats in seconds rather than hours. SOAR connectors bridge Splunk SOAR with {productName ? <strong>{productName}</strong> : 'Cisco products'}, enabling automated investigation, containment, and remediation playbooks.</p>
@@ -2863,22 +2914,22 @@ function SOARInfoModal({ open, onClose, soarConnectorUids, splunkbaseData, produ
                         <h4>Key Capabilities</h4>
                         <div className="csc-sc4s-info-grid">
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Automated Playbooks</strong>
                                 <span>Build visual, code-free playbooks that trigger on Splunk alerts or external events. Automate triage, enrichment, containment, and remediation workflows.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Bi-Directional Actions</strong>
                                 <span>SOAR connectors support both <em>investigative</em> actions (pull data from Cisco) and <em>response</em> actions (push changes to Cisco devices like blocking IPs, quarantining hosts, or updating policies).</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Case Management</strong>
                                 <span>Centralized workspace for security analysts to collaborate on incidents with full audit trails, evidence collection, and SLA tracking.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Threat Intelligence</strong>
                                 <span>Integrate with Cisco Talos and other threat intel feeds to automatically enrich IOCs, score risk, and prioritize investigations.</span>
                             </div>
@@ -2919,21 +2970,21 @@ function SOARInfoModal({ open, onClose, soarConnectorUids, splunkbaseData, produ
                         <h4>Best Practices</h4>
                         <div className="csc-sc4s-info-bp">
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-good">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Install Connectors from Splunkbase</strong>
-                                    <p>SOAR connectors are installed within SOAR's "Apps" menu, not via Splunk Enterprise. Download from Splunkbase and import into your SOAR instance.</p>
+                                    <p>SOAR connectors are installed within SOAR&#39;s &quot;Apps&quot; menu, not via Splunk Enterprise. Download from Splunkbase and import into your SOAR instance.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-good">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Use Service Accounts</strong>
                                     <p>Configure SOAR connectors with dedicated service accounts (not personal credentials) with least-privilege access for each Cisco product integration.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-good">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Start with Investigation Playbooks</strong>
                                     <p>Before enabling automated response actions, start with investigative playbooks that enrich and triage. Graduate to automated containment once confidence is established.</p>
@@ -2964,7 +3015,7 @@ function SOARInfoModal({ open, onClose, soarConnectorUids, splunkbaseData, produ
 
 function AlertActionsInfoModal({ open, onClose, alertActionUids, splunkbaseData, productName }) {
     const returnFocusRef = useRef(null);
-    if (!open) return null;
+    if (!open) {return null;}
     const actions = (alertActionUids || []).map(uid => {
         const sb = splunkbaseData && splunkbaseData[uid];
         return { uid, label: sb ? (sb.title || sb.appid || `App #${uid}`) : `App #${uid}` };
@@ -2974,7 +3025,7 @@ function AlertActionsInfoModal({ open, onClose, alertActionUids, splunkbaseData,
             <Modal.Header title="Alert Actions" />
             <Modal.Body>
                 <div className="csc-sc4s-info" style={{ fontSize: '13px' }}>
-                    <p>This product has <strong>custom alert actions</strong> available on Splunkbase. Install them to send Splunk alerts to {productName ? productName : 'Cisco'} systems (e.g. create tickets, trigger workflows).</p>
+                    <p>This product has <strong>custom alert actions</strong> available on Splunkbase. Install them to send Splunk alerts to {productName || 'Cisco'} systems (e.g. create tickets, trigger workflows).</p>
                     {actions.length > 0 && (
                         <div style={{ marginTop: '12px' }}>
                             <h4 style={{ marginBottom: '8px' }}>Available alert actions</h4>
@@ -3006,14 +3057,14 @@ function AlertActionsInfoModal({ open, onClose, alertActionUids, splunkbaseData,
 function ITOpsContentModal({ open, onClose, itsiContentPack, iteLearnContent, iteLearnProcedures, iteLearnProcedureCount, productName, installedApps }) {
     const returnFocusRef = useRef(null);
     const [showProcedures, setShowProcedures] = useState(false);
-    if (!open) return null;
+    if (!open) {return null;}
     const pack = itsiContentPack || {};
     const hasItsi = !!pack.label;
     const procedures = iteLearnProcedures || [];
     const procCount = iteLearnProcedureCount || 0;
     const hasIteLearn = iteLearnContent && procCount > 0;
-    const itsiInstalled = installedApps?.['itsi'];
-    const iteInstalled = installedApps?.['it_essentials_learn'];
+    const itsiInstalled = installedApps?.itsi;
+    const iteInstalled = installedApps?.it_essentials_learn;
 
     return (
         <Modal className="scan-app-modal" open returnFocus={returnFocusRef} onRequestClose={onClose} style={{ maxWidth: '860px', width: '92vw' }}>
@@ -3021,12 +3072,12 @@ function ITOpsContentModal({ open, onClose, itsiContentPack, iteLearnContent, it
             <Modal.Body>
                 <div className="csc-sc4s-info" style={{ '--info-accent': '#2e7d32' }}>
                     <div className="csc-sc4s-info-hero">
-                        <div className="csc-sc4s-info-hero-icon"></div>
+                        <div className="csc-sc4s-info-hero-icon" />
                         <div className="csc-sc4s-info-hero-text">
                             <h3>IT Operations</h3>
                             <p>
                                 {productName ? <strong>{productName}</strong> : 'This product'} has ITOps content available
-                                across Splunk's operations ecosystem.
+                                across Splunk&#39;s operations ecosystem.
                                 {hasItsi && <>{' '}An <strong>ITSI Content Pack</strong> provides pre-built service templates and KPIs.</>}
                                 {hasIteLearn && <>{' '}<strong>{procCount} IT Essentials Learn</strong> procedures are available.</>}
                             </p>
@@ -3091,7 +3142,7 @@ function ITOpsContentModal({ open, onClose, itsiContentPack, iteLearnContent, it
                                             <ul className="csc-es-detection-list">
                                                 {procedures.slice(0, 5).map(p => <li key={p}>{p}</li>)}
                                             </ul>
-                                            <button className="csc-es-show-all-btn" onClick={() => setShowProcedures(true)}>
+                                            <button type="button" className="csc-es-show-all-btn" onClick={() => setShowProcedures(true)}>
                                                 Show all {procCount} procedures ▾
                                             </button>
                                         </>
@@ -3156,7 +3207,7 @@ function SecOpsContentModal({ open, onClose, productName, esCompatible, cimDataM
     const returnFocusRef = useRef(null);
     const [showDetections, setShowDetections] = useState(false);
     const [showSseUseCases, setShowSseUseCases] = useState(false);
-    if (!open) return null;
+    if (!open) {return null;}
     const models = cimDataModels || [];
     const stories = escuStories || [];
     const detections = escuDetections || [];
@@ -3165,8 +3216,8 @@ function SecOpsContentModal({ open, onClose, productName, esCompatible, cimDataM
     const sseList = sseUseCases || [];
     const sseCount = sseUseCaseCount || 0;
     const hasSse = sseContent && sseCount > 0;
-    const esInstalled = installedApps?.['SplunkEnterpriseSecuritySuite'];
-    const sseInstalled = installedApps?.['Splunk_Security_Essentials'];
+    const esInstalled = installedApps?.SplunkEnterpriseSecuritySuite;
+    const sseInstalled = installedApps?.Splunk_Security_Essentials;
 
     return (
         <Modal className="scan-app-modal" open returnFocus={returnFocusRef} onRequestClose={onClose} style={{ maxWidth: '900px', width: '92vw' }}>
@@ -3174,12 +3225,12 @@ function SecOpsContentModal({ open, onClose, productName, esCompatible, cimDataM
             <Modal.Body>
                 <div className="csc-sc4s-info" style={{ '--info-accent': '#455a64' }}>
                     <div className="csc-sc4s-info-hero">
-                        <div className="csc-sc4s-info-hero-icon"></div>
+                        <div className="csc-sc4s-info-hero-icon" />
                         <div className="csc-sc4s-info-hero-text">
                             <h3>Security Operations</h3>
                             <p>
                                 {productName ? <strong>{productName}</strong> : 'This product'} has security content available
-                                across Splunk's SecOps ecosystem.
+                                across Splunk&#39;s SecOps ecosystem.
                                 {esCompatible && <>{' '}Data is <strong>CIM-compliant</strong> for Enterprise Security.</>}
                                 {hasSse && <>{' '}<strong>{sseCount} Security Essentials</strong> use cases are available.</>}
                             </p>
@@ -3217,7 +3268,7 @@ function SecOpsContentModal({ open, onClose, productName, esCompatible, cimDataM
                                         <div className="csc-es-stories" style={{ marginTop: '6px' }}>
                                             {stories.map(s => (
                                                 <div key={s} className="csc-es-story-item">
-                                                    <span className="csc-es-story-icon"></span>
+                                                    <span className="csc-es-story-icon" />
                                                     <span>{s}</span>
                                                 </div>
                                             ))}
@@ -3234,7 +3285,7 @@ function SecOpsContentModal({ open, onClose, productName, esCompatible, cimDataM
                                                     <ul className="csc-es-detection-list">
                                                         {detections.slice(0, 5).map(d => <li key={d}>{d}</li>)}
                                                     </ul>
-                                                    <button className="csc-es-show-all-btn" onClick={() => setShowDetections(true)}>
+                                                    <button type="button" className="csc-es-show-all-btn" onClick={() => setShowDetections(true)}>
                                                         Show all {detCount} detections ▾
                                                     </button>
                                                 </>
@@ -3271,7 +3322,7 @@ function SecOpsContentModal({ open, onClose, productName, esCompatible, cimDataM
                                             <ul className="csc-es-detection-list">
                                                 {sseList.slice(0, 5).map(u => <li key={u}>{u}</li>)}
                                             </ul>
-                                            <button className="csc-es-show-all-btn" onClick={() => setShowSseUseCases(true)}>
+                                            <button type="button" className="csc-es-show-all-btn" onClick={() => setShowSseUseCases(true)}>
                                                 Show all {sseCount} use cases ▾
                                             </button>
                                         </>
@@ -3319,14 +3370,15 @@ function SecOpsContentModal({ open, onClose, productName, esCompatible, cimDataM
 
 function BestPracticesModal({ open, onClose, product, platformType, splunkbaseData }) {
     const returnFocusRef = useRef(null);
-    if (!open || !product) return null;
+    if (!open || !product) {return null;}
     const tips = getBestPractices(product, platformType, splunkbaseData);
     return (
-        <Modal className="scan-app-modal" open={true} returnFocus={returnFocusRef} onRequestClose={onClose} style={{ maxWidth: '640px', width: '92vw' }}>
+        <Modal className="scan-app-modal" open returnFocus={returnFocusRef} onRequestClose={onClose} style={{ maxWidth: '640px', width: '92vw' }}>
             <Modal.Header title={`Best Practices — ${product.display_name}`} />
             <Modal.Body>
                 <div className="csc-sc4s-info" style={{ fontSize: '13px', lineHeight: '1.7' }}>
                     {tips.map((tip, i) => (
+                        // eslint-disable-next-line react/no-array-index-key -- Ordered guidance entries have no unique IDs.
                         <div key={i} style={{
                             padding: '10px 14px',
                             marginBottom: '8px',
@@ -3359,9 +3411,9 @@ function BestPracticesModal({ open, onClose, product, platformType, splunkbaseDa
 
 // ────────────────────  LEGACY AUDIT MODAL  ───────────────────────
 
-function LegacyAuditModal({ open, onClose, legacyUids, installedApps, indexerApps, splunkbaseData, onMigrate }) {
+function LegacyAuditModal({ open, onClose, legacyUids, installedApps, indexerApps, splunkbaseData }) {
     const returnFocusRef = useRef(null);
-    if (!open) return null;
+    if (!open) {return null;}
 
     // Resolve each UID to an enriched object via splunkbaseData
     const allApps = (legacyUids || []).map(uid => {
@@ -3430,7 +3482,7 @@ function LegacyAuditModal({ open, onClose, legacyUids, installedApps, indexerApp
     };
 
     return (
-        <Modal className="scan-app-modal" open={true} returnFocus={returnFocusRef} onRequestClose={onClose} style={{ maxWidth: '820px', width: '92vw' }}>
+        <Modal className="scan-app-modal" open returnFocus={returnFocusRef} onRequestClose={onClose} style={{ maxWidth: '820px', width: '92vw' }}>
             <Modal.Header title="Legacy Debt Audit Report" />
             <Modal.Body>
                 <div className="csc-sc4s-info">
@@ -3519,8 +3571,8 @@ function FeedbackModal() { return null; }
 
 function FeedbackTab() {
     return (
-        <button className="scan-feedback-tab" onClick={() => window.open(GITHUB_ISSUES_URL, '_blank', 'noopener,noreferrer')} title="Give Feedback on GitHub">
-            <span className="scan-feedback-tab-icon"></span>
+        <button type="button" className="scan-feedback-tab" onClick={() => window.open(GITHUB_ISSUES_URL, '_blank', 'noopener,noreferrer')} title="Give Feedback on GitHub">
+            <span className="scan-feedback-tab-icon" />
             <span className="scan-feedback-tab-text">Give Feedback</span>
         </button>
     );
@@ -3541,7 +3593,7 @@ function InfoTooltip({ placement = 'bottom', width = 500, delay = 400, content, 
 
     // Drag listeners
     useEffect(() => {
-        if (!isDragging) return;
+        if (!isDragging) {return;}
         const onMove = (e) => {
             setCoords({ top: e.clientY - dragOffset.y, left: e.clientX - dragOffset.x });
         };
@@ -3555,13 +3607,12 @@ function InfoTooltip({ placement = 'bottom', width = 500, delay = 400, content, 
     }, [isDragging, dragOffset]);
 
     const show = useCallback(() => {
-        if (pinned) return;
+        if (pinned) {return;}
         clearTimeout(timer.current);
         timer.current = setTimeout(() => {
-            if (!wrapperRef.current) return;
+            if (!wrapperRef.current) {return;}
             const r = wrapperRef.current.getBoundingClientRect();
             const vw = window.innerWidth;
-            const vh = window.innerHeight;
             const gap = 10;
             let pos;
             if (placement === 'right') {
@@ -3586,15 +3637,15 @@ function InfoTooltip({ placement = 'bottom', width = 500, delay = 400, content, 
     }, [pinned, placement, width, delay]);
 
     const hide = useCallback(() => {
-        if (pinned) return;
+        if (pinned) {return;}
         clearTimeout(timer.current);
         timer.current = setTimeout(() => {
-            if (!hoveringTip.current) setVisible(false);
+            if (!hoveringTip.current) {setVisible(false);}
         }, 400);
     }, [pinned]);
 
     const handleDragStart = useCallback((e) => {
-        if (!pinned || !tooltipRef.current) return;
+        if (!pinned || !tooltipRef.current) {return;}
         const rect = tooltipRef.current.getBoundingClientRect();
         setDragOffset({ x: e.clientX - rect.left, y: e.clientY - rect.top });
         setIsDragging(true);
@@ -3893,15 +3944,15 @@ function generateCustomerSummary(product, splunkbaseData) {
     }
 
     const docs = [];
-    if (product.learn_more_url) docs.push({ label: 'Product page', url: product.learn_more_url });
-    if (product.addon_docs_url) docs.push({ label: 'Add-on documentation', url: product.addon_docs_url });
-    if (product.addon_setup_url) docs.push({ label: 'Add-on guided setup', url: product.addon_setup_url });
-    if (product.addon_troubleshoot_url) docs.push({ label: 'Add-on troubleshooting', url: product.addon_troubleshoot_url });
-    if (product.app_viz_docs_url) docs.push({ label: 'App documentation', url: product.app_viz_docs_url });
-    if (product.app_viz_troubleshoot_url) docs.push({ label: 'App troubleshooting', url: product.app_viz_troubleshoot_url });
-    if (product.sc4s_url) docs.push({ label: 'SC4S documentation', url: product.sc4s_url });
-    if (product.stream_docs_url) docs.push({ label: 'Splunk Stream documentation', url: product.stream_docs_url });
-    if (product.netflow_addon_docs_url) docs.push({ label: 'NetFlow add-on docs', url: product.netflow_addon_docs_url });
+    if (product.learn_more_url) {docs.push({ label: 'Product page', url: product.learn_more_url });}
+    if (product.addon_docs_url) {docs.push({ label: 'Add-on documentation', url: product.addon_docs_url });}
+    if (product.addon_setup_url) {docs.push({ label: 'Add-on guided setup', url: product.addon_setup_url });}
+    if (product.addon_troubleshoot_url) {docs.push({ label: 'Add-on troubleshooting', url: product.addon_troubleshoot_url });}
+    if (product.app_viz_docs_url) {docs.push({ label: 'App documentation', url: product.app_viz_docs_url });}
+    if (product.app_viz_troubleshoot_url) {docs.push({ label: 'App troubleshooting', url: product.app_viz_troubleshoot_url });}
+    if (product.sc4s_url) {docs.push({ label: 'SC4S documentation', url: product.sc4s_url });}
+    if (product.stream_docs_url) {docs.push({ label: 'Splunk Stream documentation', url: product.stream_docs_url });}
+    if (product.netflow_addon_docs_url) {docs.push({ label: 'NetFlow add-on docs', url: product.netflow_addon_docs_url });}
 
     if (docs.length > 0) {
         html.push(`<h3 style="margin:12px 0 4px;font-size:13px;color:#003366;">Documentation &amp; Links</h3><ul style="margin:0 0 8px;padding-left:20px;">`);
@@ -3945,6 +3996,21 @@ function EssentialsRecommendation({ product, installedApps = {} }) {
     const app = installedApps[ESSENTIALS_APP_ID];
     const enabled = app && !['true', '1'].includes(String(app.disabled).toLowerCase());
     const headingId = `essentials-${product.product_id}`;
+    let actionPath;
+    let actionLabel = 'Install Essentials';
+    let actionAriaLabel = 'Install Essentials';
+    if (enabled) {
+        const view = views[0] === 'workspace_insights' ? 'workspace_insights' : `dashboard_manager#/${views[0]}`;
+        actionPath = `/app/${ESSENTIALS_APP_ID}/${view}`;
+        actionLabel = 'Open Essentials content';
+        actionAriaLabel = actionLabel;
+    } else if (app) {
+        actionPath = `/manager/${APP_ID}/apps/local?search=${encodeURIComponent(ESSENTIALS_APP_ID)}`;
+        actionLabel = 'Manage Essentials';
+        actionAriaLabel = 'Manage disabled Essentials';
+    } else {
+        actionPath = `/manager/${APP_ID}/appsremote?query=${encodeURIComponent(ESSENTIALS_NAME)}`;
+    }
     return (
         <section className="csc-card-value-prop" aria-labelledby={headingId}>
             <h4 id={headingId}>
@@ -3981,16 +4047,12 @@ function EssentialsRecommendation({ product, installedApps = {} }) {
             <div className="scan-essentials-actions">
                 <a
                     className="csc-btn csc-btn-green"
-                    href={enabled
-                        ? createURL(`/app/${ESSENTIALS_APP_ID}/${views[0] === 'workspace_insights' ? 'workspace_insights' : `dashboard_manager#/${views[0]}`}`)
-                        : app
-                            ? createURL(`/manager/${APP_ID}/apps/local?search=${encodeURIComponent(ESSENTIALS_APP_ID)}`)
-                            : createURL(`/manager/${APP_ID}/appsremote?query=${encodeURIComponent(ESSENTIALS_NAME)}`)}
+                    href={createURL(actionPath)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`${enabled ? 'Open Essentials content' : app ? 'Manage disabled Essentials' : 'Install Essentials'} for ${product.display_name}`}
+                    aria-label={`${actionAriaLabel} for ${product.display_name}`}
                 >
-                    {enabled ? 'Open Essentials content' : app ? 'Manage Essentials' : 'Install Essentials'}
+                    {actionLabel}
                 </a>
             </div>
             {app && !enabled && <p>Essentials is disabled on this search head. Enable it in Manage Apps to open its content.</p>}
@@ -4004,7 +4066,7 @@ function EssentialsRecommendation({ product, installedApps = {} }) {
 
 function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcetypeData, splunkbaseData, appidToUidMap, isConfigured, isComingSoon, noIntegration, platformType, onToggleConfigured, onShowBestPractices, onViewLegacy, onSetCustomDashboard, devMode, onViewConfig, showGtmRibbon = false, onEditCustom, onCloneCustom, onDeleteCustom, sharedSourcetypeMap }) {
     const {
-        product_id, display_name, version, status, description, value_proposition, vendor, tagline,
+        product_id, display_name, status, description, value_proposition, tagline,
         icon_svg, icon_emoji, learn_more_url, addon_docs_url, addon_setup_url, addon_troubleshoot_url, addon_install_url,
         addon, addon_label,
         app_viz, app_viz_label, app_viz_docs_url, app_viz_troubleshoot_url, app_viz_install_url,
@@ -4015,7 +4077,7 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
         sc4s_search_head_ta_splunkbase_id, sc4s_sourcetypes, sc4s_config_notes,
         netflow_supported, netflow_addon, netflow_addon_label,
         netflow_addon_splunkbase_id, netflow_addon_docs_url,
-        netflow_setup_url, stream_docs_url, netflow_sourcetypes, netflow_config_notes,
+        netflow_setup_url, netflow_config_notes,
         es_compatible, es_cim_data_models, escu_analytic_stories, escu_detection_count, escu_detections,
     } = product;
 
@@ -4039,17 +4101,30 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
     // indexerApps is null (not loaded), {} (no peers/standalone), or { appid: { version, disabled, indexerCount } }
     const idxStatus = (indexerApps && addon) ? (indexerApps[addon] || null) : null;
     const hasIndexerPeers = indexerApps !== null && Object.keys(indexerApps).length > 0;
-    // Determine indexer tier state for this product's addon
-    let idxTierState = null; // null = not applicable (no addon, no peers, or not loaded)
-    if (addon && hasIndexerPeers) {
-        if (!idxStatus) {
-            idxTierState = 'missing';       // addon not found on any indexer
-        } else if (idxStatus.disabled) {
-            idxTierState = 'disabled';      // addon found but disabled on indexer tier
+    let indexerDeployment = {
+        className: 'scan-tier-miss',
+        title: 'Not deployed — index-time parsing will not work — Click to audit props.conf',
+        mark: '✗',
+    };
+    if (addon && hasIndexerPeers && idxStatus) {
+        if (idxStatus.disabled) {
+            indexerDeployment = {
+                className: 'scan-tier-alert',
+                title: 'DISABLED on indexer tier — props.conf/transforms.conf will not apply — Click to audit',
+                mark: '⊘',
+            };
         } else if (appStatus?.version && idxStatus.version && appStatus.version !== idxStatus.version) {
-            idxTierState = 'mismatch';      // version differs between SH and indexer
+            indexerDeployment = {
+                className: 'scan-tier-warn',
+                title: `Version mismatch: Indexer v${idxStatus.version} ≠ SH v${appStatus.version} — Click to audit`,
+                mark: '≠',
+            };
         } else {
-            idxTierState = 'deployed';      // addon is on indexer tier, correct version
+            indexerDeployment = {
+                className: 'scan-tier-ok',
+                title: `Deployed: v${idxStatus.version || ''} — Click to audit props.conf Magic Eight`,
+                mark: '✓',
+            };
         }
     }
 
@@ -4093,13 +4168,12 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
 
     // Dependency summary
     const depItems = [];
-    if (addon) depItems.push({ label: 'Add-on', installed: !!appStatus?.installed, disabled: !!appStatus?.disabled });
-    if (app_viz) depItems.push({ label: 'Viz App', installed: !!vizAppStatus?.installed, disabled: !!vizAppStatus?.disabled });
-    if (app_viz_2) depItems.push({ label: 'Viz App 2', installed: !!vizApp2Status?.installed, disabled: !!vizApp2Status?.disabled });
-    if (sc4s_supported && !addon) depItems.push({ label: 'SC4S', installed: true, sc4sOnly: true });
-    if (netflow_supported) depItems.push({ label: 'NetFlow', installed: !!netflowAddonStatus?.installed });
+    if (addon) {depItems.push({ label: 'Add-on', installed: !!appStatus?.installed, disabled: !!appStatus?.disabled });}
+    if (app_viz) {depItems.push({ label: 'Viz App', installed: !!vizAppStatus?.installed, disabled: !!vizAppStatus?.disabled });}
+    if (app_viz_2) {depItems.push({ label: 'Viz App 2', installed: !!vizApp2Status?.installed, disabled: !!vizApp2Status?.disabled });}
+    if (sc4s_supported && !addon) {depItems.push({ label: 'SC4S', installed: true, sc4sOnly: true });}
+    if (netflow_supported) {depItems.push({ label: 'NetFlow', installed: !!netflowAddonStatus?.installed });}
     const allDeps = [...depItems];
-    const depsMissing = allDeps.filter(d => !d.installed).length;
     const hasDeps = allDeps.length > 0;
 
     // Launch handlers
@@ -4107,15 +4181,15 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
     const productDashboards = product.dashboards || (product.dashboard ? [product.dashboard] : []);
 
     const parseDashEntry = (entry) => {
-        if (!entry) return { app: null, view: '' };
+        if (!entry) {return { app: null, view: '' };}
         const slash = entry.indexOf('/');
-        if (slash > 0) return { app: entry.slice(0, slash), view: entry.slice(slash + 1) };
+        if (slash > 0) {return { app: entry.slice(0, slash), view: entry.slice(slash + 1) };}
         return { app: null, view: entry };
     };
 
     const handleLaunchDashboard = (dash) => {
         const fallbackApp = app_viz || addon;
-        if (!fallbackApp || !(vizAppStatus?.installed || appStatus?.installed)) return;
+        if (!fallbackApp || !(vizAppStatus?.installed || appStatus?.installed)) {return;}
         const { app: explicitApp, view } = parseDashEntry(dash);
         if (view) {
             const dashApp = explicitApp || app_viz || addon;
@@ -4128,7 +4202,7 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
         handleLaunchDashboard(productDashboards[0] || '');
     };
     const handleLaunchCustom = () => {
-        let cd = (product.custom_dashboard || '').trim();
+        const cd = (product.custom_dashboard || '').trim();
         if (!cd) { setLaunchMenuOpen(false); return; }
         // If the user pasted a full URL, open it directly
         if (/^https?:\/\//i.test(cd)) {
@@ -4161,8 +4235,8 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
         const sts = product.sourcetypes || [];
         if (sts.length > 0) {
             const spl = buildSourcetypeMetadataSPL(sts);
-            if (spl) window.open(buildAppSearchUrl(spl), '_blank');
-            else window.open(buildAppSearchUrl(), '_blank');
+            if (spl) {window.open(buildAppSearchUrl(spl), '_blank');}
+            else {window.open(buildAppSearchUrl(), '_blank');}
         } else {
             window.open(buildAppSearchUrl(), '_blank');
         }
@@ -4177,7 +4251,7 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
         setCustomDashMsg(null);
         try {
             await saveCustomDashboard(product_id, customDashInput.trim());
-            if (onSetCustomDashboard) onSetCustomDashboard(product_id, customDashInput.trim());
+            if (onSetCustomDashboard) {onSetCustomDashboard(product_id, customDashInput.trim());}
             setCustomDashMsg({ type: 'success', text: customDashInput.trim() ? 'Custom dashboard saved' : 'Custom dashboard cleared' });
             setTimeout(() => { setCustomDashModalOpen(false); setCustomDashMsg(null); }, 1200);
         } catch (e) {
@@ -4196,10 +4270,8 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
     }, [product, splunkbaseData]);
 
     const isInstalled = appStatus?.installed || vizAppStatus?.installed || vizApp2Status?.installed;
-    const hasItsi = !!itsi_content_pack;
     const hasItops = !!itsi_content_pack || !!product.ite_learn_content;
     const hasSoar = soar_connector_uids && soar_connector_uids.length > 0;
-    const hasEs = !!es_compatible;
     const hasSecops = !!es_compatible || !!product.sse_content;
     const [soarInfoOpen, setSoarInfoOpen] = useState(false);
     const [alertActionsInfoOpen, setAlertActionsInfoOpen] = useState(false);
@@ -4214,11 +4286,11 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
 
     // Close launch dropdown on outside click
     useEffect(() => {
-        if (!launchMenuOpen) return;
+        if (!launchMenuOpen) {return;}
         const handler = (e) => {
             const inWrap = launchBtnRef.current && launchBtnRef.current.contains(e.target);
             const inMenu = launchMenuRef.current && launchMenuRef.current.contains(e.target);
-            if (!inWrap && !inMenu) setLaunchMenuOpen(false);
+            if (!inWrap && !inMenu) {setLaunchMenuOpen(false);}
         };
         document.addEventListener('mousedown', handler);
         return () => document.removeEventListener('mousedown', handler);
@@ -4275,11 +4347,22 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
     // Support indicator: colored bar at bottom of card.
     // Custom cards get a distinct teal border; catalog cards use Cisco blue / Splunk pink / red.
     const hasWorkingIntegration = !!(addon || app_viz || app_viz_2 || sc4s_supported);
-    const supportBadgeClass = product.custom ? 'csc-card-custom'
-        : support_level === 'cisco_supported' ? 'csc-card-cisco-supported'
-        : support_level === 'splunk_supported' ? 'csc-card-splunk-supported'
-        : hasWorkingIntegration && (support_level === 'developer_supported' || support_level === 'community_supported' || support_level === 'not_supported') ? 'csc-card-unsupported-tier' : '';
-    const supportLevelAttr = supportBadgeClass ? (product.custom ? 'custom' : support_level) : undefined;
+    let supportBadgeClass;
+    if (product.custom) {
+        supportBadgeClass = 'csc-card-custom';
+    } else if (support_level === 'cisco_supported') {
+        supportBadgeClass = 'csc-card-cisco-supported';
+    } else if (support_level === 'splunk_supported') {
+        supportBadgeClass = 'csc-card-splunk-supported';
+    } else if (hasWorkingIntegration && (support_level === 'developer_supported' || support_level === 'community_supported' || support_level === 'not_supported')) {
+        supportBadgeClass = 'csc-card-unsupported-tier';
+    } else {
+        supportBadgeClass = '';
+    }
+    let supportLevelAttr;
+    if (supportBadgeClass) {
+        supportLevelAttr = product.custom ? 'custom' : support_level;
+    }
     return (
         <div
             className={`csc-card ${supportBadgeClass}`.trim()}
@@ -4317,7 +4400,7 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                                 src={createURL(`/static/app/${APP_ID}/icons/${icon_svg}${document.documentElement.classList.contains('dce-dark') ? '_white' : ''}.svg`)}
                                 alt=""
                                 className="csc-product-icon-svg"
-                                onError={(e) => { e.target.style.display = 'none'; if (e.target.nextSibling) e.target.nextSibling.style.display = 'inline'; }}
+                                onError={(e) => { e.target.style.display = 'none'; if (e.target.nextSibling) {e.target.nextSibling.style.display = 'inline';} }}
                             />
                         ) : null}
                         <span className="csc-icon-fallback" style={icon_svg ? {display:'none'} : undefined}>
@@ -4377,22 +4460,22 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                         </div>
                         <div className="csc-header-badges">
                             {sc4s_supported && (
-                                <button className="csc-badge-btn csc-badge-sc4s" title="Supported by Splunk Connect for Syslog (SC4S) — Click for Info" onClick={(e) => { e.stopPropagation(); e.preventDefault(); setSc4sInfoOpen(true); }}>SC4S</button>
+                                <button type="button" className="csc-badge-btn csc-badge-sc4s" title="Supported by Splunk Connect for Syslog (SC4S) — Click for Info" onClick={(e) => { e.stopPropagation(); e.preventDefault(); setSc4sInfoOpen(true); }}>SC4S</button>
                             )}
                             {netflow_supported && (
-                                <button className="csc-badge-btn csc-badge-netflow" title="Supports NetFlow / IPFIX — Click for Info" onClick={(e) => { e.stopPropagation(); e.preventDefault(); setNetflowInfoOpen(true); }}>NetFlow</button>
+                                <button type="button" className="csc-badge-btn csc-badge-netflow" title="Supports NetFlow / IPFIX — Click for Info" onClick={(e) => { e.stopPropagation(); e.preventDefault(); setNetflowInfoOpen(true); }}>NetFlow</button>
                             )}
                             {hasSoar && (
-                                <button className="csc-badge-btn csc-badge-soar" title={`${soar_connector_uids.length} SOAR Connector${soar_connector_uids.length !== 1 ? 's' : ''} — Click for Info`} onClick={(e) => { e.stopPropagation(); e.preventDefault(); setSoarInfoOpen(true); }}>SOAR</button>
+                                <button type="button" className="csc-badge-btn csc-badge-soar" title={`${soar_connector_uids.length} SOAR Connector${soar_connector_uids.length !== 1 ? 's' : ''} — Click for Info`} onClick={(e) => { e.stopPropagation(); e.preventDefault(); setSoarInfoOpen(true); }}>SOAR</button>
                             )}
                             {hasItops && (
-                                <button className="csc-badge-btn csc-badge-itops" title="ITOps content available — Click for Info" onClick={(e) => { e.stopPropagation(); e.preventDefault(); setItopsInfoOpen(true); }}><PulseIcon size="0.85em" style={{ verticalAlign: '-0.1em', marginRight: '3px' }} />ITOps</button>
+                                <button type="button" className="csc-badge-btn csc-badge-itops" title="ITOps content available — Click for Info" onClick={(e) => { e.stopPropagation(); e.preventDefault(); setItopsInfoOpen(true); }}><PulseIcon size="0.85em" style={{ verticalAlign: '-0.1em', marginRight: '3px' }} />ITOps</button>
                             )}
                             {hasSecops && (
-                                <button className="csc-badge-btn csc-badge-secops" title={`SecOps content${escu_detection_count ? ` — ${escu_detection_count} ESCU Detections` : ''}${product.sse_use_case_count ? ` · ${product.sse_use_case_count} SSE Use Cases` : ''} — Click for Info`} onClick={(e) => { e.stopPropagation(); e.preventDefault(); setSecopsInfoOpen(true); }}><ShieldIcon size="0.85em" style={{ verticalAlign: '-0.1em', marginRight: '3px' }} />SecOps</button>
+                                <button type="button" className="csc-badge-btn csc-badge-secops" title={`SecOps content${escu_detection_count ? ` — ${escu_detection_count} ESCU Detections` : ''}${product.sse_use_case_count ? ` · ${product.sse_use_case_count} SSE Use Cases` : ''} — Click for Info`} onClick={(e) => { e.stopPropagation(); e.preventDefault(); setSecopsInfoOpen(true); }}><ShieldIcon size="0.85em" style={{ verticalAlign: '-0.1em', marginRight: '3px' }} />SecOps</button>
                             )}
                             {alert_action_uids && alert_action_uids.length > 0 && (
-                                <button className="csc-badge-btn csc-badge-alert" title={`${alert_action_uids.length} custom Alert Action${alert_action_uids.length !== 1 ? 's' : ''} — Click for Info`} onClick={(e) => { e.stopPropagation(); e.preventDefault(); setAlertActionsInfoOpen(true); }}>Alert Actions</button>
+                                <button type="button" className="csc-badge-btn csc-badge-alert" title={`${alert_action_uids.length} custom Alert Action${alert_action_uids.length !== 1 ? 's' : ''} — Click for Info`} onClick={(e) => { e.stopPropagation(); e.preventDefault(); setAlertActionsInfoOpen(true); }}>Alert Actions</button>
                             )}
                         </div>
                     </div>
@@ -4501,22 +4584,8 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                                         <span className={`scan-tier-chip ${appStatus?.installed ? 'scan-tier-ok' : 'scan-tier-miss'}`} title={appStatus?.installed ? `Search Head: v${appStatus.version || ''}` : 'Not installed on Search Head'}>
                                             <CylinderMagnifier size={12} /> Search Head {appStatus?.installed ? '✓' : '✗'}
                                         </span>
-                                        <span className={`scan-tier-chip ${
-                                            idxTierState === 'deployed' ? 'scan-tier-ok' :
-                                            idxTierState === 'disabled' ? 'scan-tier-alert' :
-                                            idxTierState === 'mismatch' ? 'scan-tier-warn' :
-                                            'scan-tier-miss'
-                                        }`} title={
-                                            idxTierState === 'deployed' ? `Deployed: v${idxStatus?.version || ''} — Click to audit props.conf Magic Eight` :
-                                            idxTierState === 'disabled' ? 'DISABLED on indexer tier — props.conf/transforms.conf will not apply — Click to audit' :
-                                            idxTierState === 'mismatch' ? `Version mismatch: Indexer v${idxStatus?.version} ≠ SH v${appStatus?.version} — Click to audit` :
-                                            'Not deployed — index-time parsing will not work — Click to audit props.conf'
-                                        } onClick={product.sourcetypes && product.sourcetypes.length > 0 ? (e) => { e.stopPropagation(); e.preventDefault(); setMagicEightOpen(true); } : undefined} style={product.sourcetypes && product.sourcetypes.length > 0 ? { cursor: 'pointer' } : undefined}>
-                                            <CylinderIndex size={12} /> Indexers {
-                                                idxTierState === 'deployed' ? '✓' :
-                                                idxTierState === 'disabled' ? '⊘' :
-                                                idxTierState === 'mismatch' ? '≠' : '✗'
-                                            }
+                                        <span className={`scan-tier-chip ${indexerDeployment.className}`} title={indexerDeployment.title} onClick={product.sourcetypes && product.sourcetypes.length > 0 ? (e) => { e.stopPropagation(); e.preventDefault(); setMagicEightOpen(true); } : undefined} style={product.sourcetypes && product.sourcetypes.length > 0 ? { cursor: 'pointer' } : undefined}>
+                                            <CylinderIndex size={12} /> Indexers {indexerDeployment.mark}
                                         </span>
                                         </>
                                     ) : (
@@ -4684,18 +4753,18 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                                 }).filter(Boolean) : [];
                                 const hasCompat = compatEntries.length > 0;
                                 const hasSc4sCompat = sc4s_supported && !hasCompat;
-                                if (!hasLegacyInstalled && !hasCompat && !hasSc4sCompat && !hasLegacyCataloged) return null;
+                                if (!hasLegacyInstalled && !hasCompat && !hasSc4sCompat && !hasLegacyCataloged) {return null;}
                                 const tagParts = [];
-                                if (hasLegacyInstalled) tagParts.push(`${legacyInstalled.length} legacy`);
-                                if (hasLegacyCataloged && !hasLegacyInstalled) tagParts.push(`${allLegacyUids.length} legacy (catalog)`);
-                                if (hasCompat || hasSc4sCompat) tagParts.push('compat');
+                                if (hasLegacyInstalled) {tagParts.push(`${legacyInstalled.length} legacy`);}
+                                if (hasLegacyCataloged && !hasLegacyInstalled) {tagParts.push(`${allLegacyUids.length} legacy (catalog)`);}
+                                if (hasCompat || hasSc4sCompat) {tagParts.push('compat');}
                                 const renderLegacyGroup = (groupUids, groupLabel, supersededBy) => {
-                                    if (!groupUids || groupUids.length === 0) return null;
+                                    if (!groupUids || groupUids.length === 0) {return null;}
                                     const installed = groupUids.filter(uid => {
                                         const sb = splunkbaseData && splunkbaseData[uid];
                                         return sb && sb.appid && installedApps[sb.appid];
                                     });
-                                    if (installed.length === 0) return null;
+                                    if (installed.length === 0) {return null;}
                                     return (
                                         <div className="csc-dp-group">
                                             <div className="csc-dp-group-header">
@@ -4710,7 +4779,7 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                                             </div>
                                             {installed.map(uid => {
                                                 const sb = splunkbaseData && splunkbaseData[uid];
-                                                if (!sb) return null;
+                                                if (!sb) {return null;}
                                                 const legStatus = installedApps[sb.appid];
                                                 return (
                                                     <div className="csc-dep-detail" key={uid}>
@@ -4816,7 +4885,15 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                                         Sourcetypes
                                         {hasSourcetypeGroups ? (
                                             sourcetypeGroups.map(group => (
-                                                <span key={group.key} className={`csc-dp-tag ${group.key === 'current' ? 'csc-dp-tag-current' : group.key === 'legacy' ? 'csc-dp-tag-legacy' : 'csc-dp-tag-neutral'}`}>
+                                                <span key={group.key} className={`csc-dp-tag ${(() => {
+                                                    if (group.key === 'current') {
+                                                        return 'csc-dp-tag-current';
+                                                    }
+                                                    if (group.key === 'legacy') {
+                                                        return 'csc-dp-tag-legacy';
+                                                    }
+                                                    return 'csc-dp-tag-neutral';
+                                                })()}`}>
                                                     {group.sourcetypes.length} {group.summaryLabel}
                                                 </span>
                                             ))
@@ -4844,13 +4921,13 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                                             renderSourcetypeChips(product.sourcetypes)
                                         )}
                                         {(() => {
-                                            if (!sharedSourcetypeMap) return null;
+                                            if (!sharedSourcetypeMap) {return null;}
                                             const sharedSts = product.sourcetypes.filter(st => sharedSourcetypeMap[st] && sharedSourcetypeMap[st].length > 1);
-                                            if (sharedSts.length === 0) return null;
+                                            if (sharedSts.length === 0) {return null;}
                                             const peerNames = new Set();
                                             for (const st of sharedSts) {
                                                 for (const p of sharedSourcetypeMap[st]) {
-                                                    if (p.product_id !== product.product_id) peerNames.add(p.display_name);
+                                                    if (p.product_id !== product.product_id) {peerNames.add(p.display_name);}
                                                 }
                                             }
                                             return (
@@ -4913,7 +4990,7 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                 </a>
                 {/* Details toggle — expand/collapse deployment info */}
                 {hasDeps && !suppressActions && (
-                    <button className={`csc-btn csc-btn-outline csc-btn-details-toggle ${depsExpanded ? 'csc-btn-details-active' : ''}`}
+                    <button type="button" className={`csc-btn csc-btn-outline csc-btn-details-toggle ${depsExpanded ? 'csc-btn-details-active' : ''}`}
                         onClick={() => setDepsExpanded((v) => !v)}
                         title={depsExpanded ? 'Hide deployment details' : 'Show deployment details'}>
                         {depsExpanded ? '− Hide' : '+ Details'}
@@ -4999,14 +5076,14 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                     isAddonOnly ? (
                         /* ── TA-only: contextual Explore dropdown ── */
                         <div className="csc-launch-wrap" ref={launchBtnRef}>
-                            <button className="csc-btn csc-btn-explore" onClick={product.custom_dashboard ? handleLaunchCustom : handleExploreData}
+                            <button type="button" className="csc-btn csc-btn-explore" onClick={product.custom_dashboard ? handleLaunchCustom : handleExploreData}
                                 title={product.custom_dashboard
                                     ? `Open custom dashboard: ${product.custom_dashboard}`
                                     : `Explore ${display_name} data in Splunk Search`}>
                                 <Search size={14} style={{ marginRight: 4 }} />
                                 {product.custom_dashboard ? 'Launch' : 'Explore'}
                             </button>
-                            <button
+                            <button type="button"
                                 className="csc-btn csc-btn-explore csc-launch-caret"
                                 onClick={toggleLaunchMenu}
                                 title="More options"
@@ -5014,18 +5091,18 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                             {launchMenuOpen && ReactDOM.createPortal(
                                 <div className="csc-launch-menu" ref={launchMenuRef}
                                     style={{ top: launchMenuPos.top, left: launchMenuPos.left }}>
-                                    <button className="csc-launch-menu-item" onClick={() => { handleExploreData(); setLaunchMenuOpen(false); }}>
+                                    <button type="button" className="csc-launch-menu-item" onClick={() => { handleExploreData(); setLaunchMenuOpen(false); }}>
                                         <Search size={13} style={{ marginRight: 6, opacity: 0.7 }} />Explore Data in Search
                                     </button>
-                                    <button className="csc-launch-menu-item" onClick={() => { handleCreateDashboard(); setLaunchMenuOpen(false); }}>
+                                    <button type="button" className="csc-launch-menu-item" onClick={() => { handleCreateDashboard(); setLaunchMenuOpen(false); }}>
                                         <LayoutIcon size={13} style={{ marginRight: 6, opacity: 0.7 }} />Create Dashboard
                                     </button>
                                     {product.custom_dashboard && (
-                                        <button className="csc-launch-menu-item" onClick={() => { handleLaunchCustom(); setLaunchMenuOpen(false); }}>
+                                        <button type="button" className="csc-launch-menu-item" onClick={() => { handleLaunchCustom(); setLaunchMenuOpen(false); }}>
                                             Custom: {product.custom_dashboard.split('/').pop()}
                                         </button>
                                     )}
-                                    <button className="csc-launch-menu-item csc-launch-menu-edit" onClick={() => { setLaunchMenuOpen(false); setCustomDashModalOpen(true); setCustomDashInput(product.custom_dashboard || ''); }}>
+                                    <button type="button" className="csc-launch-menu-item csc-launch-menu-edit" onClick={() => { setLaunchMenuOpen(false); setCustomDashModalOpen(true); setCustomDashInput(product.custom_dashboard || ''); }}>
                                         {product.custom_dashboard ? 'Edit Custom…' : 'Set Custom…'}
                                     </button>
                                 </div>,
@@ -5035,13 +5112,13 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                     ) : (
                         /* ── Normal launch: app has visible UI ── */
                         <div className="csc-launch-wrap" ref={launchBtnRef}>
-                            <button className="csc-btn csc-btn-green" onClick={handleLaunchApp}
+                            <button type="button" className="csc-btn csc-btn-green" onClick={handleLaunchApp}
                                 title={product.custom_dashboard
                                     ? `Launch custom: ${product.custom_dashboard}`
                                     : `Launch ${_appVizLabel || _addonLabel}`}>
                                 Launch
                             </button>
-                            <button
+                            <button type="button"
                                 className="csc-btn csc-btn-green csc-launch-caret"
                                 onClick={toggleLaunchMenu}
                                 title="Launch options"
@@ -5056,11 +5133,16 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                                             const dashAppInstalled = dApp
                                                 ? !!(appStatuses[dApp]?.installed)
                                                 : !!(vizAppStatus?.installed || appStatus?.installed);
-                                            const appLabel = dApp === addon ? _addonLabel
-                                                : dApp === app_viz ? _appVizLabel
-                                                : dApp || '';
+                                            let appLabel;
+                                            if (dApp === addon) {
+                                                appLabel = _addonLabel;
+                                            } else if (dApp === app_viz) {
+                                                appLabel = _appVizLabel;
+                                            } else {
+                                                appLabel = dApp || '';
+                                            }
                                             return (
-                                                <button key={dash}
+                                                <button type="button" key={dash}
                                                     className={`csc-launch-menu-item${dashAppInstalled ? '' : ' csc-launch-menu-item-unavailable'}`}
                                                     title={dashAppInstalled ? `Open ${dView} in ${appLabel || 'app'}` : `${appLabel || dApp} is not installed`}
                                                     onClick={() => { handleLaunchDashboard(dash); setLaunchMenuOpen(false); }}>
@@ -5070,25 +5152,25 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                                             );
                                         })
                                     ) : (
-                                        <button className="csc-launch-menu-item" onClick={() => { handleLaunchDefault(); setLaunchMenuOpen(false); }}>
+                                        <button type="button" className="csc-launch-menu-item" onClick={() => { handleLaunchDefault(); setLaunchMenuOpen(false); }}>
                                             {productDashboards[0]
                                                 ? parseDashEntry(productDashboards[0]).view.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
                                                 : (_appVizLabel || _addonLabel || 'Default Dashboard')}
                                         </button>
                                     )}
                                     <div className="csc-launch-menu-divider" />
-                                    <button className="csc-launch-menu-item" onClick={() => { handleExploreData(); setLaunchMenuOpen(false); }}>
+                                    <button type="button" className="csc-launch-menu-item" onClick={() => { handleExploreData(); setLaunchMenuOpen(false); }}>
                                         <Search size={13} style={{ marginRight: 6, opacity: 0.7 }} />Explore Data in Search
                                     </button>
-                                    <button className="csc-launch-menu-item" onClick={() => { handleCreateDashboard(); setLaunchMenuOpen(false); }}>
+                                    <button type="button" className="csc-launch-menu-item" onClick={() => { handleCreateDashboard(); setLaunchMenuOpen(false); }}>
                                         <LayoutIcon size={13} style={{ marginRight: 6, opacity: 0.7 }} />Create Dashboard
                                     </button>
                                     {product.custom_dashboard && (
-                                        <button className="csc-launch-menu-item" onClick={() => { handleLaunchCustom(); setLaunchMenuOpen(false); }}>
+                                        <button type="button" className="csc-launch-menu-item" onClick={() => { handleLaunchCustom(); setLaunchMenuOpen(false); }}>
                                             Custom: {product.custom_dashboard.split('/').pop()}
                                         </button>
                                     )}
-                                    <button className="csc-launch-menu-item csc-launch-menu-edit" onClick={() => { setLaunchMenuOpen(false); setCustomDashModalOpen(true); setCustomDashInput(product.custom_dashboard || ''); }}>
+                                    <button type="button" className="csc-launch-menu-item csc-launch-menu-edit" onClick={() => { setLaunchMenuOpen(false); setCustomDashModalOpen(true); setCustomDashInput(product.custom_dashboard || ''); }}>
                                         {product.custom_dashboard ? 'Edit Custom…' : 'Set Custom…'}
                                     </button>
                                 </div>,
@@ -5100,14 +5182,14 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                 {/* SC4S-only: Explore button when configured (no addon/app to install) */}
                 {!suppressActions && isConfigured && isSc4sOnly && !isInstalled && (
                     <div className="csc-launch-wrap" ref={launchBtnRef}>
-                        <button className="csc-btn csc-btn-explore" onClick={product.custom_dashboard ? handleLaunchCustom : handleExploreData}
+                        <button type="button" className="csc-btn csc-btn-explore" onClick={product.custom_dashboard ? handleLaunchCustom : handleExploreData}
                             title={product.custom_dashboard
                                 ? `Open custom dashboard: ${product.custom_dashboard}`
                                 : `Explore ${display_name} data in Splunk Search`}>
                             <Search size={14} style={{ marginRight: 4 }} />
                             {product.custom_dashboard ? 'Launch' : 'Explore'}
                         </button>
-                        <button
+                        <button type="button"
                             className="csc-btn csc-btn-explore csc-launch-caret"
                             onClick={toggleLaunchMenu}
                             title="More options"
@@ -5115,18 +5197,18 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                         {launchMenuOpen && ReactDOM.createPortal(
                             <div className="csc-launch-menu" ref={launchMenuRef}
                                 style={{ top: launchMenuPos.top, left: launchMenuPos.left }}>
-                                <button className="csc-launch-menu-item" onClick={() => { handleExploreData(); setLaunchMenuOpen(false); }}>
+                                <button type="button" className="csc-launch-menu-item" onClick={() => { handleExploreData(); setLaunchMenuOpen(false); }}>
                                     <Search size={13} style={{ marginRight: 6, opacity: 0.7 }} />Explore Data in Search
                                 </button>
-                                <button className="csc-launch-menu-item" onClick={() => { handleCreateDashboard(); setLaunchMenuOpen(false); }}>
+                                <button type="button" className="csc-launch-menu-item" onClick={() => { handleCreateDashboard(); setLaunchMenuOpen(false); }}>
                                     <LayoutIcon size={13} style={{ marginRight: 6, opacity: 0.7 }} />Create Dashboard
                                 </button>
                                 {product.custom_dashboard && (
-                                    <button className="csc-launch-menu-item" onClick={() => { handleLaunchCustom(); setLaunchMenuOpen(false); }}>
+                                    <button type="button" className="csc-launch-menu-item" onClick={() => { handleLaunchCustom(); setLaunchMenuOpen(false); }}>
                                         Custom: {product.custom_dashboard.split('/').pop()}
                                     </button>
                                 )}
-                                <button className="csc-launch-menu-item csc-launch-menu-edit" onClick={() => { setLaunchMenuOpen(false); setCustomDashModalOpen(true); setCustomDashInput(product.custom_dashboard || ''); }}>
+                                <button type="button" className="csc-launch-menu-item csc-launch-menu-edit" onClick={() => { setLaunchMenuOpen(false); setCustomDashModalOpen(true); setCustomDashInput(product.custom_dashboard || ''); }}>
                                     {product.custom_dashboard ? 'Edit Custom…' : 'Set Custom…'}
                                 </button>
                             </div>,
@@ -5136,21 +5218,21 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                 )}
                 {/* Add to My Products — allowed for coverage_gap products too (e.g. AppDynamics, Webex) */}
                 {!suppressActions && !isConfigured && (
-                    <button className="csc-btn csc-btn-green" onClick={() => onToggleConfigured(product_id)}
+                    <button type="button" className="csc-btn csc-btn-green" onClick={() => onToggleConfigured(product_id)}
                         title="Add to My Products">
                         <Plus style={{marginRight: 4}} /> Add
                     </button>
                 )}
                 {/* Best Practices — hidden for roadmap/coverage_gap products (no add-on yet) */}
                 {!suppressActions && !coverage_gap && (
-                    <button className="csc-btn csc-btn-icon csc-btn-outline" onClick={() => onShowBestPractices(product)}
+                    <button type="button" className="csc-btn csc-btn-icon csc-btn-outline" onClick={() => onShowBestPractices(product)}
                         title="Best Practices">
                         <QuestionCircle size={16} />
                     </button>
                 )}
                 {/* Copy customer summary to clipboard */}
                 {!suppressActions && (
-                    <button className={`csc-btn csc-btn-icon csc-btn-outline ${copiedSummary ? 'csc-btn-copied' : ''}`}
+                    <button type="button" className={`csc-btn csc-btn-icon csc-btn-outline ${copiedSummary ? 'csc-btn-copied' : ''}`}
                         onClick={handleCopySummary}
                         title={copiedSummary ? 'Copied to clipboard!' : `Copy ${display_name} summary for customer`}>
                         {copiedSummary
@@ -5160,14 +5242,14 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                 )}
                 {/* Remove */}
                 {!suppressActions && isConfigured && (
-                    <button className="csc-btn csc-btn-icon csc-btn-outline" onClick={() => onToggleConfigured(product_id)}
+                    <button type="button" className="csc-btn csc-btn-icon csc-btn-outline" onClick={() => onToggleConfigured(product_id)}
                         title="Remove from My Products">
                         <Close size={16} />
                     </button>
                 )}
                 {/* Dev Mode — view config */}
                 {devMode && onViewConfig && (
-                    <button className="csc-btn csc-btn-icon csc-btn-outline csc-btn-devmode"
+                    <button type="button" className="csc-btn csc-btn-icon csc-btn-outline csc-btn-devmode"
                         onClick={() => onViewConfig(product_id)}
                         title="View product config (Dev Mode)">
                         <Code size={16} />
@@ -5175,19 +5257,19 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                 )}
                 {/* Custom card management — edit, clone, delete (only when callbacks provided) */}
                 {onEditCustom && (
-                    <button className="csc-btn csc-btn-icon csc-btn-outline"
+                    <button type="button" className="csc-btn csc-btn-icon csc-btn-outline"
                         onClick={() => onEditCustom(product)} title="Edit custom product">
                         <Pencil size={16} />
                     </button>
                 )}
                 {onCloneCustom && (
-                    <button className="csc-btn csc-btn-icon csc-btn-outline"
+                    <button type="button" className="csc-btn csc-btn-icon csc-btn-outline"
                         onClick={() => onCloneCustom(product)} title="Clone custom product">
                         <CloneIcon size={16} />
                     </button>
                 )}
                 {onDeleteCustom && (
-                    <button className="csc-btn csc-btn-icon csc-btn-outline csc-btn-custom-delete"
+                    <button type="button" className="csc-btn csc-btn-icon csc-btn-outline csc-btn-custom-delete"
                         onClick={() => onDeleteCustom(product)} title="Delete custom product">
                         <TrashCan size={16} />
                     </button>
@@ -5225,7 +5307,7 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                                 }}
                             />
                             <p style={{ fontSize: '11px', color: 'var(--faint-color, #888)', marginTop: '6px', lineHeight: '1.5' }}>
-                                Format: <code style={{ background: 'var(--code-bg, #e8e8e8)', padding: '1px 4px', borderRadius: '3px' }}>app_name/view_name</code> or just <code style={{ background: 'var(--code-bg, #e8e8e8)', padding: '1px 4px', borderRadius: '3px' }}>view_name</code> (defaults to the product's add-on app).
+                                Format: <code style={{ background: 'var(--code-bg, #e8e8e8)', padding: '1px 4px', borderRadius: '3px' }}>app_name/view_name</code> or just <code style={{ background: 'var(--code-bg, #e8e8e8)', padding: '1px 4px', borderRadius: '3px' }}>view_name</code> (defaults to the product&#39;s add-on app).
                                 Saved to <code style={{ background: 'var(--code-bg, #e8e8e8)', padding: '1px 4px', borderRadius: '3px' }}>local/products.conf</code> — survives app upgrades. Leave blank to clear.
                             </p>
                             {customDashMsg && (
@@ -5268,7 +5350,7 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                 netflowAddonDocsUrl: netflow_addon_docs_url,
                 netflowSetupUrl: netflow_setup_url,
                 addonSetupUrl: addon_setup_url,
-                netflowAddonStatus: netflowAddonStatus,
+                netflowAddonStatus,
                 netflowConfigNotes: netflow_config_notes,
                 setupAppLabel: _addonLabel,
                 setupAppStatus: appStatus,
@@ -5317,22 +5399,22 @@ function toSplunkConf(data) {
         ];
         for (const f of SCALAR_FIELDS) {
             const v = p[f];
-            if (v !== undefined && v !== null && v !== '' && v !== false) lines.push(`${f} = ${v}`);
+            if (v !== undefined && v !== null && v !== '' && v !== false) {lines.push(`${f} = ${v}`);}
         }
         // Boolean fields
-        if (p.is_new) lines.push('is_new = true');
-        if (p.secure_networking_gtm) lines.push('secure_networking_gtm = true');
-        if (p.coverage_gap) lines.push('coverage_gap = true');
-        if (p.sc4s_supported) lines.push('sc4s_supported = true');
+        if (p.is_new) {lines.push('is_new = true');}
+        if (p.secure_networking_gtm) {lines.push('secure_networking_gtm = true');}
+        if (p.coverage_gap) {lines.push('coverage_gap = true');}
+        if (p.sc4s_supported) {lines.push('sc4s_supported = true');}
         // CSV array fields
-        if (p.sourcetypes && p.sourcetypes.length) lines.push(`sourcetypes = ${p.sourcetypes.join(',')}`);
-        if (p.current_sourcetypes && p.current_sourcetypes.length) lines.push(`current_sourcetypes = ${p.current_sourcetypes.join(',')}`);
-        if (p.legacy_sourcetypes && p.legacy_sourcetypes.length) lines.push(`legacy_sourcetypes = ${p.legacy_sourcetypes.join(',')}`);
-        if (p.dashboards && p.dashboards.length) lines.push(`dashboards = ${p.dashboards.join(',')}`);
+        if (p.sourcetypes && p.sourcetypes.length) {lines.push(`sourcetypes = ${p.sourcetypes.join(',')}`);}
+        if (p.current_sourcetypes && p.current_sourcetypes.length) {lines.push(`current_sourcetypes = ${p.current_sourcetypes.join(',')}`);}
+        if (p.legacy_sourcetypes && p.legacy_sourcetypes.length) {lines.push(`legacy_sourcetypes = ${p.legacy_sourcetypes.join(',')}`);}
+        if (p.dashboards && p.dashboards.length) {lines.push(`dashboards = ${p.dashboards.join(',')}`);}
         if (p.essentials_dashboards && p.essentials_dashboards.length) { lines.push(`essentials_dashboards = ${p.essentials_dashboards.join(',')}`); }
-        if (p.custom_dashboard) lines.push(`custom_dashboard = ${p.custom_dashboard}`);
-        if (p.keywords && p.keywords.length) lines.push(`keywords = ${p.keywords.join(',')}`);
-        if (p.aliases && p.aliases.length) lines.push(`aliases = ${p.aliases.join(',')}`);
+        if (p.custom_dashboard) {lines.push(`custom_dashboard = ${p.custom_dashboard}`);}
+        if (p.keywords && p.keywords.length) {lines.push(`keywords = ${p.keywords.join(',')}`);}
+        if (p.aliases && p.aliases.length) {lines.push(`aliases = ${p.aliases.join(',')}`);}
         // Legacy UIDs
         if (p.legacy_uids && p.legacy_uids.length) {
             lines.push(`legacy_uids = ${p.legacy_uids.join(',')}`);
@@ -5353,24 +5435,24 @@ function toSplunkConf(data) {
         // SSE
         if (p.sse_content) {
             lines.push(`sse_content = true`);
-            if (p.sse_use_case_count) lines.push(`sse_use_case_count = ${p.sse_use_case_count}`);
-            if (p.sse_use_cases && p.sse_use_cases.length) lines.push(`sse_use_cases = ${p.sse_use_cases.join(',')}`);
-            if (p.sse_data_sources && p.sse_data_sources.length) lines.push(`sse_data_sources = ${p.sse_data_sources.join(',')}`);
+            if (p.sse_use_case_count) {lines.push(`sse_use_case_count = ${p.sse_use_case_count}`);}
+            if (p.sse_use_cases && p.sse_use_cases.length) {lines.push(`sse_use_cases = ${p.sse_use_cases.join(',')}`);}
+            if (p.sse_data_sources && p.sse_data_sources.length) {lines.push(`sse_data_sources = ${p.sse_data_sources.join(',')}`);}
         }
         // ITSI
         if (p.itsi_content_pack) {
             lines.push(`itsi_content_pack_label = ${p.itsi_content_pack.label}`);
-            if (p.itsi_content_pack.docs_url) lines.push(`itsi_content_pack_docs_url = ${p.itsi_content_pack.docs_url}`);
+            if (p.itsi_content_pack.docs_url) {lines.push(`itsi_content_pack_docs_url = ${p.itsi_content_pack.docs_url}`);}
         }
         // ITE Learn
         if (p.ite_learn_content) {
             lines.push(`ite_learn_content = true`);
-            if (p.ite_learn_procedure_count) lines.push(`ite_learn_procedure_count = ${p.ite_learn_procedure_count}`);
-            if (p.ite_learn_procedures && p.ite_learn_procedures.length) lines.push(`ite_learn_procedures = ${p.ite_learn_procedures.join(',')}`);
+            if (p.ite_learn_procedure_count) {lines.push(`ite_learn_procedure_count = ${p.ite_learn_procedure_count}`);}
+            if (p.ite_learn_procedures && p.ite_learn_procedures.length) {lines.push(`ite_learn_procedures = ${p.ite_learn_procedures.join(',')}`);}
         }
         // SC4S config notes / best practices (pipe-delimited)
-        if (p.sc4s_config_notes && p.sc4s_config_notes.length) lines.push(`sc4s_config_notes = ${p.sc4s_config_notes.join('|')}`);
-        if (p.best_practices && p.best_practices.length) lines.push(`best_practices = ${p.best_practices.join('|')}`);
+        if (p.sc4s_config_notes && p.sc4s_config_notes.length) {lines.push(`sc4s_config_notes = ${p.sc4s_config_notes.join('|')}`);}
+        if (p.best_practices && p.best_practices.length) {lines.push(`best_practices = ${p.best_practices.join('|')}`);}
         sections.push(lines.join('\n'));
     }
     return sections.join('\n\n');
@@ -5380,11 +5462,10 @@ function toSplunkConf(data) {
 function highlightJson(text) {
     // Tokenize JSON for syntax coloring
     const parts = [];
-    const regex = /("(?:[^"\\]|\\.)*")\s*(:)|"(?:[^"\\]|\\.)*"|\b(true|false|null)\b|(-?\d+\.?\d*(?:[eE][+-]?\d+)?)|([{}\[\],])/g;
+    const regex = /("(?:[^"\\]|\\.)*")\s*(:)|"(?:[^"\\]|\\.)*"|\b(true|false|null)\b|(-?\d+\.?\d*(?:[eE][+-]?\d+)?)|([{}[\],])/g;
     let last = 0;
-    let m;
-    while ((m = regex.exec(text)) !== null) {
-        if (m.index > last) parts.push(<span key={`w${last}`} className="sh-plain">{text.slice(last, m.index)}</span>);
+    for (let m = regex.exec(text); m !== null; m = regex.exec(text)) {
+        if (m.index > last) {parts.push(<span key={`w${last}`} className="sh-plain">{text.slice(last, m.index)}</span>);}
         if (m[1]) {
             // key
             parts.push(<span key={`k${m.index}`} className="sh-key">{m[1]}</span>);
@@ -5401,7 +5482,7 @@ function highlightJson(text) {
         }
         last = m.index + m[0].length;
     }
-    if (last < text.length) parts.push(<span key={`e${last}`} className="sh-plain">{text.slice(last)}</span>);
+    if (last < text.length) {parts.push(<span key={`e${last}`} className="sh-plain">{text.slice(last)}</span>);}
     return parts;
 }
 
@@ -5411,16 +5492,20 @@ function highlightYaml(text) {
         const parts = [];
         if (/^\s*#/.test(line)) {
             // Comment line
+            // eslint-disable-next-line react/no-array-index-key -- Generated YAML lines and tokens may repeat and have no IDs.
             parts.push(<span key={`c${i}`} className="sh-comment">{line}</span>);
         } else if (/^(\s*-\s+)(.*)/.test(line)) {
             // List item
             const lm = line.match(/^(\s*-\s+)(.*)/);
+            // eslint-disable-next-line react/no-array-index-key -- Generated YAML lines and tokens may repeat and have no IDs.
             parts.push(<span key={`d${i}`} className="sh-punct">{lm[1]}</span>);
             // Check if the value part has a key: value
             const valPart = lm[2];
             const kvMatch = valPart.match(/^([\w._-]+)(:\s*)(.*)/);
             if (kvMatch) {
+                // eslint-disable-next-line react/no-array-index-key -- Generated YAML lines and tokens may repeat and have no IDs.
                 parts.push(<span key={`k${i}`} className="sh-key">{kvMatch[1]}</span>);
+                // eslint-disable-next-line react/no-array-index-key -- Generated YAML lines and tokens may repeat and have no IDs.
                 parts.push(<span key={`co${i}`} className="sh-colon">{kvMatch[2]}</span>);
                 parts.push(highlightYamlValue(kvMatch[3], i));
             } else {
@@ -5430,24 +5515,29 @@ function highlightYaml(text) {
             // Key: value or plain
             const kvMatch = line.match(/^(\s*)([\w._-]+)(:\s*)(.*)?/);
             if (kvMatch) {
+                // eslint-disable-next-line react/no-array-index-key -- Generated YAML lines and tokens may repeat and have no IDs.
                 parts.push(<span key={`sp${i}`} className="sh-plain">{kvMatch[1]}</span>);
+                // eslint-disable-next-line react/no-array-index-key -- Generated YAML lines and tokens may repeat and have no IDs.
                 parts.push(<span key={`k${i}`} className="sh-key">{kvMatch[2]}</span>);
+                // eslint-disable-next-line react/no-array-index-key -- Generated YAML lines and tokens may repeat and have no IDs.
                 parts.push(<span key={`co${i}`} className="sh-colon">{kvMatch[3]}</span>);
-                if (kvMatch[4]) parts.push(highlightYamlValue(kvMatch[4], i));
+                if (kvMatch[4]) {parts.push(highlightYamlValue(kvMatch[4], i));}
             } else {
+                // eslint-disable-next-line react/no-array-index-key -- Generated YAML lines and tokens may repeat and have no IDs.
                 parts.push(<span key={`p${i}`} className="sh-plain">{line}</span>);
             }
         }
+        // eslint-disable-next-line react/no-array-index-key -- Generated YAML lines and tokens may repeat and have no IDs.
         return <React.Fragment key={i}>{parts}{'\n'}</React.Fragment>;
     });
 }
 function highlightYamlValue(val, lineIdx) {
-    if (!val) return null;
-    if (val === 'true' || val === 'false') return <span key={`bv${lineIdx}`} className="sh-bool">{val}</span>;
-    if (val === 'null') return <span key={`nv${lineIdx}`} className="sh-null">{val}</span>;
-    if (/^-?\d+\.?\d*$/.test(val)) return <span key={`nv${lineIdx}`} className="sh-number">{val}</span>;
-    if (/^".*"$/.test(val)) return <span key={`sv${lineIdx}`} className="sh-string">{val}</span>;
-    if (/^\[\]$|^\{\}$/.test(val)) return <span key={`ev${lineIdx}`} className="sh-punct">{val}</span>;
+    if (!val) {return null;}
+    if (val === 'true' || val === 'false') {return <span key={`bv${lineIdx}`} className="sh-bool">{val}</span>;}
+    if (val === 'null') {return <span key={`nv${lineIdx}`} className="sh-null">{val}</span>;}
+    if (/^-?\d+\.?\d*$/.test(val)) {return <span key={`nv${lineIdx}`} className="sh-number">{val}</span>;}
+    if (/^".*"$/.test(val)) {return <span key={`sv${lineIdx}`} className="sh-string">{val}</span>;}
+    if (/^\[\]$|^\{\}$/.test(val)) {return <span key={`ev${lineIdx}`} className="sh-punct">{val}</span>;}
     return <span key={`sv${lineIdx}`} className="sh-string">{val}</span>;
 }
 
@@ -5456,31 +5546,42 @@ function highlightConf(text) {
     return text.split('\n').map((line, i) => {
         const parts = [];
         if (/^\s*#/.test(line)) {
+            // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
             parts.push(<span key={`c${i}`} className="sh-comment">{line}</span>);
         } else if (/^\[.+\]$/.test(line)) {
+            // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
             parts.push(<span key={`s${i}`} className="sh-stanza">{line}</span>);
         } else {
             const kvMatch = line.match(/^([\w._-]+)(\s*=\s*)(.*)/);
             if (kvMatch) {
+                // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
                 parts.push(<span key={`k${i}`} className="sh-key">{kvMatch[1]}</span>);
+                // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
                 parts.push(<span key={`eq${i}`} className="sh-colon">{kvMatch[2]}</span>);
                 const val = kvMatch[3];
                 // Color URLs differently
                 if (/^https?:\/\//.test(val) || /^\/manager\//.test(val)) {
+                    // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
                     parts.push(<span key={`u${i}`} className="sh-url">{val}</span>);
                 } else if (val === 'true' || val === 'false') {
+                    // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
                     parts.push(<span key={`b${i}`} className="sh-bool">{val}</span>);
                 } else if (/^\d+\.?\d*$/.test(val)) {
+                    // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
                     parts.push(<span key={`n${i}`} className="sh-number">{val}</span>);
                 } else {
+                    // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
                     parts.push(<span key={`v${i}`} className="sh-string">{val}</span>);
                 }
             } else if (line.trim() === '') {
+                // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
                 parts.push(<span key={`e${i}`}>{line}</span>);
             } else {
+                // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
                 parts.push(<span key={`p${i}`} className="sh-plain">{line}</span>);
             }
         }
+        // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
         return <React.Fragment key={i}>{parts}{'\n'}</React.Fragment>;
     });
 }
@@ -5488,15 +5589,15 @@ function highlightConf(text) {
 /** Simple object → YAML serializer (no external dependencies) */
 function toYaml(obj, indent = 0) {
     const pad = '  '.repeat(indent);
-    if (obj === null || obj === undefined) return `${pad}null`;
-    if (typeof obj === 'boolean' || typeof obj === 'number') return `${pad}${obj}`;
+    if (obj === null || obj === undefined) {return `${pad}null`;}
+    if (typeof obj === 'boolean' || typeof obj === 'number') {return `${pad}${obj}`;}
     if (typeof obj === 'string') {
-        if (obj.includes('\n') || obj.includes(':') || obj.includes('#') || obj.includes('"') || obj.includes("'") || /^[\[\]{}&*!|>'"%@`]/.test(obj) || obj.trim() !== obj || obj === '')
-            return `${pad}"${obj.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+        if (obj.includes('\n') || obj.includes(':') || obj.includes('#') || obj.includes('"') || obj.includes("'") || /^[[\]{}&*!|>'"%@`]/.test(obj) || obj.trim() !== obj || obj === '')
+            {return `${pad}"${obj.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;}
         return `${pad}${obj}`;
     }
     if (Array.isArray(obj)) {
-        if (obj.length === 0) return `${pad}[]`;
+        if (obj.length === 0) {return `${pad}[]`;}
         return obj.map(item => {
             if (typeof item === 'object' && item !== null) {
                 const inner = toYaml(item, indent + 1).trimStart();
@@ -5507,7 +5608,7 @@ function toYaml(obj, indent = 0) {
     }
     if (typeof obj === 'object') {
         const entries = Object.entries(obj).filter(([, v]) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && v.length === 0));
-        if (entries.length === 0) return `${pad}{}`;
+        if (entries.length === 0) {return `${pad}{}`;}
         return entries.map(([k, v]) => {
             if (typeof v === 'object') {
                 const inner = toYaml(v, indent + 1);
@@ -5521,12 +5622,12 @@ function toYaml(obj, indent = 0) {
 
 /** Check if a value or any nested value matches a search query */
 function deepMatch(value, query) {
-    if (!query) return false;
+    if (!query) {return false;}
     const q = query.toLowerCase();
-    if (value === null || value === undefined) return 'null'.includes(q);
-    if (typeof value === 'boolean' || typeof value === 'number') return String(value).toLowerCase().includes(q);
-    if (typeof value === 'string') return value.toLowerCase().includes(q);
-    if (Array.isArray(value)) return value.some(item => deepMatch(item, query));
+    if (value === null || value === undefined) {return 'null'.includes(q);}
+    if (typeof value === 'boolean' || typeof value === 'number') {return String(value).toLowerCase().includes(q);}
+    if (typeof value === 'string') {return value.toLowerCase().includes(q);}
+    if (Array.isArray(value)) {return value.some(item => deepMatch(item, query));}
     if (typeof value === 'object') {
         return Object.entries(value).some(([k, v]) => k.toLowerCase().includes(q) || deepMatch(v, query));
     }
@@ -5535,10 +5636,10 @@ function deepMatch(value, query) {
 
 /** Highlight matching text with a <mark> tag */
 function HighlightText({ text, query }) {
-    if (!query || !text) return <>{String(text)}</>;
+    if (!query || !text) {return <>{String(text)}</>;}
     const str = String(text);
     const idx = str.toLowerCase().indexOf(query.toLowerCase());
-    if (idx === -1) return <>{str}</>;
+    if (idx === -1) {return <>{str}</>;}
     return (
         <>
             {str.slice(0, idx)}
@@ -5563,14 +5664,14 @@ function JsonTreeNode({ keyName, value, depth, defaultOpen, searchQuery, isArray
 
     // Re-expand when search changes
     useEffect(() => {
-        if (searchQuery && (matchesSearch || keyMatches)) setExpanded(true);
+        if (searchQuery && (matchesSearch || keyMatches)) {setExpanded(true);}
     }, [searchQuery, matchesSearch, keyMatches]);
 
     const toggle = () => setExpanded(prev => !prev);
 
     // Render the key label
     const renderKey = () => {
-        if (keyName === undefined || keyName === null) return null;
+        if (keyName === undefined || keyName === null) {return null;}
         const displayKey = isArrayItem ? `[${arrayIndex}]` : keyName;
         return (
             <span className="csc-tree-key">
@@ -5581,13 +5682,24 @@ function JsonTreeNode({ keyName, value, depth, defaultOpen, searchQuery, isArray
 
     // Leaf node (string, number, boolean, null)
     if (!isExpandable) {
-        const valClass = value === null || value === undefined ? 'csc-tree-null'
-            : typeof value === 'boolean' ? 'csc-tree-bool'
-            : typeof value === 'number' ? 'csc-tree-number'
-            : 'csc-tree-string';
-        const displayVal = value === null || value === undefined ? 'null'
-            : typeof value === 'string' ? `"${value}"`
-            : String(value);
+        let valClass;
+        if (value === null || value === undefined) {
+            valClass = 'csc-tree-null';
+        } else if (typeof value === 'boolean') {
+            valClass = 'csc-tree-bool';
+        } else if (typeof value === 'number') {
+            valClass = 'csc-tree-number';
+        } else {
+            valClass = 'csc-tree-string';
+        }
+        let displayVal;
+        if (value === null || value === undefined) {
+            displayVal = 'null';
+        } else if (typeof value === 'string') {
+            displayVal = `"${value}"`;
+        } else {
+            displayVal = String(value);
+        }
         return (
             <div className="csc-tree-row" style={{ paddingLeft: `${depth * 18}px` }}>
                 {renderKey()}
@@ -5654,8 +5766,8 @@ function JsonTreeView({ data, searchQuery }) {
         return (
             <div className="csc-tree-root">
                 <div className="csc-tree-toolbar">
-                    <button className="csc-tree-toolbar-btn" onClick={handleExpandAll} title="Expand all">⊞ Expand All</button>
-                    <button className="csc-tree-toolbar-btn" onClick={handleCollapseAll} title="Collapse all">⊟ Collapse All</button>
+                    <button type="button" className="csc-tree-toolbar-btn" onClick={handleExpandAll} title="Expand all">⊞ Expand All</button>
+                    <button type="button" className="csc-tree-toolbar-btn" onClick={handleCollapseAll} title="Collapse all">⊟ Collapse All</button>
                     <span className="csc-tree-toolbar-count">
                         {items.length} product{items.length !== 1 ? 's' : ''}{searchQuery ? ` matching "${searchQuery}"` : ''}
                     </span>
@@ -5680,8 +5792,8 @@ function JsonTreeView({ data, searchQuery }) {
     return (
         <div className="csc-tree-root">
             <div className="csc-tree-toolbar">
-                <button className="csc-tree-toolbar-btn" onClick={handleExpandAll} title="Expand all">⊞ Expand All</button>
-                <button className="csc-tree-toolbar-btn" onClick={handleCollapseAll} title="Collapse all">⊟ Collapse All</button>
+                <button type="button" className="csc-tree-toolbar-btn" onClick={handleExpandAll} title="Expand all">⊞ Expand All</button>
+                <button type="button" className="csc-tree-toolbar-btn" onClick={handleCollapseAll} title="Collapse all">⊟ Collapse All</button>
             </div>
             <div className="csc-tree-container" key={generation}>
                 <JsonTreeNode
@@ -5704,10 +5816,10 @@ function ConfigViewerModal({ open, onClose, products, initialProductId, installe
     const [treeSearch, setTreeSearch] = useState('');
 
     useEffect(() => {
-        if (initialProductId) setSelectedProduct(initialProductId);
+        if (initialProductId) {setSelectedProduct(initialProductId);}
     }, [initialProductId]);
 
-    if (!open) return null;
+    if (!open) {return null;}
 
     const INTERNAL_KEYS = new Set(['custom', 'catalog_disabled']);
 
@@ -5718,7 +5830,7 @@ function ConfigViewerModal({ open, onClose, products, initialProductId, installe
         const stData = sourcetypeData[p.product_id] || null;
         const clean = {};
         for (const [k, v] of Object.entries(p)) {
-            if (!INTERNAL_KEYS.has(k)) clean[k] = v;
+            if (!INTERNAL_KEYS.has(k)) {clean[k] = v;}
         }
         return {
             ...clean,
@@ -5752,14 +5864,31 @@ function ConfigViewerModal({ open, onClose, products, initialProductId, installe
         ? products.map(enrichProduct)
         : enrichProduct(products.find(p => p.product_id === selectedProduct) || products[0]);
 
-    const rawOutput = viewMode === 'yaml'
-        ? (Array.isArray(data)
-            ? data.map((d) => `# ── ${d.display_name || d.product_id} ──\n- ${toYaml(d, 1).trimStart()}`).join('\n\n')
-            : `# ── ${data.display_name || data.product_id} ──\n${toYaml(data)}`)
-        : viewMode === 'conf'
-            ? toSplunkConf(data)
-            : JSON.stringify(data, null, 2);
+    let rawOutput;
+    if (viewMode === 'yaml') {
+        if (Array.isArray(data)) {
+            rawOutput = data.map((d) => `# ── ${d.display_name || d.product_id} ──\n- ${toYaml(d, 1).trimStart()}`).join('\n\n');
+        } else {
+            rawOutput = `# ── ${data.display_name || data.product_id} ──\n${toYaml(data)}`;
+        }
+    } else if (viewMode === 'conf') {
+        rawOutput = toSplunkConf(data);
+    } else {
+        rawOutput = JSON.stringify(data, null, 2);
+    }
 
+    const renderHighlightedOutput = () => {
+        if (viewMode === 'json') {
+            return highlightJson(rawOutput);
+        }
+        if (viewMode === 'yaml') {
+            return highlightYaml(rawOutput);
+        }
+        if (viewMode === 'conf') {
+            return highlightConf(rawOutput);
+        }
+        return rawOutput;
+    };
     const handleCopy = () => {
         const text = viewMode === 'tree' ? JSON.stringify(data, null, 2) : rawOutput;
         const onSuccess = () => {
@@ -5809,24 +5938,24 @@ function ConfigViewerModal({ open, onClose, products, initialProductId, installe
                         ))}
                     </select>
                     <div className="csc-devmode-tabs">
-                        <button
+                        <button type="button"
                             className={`csc-devmode-tab ${viewMode === 'tree' ? 'csc-devmode-tab-active' : ''}`}
                             onClick={() => setViewMode('tree')}
                         >Tree</button>
-                        <button
+                        <button type="button"
                             className={`csc-devmode-tab ${viewMode === 'json' ? 'csc-devmode-tab-active' : ''}`}
                             onClick={() => setViewMode('json')}
                         >JSON</button>
-                        <button
+                        <button type="button"
                             className={`csc-devmode-tab ${viewMode === 'yaml' ? 'csc-devmode-tab-active' : ''}`}
                             onClick={() => setViewMode('yaml')}
                         >YAML</button>
-                        <button
+                        <button type="button"
                             className={`csc-devmode-tab ${viewMode === 'conf' ? 'csc-devmode-tab-active' : ''}`}
                             onClick={() => setViewMode('conf')}
                         >Splunk</button>
                     </div>
-                    <button className="csc-devmode-copy" onClick={handleCopy}>
+                    <button type="button" className="csc-devmode-copy" onClick={handleCopy}>
                         {copied ? '✓ Copied!' : 'Copy'}
                     </button>
                 </div>
@@ -5840,7 +5969,7 @@ function ConfigViewerModal({ open, onClose, products, initialProductId, installe
                             onChange={(e) => setTreeSearch(e.target.value)}
                         />
                         {treeSearch && (
-                            <button className="csc-devmode-search-clear" onClick={() => setTreeSearch('')}><Close size={16} /></button>
+                            <button type="button" className="csc-devmode-search-clear" onClick={() => setTreeSearch('')}><Close size={16} /></button>
                         )}
                     </div>
                 )}
@@ -5850,10 +5979,7 @@ function ConfigViewerModal({ open, onClose, products, initialProductId, installe
                     </div>
                 ) : (
                     <pre className="csc-devmode-output csc-devmode-highlighted">
-                        {viewMode === 'json' ? highlightJson(rawOutput)
-                            : viewMode === 'yaml' ? highlightYaml(rawOutput)
-                            : viewMode === 'conf' ? highlightConf(rawOutput)
-                            : rawOutput}
+                        {renderHighlightedOutput()}
                     </pre>
                 )}
             </Modal.Body>
@@ -6059,12 +6185,12 @@ const HOLD_REASONS = {
 
 /** Compare two semver strings. Returns -1 (behind), 0 (match), 1+ (ahead) */
 function compareSemver(current, latest) {
-    if (!current || !latest) return 0;
+    if (!current || !latest) {return 0;}
     const a = current.split('.').map(Number);
     const b = latest.split('.').map(Number);
-    for (let i = 0; i < 3; i++) {
-        if ((a[i] || 0) < (b[i] || 0)) return -1;
-        if ((a[i] || 0) > (b[i] || 0)) return 1;
+    for (let i = 0; i < 3; i += 1) {
+        if ((a[i] || 0) < (b[i] || 0)) {return -1;}
+        if ((a[i] || 0) > (b[i] || 0)) {return 1;}
     }
     return 0;
 }
@@ -6122,7 +6248,18 @@ function TechStackModal({ open, onClose }) {
         const addSection = (title, arr) => {
             lines.push(`## ${title}`);
             arr.forEach(d => {
-                const status = d.latest ? (d.cmp < 0 ? 'OUTDATED' : d.cmp > 0 ? 'AHEAD' : 'CURRENT') : '';
+                let status;
+                if (d.latest) {
+                    if (d.cmp < 0) {
+                        status = 'OUTDATED';
+                    } else if (d.cmp > 0) {
+                        status = 'AHEAD';
+                    } else {
+                        status = 'CURRENT';
+                    }
+                } else {
+                    status = '';
+                }
                 const hold = d.hold ? ` [${d.hold}]` : '';
                 lines.push(`  ${d.name}: ${d.current}${d.latest ? ` → latest ${d.latest} ${status}` : ''}${hold}`);
             });
@@ -6138,15 +6275,33 @@ function TechStackModal({ open, onClose }) {
         }
     };
 
-    if (!open) return null;
+    if (!open) {return null;}
 
     const renderRow = (d) => {
-        const statusIcon = d.latest
-            ? (d.cmp < 0 ? 'Outdated' : d.cmp > 0 ? 'Ahead' : 'Current')
-            : '—';
-        const statusClass = d.latest
-            ? (d.cmp < 0 ? 'scan-ts-outdated' : d.cmp > 0 ? 'scan-ts-ahead' : 'scan-ts-current')
-            : 'scan-ts-unknown';
+        let statusIcon;
+        if (d.latest) {
+            if (d.cmp < 0) {
+                statusIcon = 'Outdated';
+            } else if (d.cmp > 0) {
+                statusIcon = 'Ahead';
+            } else {
+                statusIcon = 'Current';
+            }
+        } else {
+            statusIcon = '—';
+        }
+        let statusClass;
+        if (d.latest) {
+            if (d.cmp < 0) {
+                statusClass = 'scan-ts-outdated';
+            } else if (d.cmp > 0) {
+                statusClass = 'scan-ts-ahead';
+            } else {
+                statusClass = 'scan-ts-current';
+            }
+        } else {
+            statusClass = 'scan-ts-unknown';
+        }
         return (
             <tr key={d.name} className={statusClass}>
                 <td className="scan-ts-name">{d.name}</td>
@@ -6188,7 +6343,7 @@ function TechStackModal({ open, onClose }) {
                     <span className="scan-ts-summary-pill scan-ts-summary-current">{allCurrent} current</span>
                     {allOutdated > 0 && <span className="scan-ts-summary-pill scan-ts-summary-outdated">{allOutdated} outdated</span>}
                     <span className="scan-ts-summary-pill scan-ts-summary-total">{allDeps.length} total deps</span>
-                    <button className="csc-devmode-copy" onClick={handleCopy} style={{ marginLeft: 'auto' }}>
+                    <button type="button" className="csc-devmode-copy" onClick={handleCopy} style={{ marginLeft: 'auto' }}>
                         {copied ? 'Copied!' : 'Copy'}
                     </button>
                 </div>
@@ -6244,6 +6399,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
     const [legacyUids, setLegacyUids] = useState('');
     const [showAdvanced, setShowAdvanced] = useState(false);
     const [saving, setSaving] = useState(false);
+    const saveButtonLabel = isEdit ? 'Save Changes' : 'Create Product';
     const [formError, setFormError] = useState('');
     const [cloneSource, setCloneSource] = useState('');
 
@@ -6285,7 +6441,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
     }, []);
 
     useEffect(() => {
-        if (!open) return;
+        if (!open) {return;}
         if (editProduct) {
             populateFromProduct(editProduct, false);
             setCloneSource('');
@@ -6304,7 +6460,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
         setCloneSource(pid);
         if (!pid) { resetForm(); return; }
         const source = (allProducts || []).find(p => p.product_id === pid);
-        if (source) populateFromProduct(source, true);
+        if (source) {populateFromProduct(source, true);}
     }, [allProducts, populateFromProduct, resetForm]);
 
     const sortedCloneOptions = useMemo(() =>
@@ -6329,7 +6485,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
                 description: description.trim(),
                 tagline: tagline.trim(),
                 category,
-                subcategory: subcategory,
+                subcategory,
                 version: version.trim() || '1.0.0',
                 sourcetypes: sourcetypes.trim(),
                 keywords: keywords.trim(),
@@ -6369,7 +6525,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
 
     const categoryIcons = { security: '🛡️', networking: '🌐', collaboration: '🎧', observability: '📊' };
 
-    if (!open) return null;
+    if (!open) {return null;}
     return (
         <Modal className="scan-app-modal" open returnFocus={returnFocusRef} onRequestClose={onClose} style={{ maxWidth: '860px', width: '94vw' }}>
             <Modal.Header title={isEdit ? 'Edit Custom Product' : 'Add Custom Product'} />
@@ -6401,7 +6557,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
                             <div className="csc-custom-preview-name">{displayName}</div>
                             {tagline && <div className="csc-custom-preview-tagline">{tagline}</div>}
                             {vendor && <div className="csc-custom-preview-vendor">{vendor}</div>}
-                            {description && <div className="csc-custom-preview-desc">{description.length > 120 ? description.slice(0, 120) + '\u2026' : description}</div>}
+                            {description && <div className="csc-custom-preview-desc">{description.length > 120 ? `${description.slice(0, 120)  }\u2026` : description}</div>}
                         </div>
                     )}
 
@@ -6450,7 +6606,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
                         <div className="csc-custom-form-section-title">Category — where the card appears</div>
                         <div className="csc-custom-cat-pills">
                             {CUSTOM_FORM_CATEGORIES.map(c => (
-                                <button key={c.value} className={`csc-custom-cat-pill${category === c.value ? ' active' : ''}`} onClick={() => { setCategory(c.value); setSubcategory(''); }}>
+                                <button type="button" key={c.value} className={`csc-custom-cat-pill${category === c.value ? ' active' : ''}`} onClick={() => { setCategory(c.value); setSubcategory(''); }}>
                                     {categoryIcons[c.value] || ''} {c.label}
                                 </button>
                             ))}
@@ -6502,13 +6658,13 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
                             <div className="csc-custom-form-row">
                                 <label>Docs URL</label>
                                 <input type="url" value={addonDocsUrl} onChange={e => setAddonDocsUrl(e.target.value)} placeholder="e.g. https://docs.splunk.com/..." />
-                                <span className="csc-custom-form-hint">Link to the add-on's documentation page.</span>
+                                <span className="csc-custom-form-hint">Link to the add-on&#39;s documentation page.</span>
                             </div>
                         </div>
                         <div className="csc-custom-form-row">
                             <label>Troubleshooting URL</label>
                             <input type="url" value={addonTroubleshootUrl} onChange={e => setAddonTroubleshootUrl(e.target.value)} placeholder="e.g. https://docs.splunk.com/.../troubleshoot" />
-                            <span className="csc-custom-form-hint">Link to the add-on's troubleshooting guide. Shows as a link on the card.</span>
+                            <span className="csc-custom-form-hint">Link to the add-on&#39;s troubleshooting guide. Shows as a link on the card.</span>
                         </div>
                     </div>
 
@@ -6518,13 +6674,13 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
                         <div className="csc-custom-form-row">
                             <label>Learn More URL</label>
                             <input type="url" value={learnMoreUrl} onChange={e => setLearnMoreUrl(e.target.value)} placeholder="e.g. https://www.cisco.com/go/secure-firewall" />
-                            <span className="csc-custom-form-hint">Link to the product's official page or documentation.</span>
+                            <span className="csc-custom-form-hint">Link to the product&#39;s official page or documentation.</span>
                         </div>
                     </div>
 
                     {/* Section: Advanced (collapsible) */}
                     <div className={`csc-custom-form-section csc-custom-form-advanced${showAdvanced ? ' open' : ''}`}>
-                        <button className="csc-custom-form-advanced-toggle" onClick={() => setShowAdvanced(prev => !prev)}>
+                        <button type="button" className="csc-custom-form-advanced-toggle" onClick={() => setShowAdvanced(prev => !prev)}>
                             <span className={`csc-custom-form-advanced-arrow${showAdvanced ? ' open' : ''}`}>&#9654;</span>
                             Advanced
                             <span className="csc-custom-form-hint" style={{ marginTop: 0, marginLeft: '4px' }}>— install detection, support level, dashboards, aliases, legacy apps</span>
@@ -6550,7 +6706,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
                                         { v: 'developer_supported', l: 'Developer' },
                                         { v: 'community_supported', l: 'Community' },
                                     ].map(sl => (
-                                        <button key={sl.v} className={`csc-custom-cat-pill${supportLevel === sl.v ? ' active' : ''}`} onClick={() => setSupportLevel(sl.v)}>
+                                        <button type="button" key={sl.v} className={`csc-custom-cat-pill${supportLevel === sl.v ? ' active' : ''}`} onClick={() => setSupportLevel(sl.v)}>
                                             {sl.l}
                                         </button>
                                     ))}
@@ -6565,12 +6721,12 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
                             <div className="csc-custom-form-row">
                                 <label>Aliases (former names)</label>
                                 <input type="text" value={aliases} onChange={e => setAliases(e.target.value)} placeholder="e.g. Firepower, ASA" />
-                                <span className="csc-custom-form-hint">Shows "Formerly: ..." on the card and helps with search.</span>
+                                <span className="csc-custom-form-hint">Shows &quot;Formerly: ...&quot; on the card and helps with search.</span>
                             </div>
                             <div className="csc-custom-form-row">
                                 <label>Legacy App UIDs</label>
                                 <input type="text" value={legacyUids} onChange={e => setLegacyUids(e.target.value)} placeholder="e.g. Splunk_TA_cisco-old, cisco_legacy_ta" />
-                                <span className="csc-custom-form-hint">Comma-separated app folder names of previous/retired add-ons. Enables "Legacy App" detection on the card.</span>
+                                <span className="csc-custom-form-hint">Comma-separated app folder names of previous/retired add-ons. Enables &quot;Legacy App&quot; detection on the card.</span>
                             </div>
                             <div className="csc-custom-form-row">
                                 <label>Value Proposition</label>
@@ -6583,7 +6739,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
             </Modal.Body>
             <Modal.Footer>
                 <Button appearance="secondary" label="Cancel" onClick={onClose} disabled={saving} />
-                <Button appearance="primary" label={saving ? 'Saving\u2026' : (isEdit ? 'Save Changes' : 'Create Product')} onClick={handleSubmit} disabled={saving} />
+                <Button appearance="primary" label={saving ? 'Saving\u2026' : saveButtonLabel} onClick={handleSubmit} disabled={saving} />
             </Modal.Footer>
         </Modal>
     );
@@ -6591,7 +6747,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
 
 function DeleteCustomProductModal({ open, onClose, product, onConfirm }) {
     const [deleting, setDeleting] = useState(false);
-    if (!open || !product) return null;
+    if (!open || !product) {return null;}
 
     const handleDelete = async () => {
         setDeleting(true);
@@ -6643,22 +6799,22 @@ function UniversalFinderBar({ onSearch, resultCount, totalCount, products, exter
     }, [externalQuery]);
 
     // Cleanup debounce timer on unmount
-    useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current); }, []);
+    useEffect(() => () => { if (debounceRef.current) {clearTimeout(debounceRef.current);} }, []);
 
     const keywordMap = useMemo(() => {
         const map = {};
         (products || []).forEach((p) => {
             (p.keywords || []).forEach((kw) => {
                 const k = kw.toLowerCase().trim();
-                if (!k) return;
-                if (!map[k]) map[k] = [];
-                if (!map[k].includes(p.product_id)) map[k].push(p.product_id);
+                if (!k) {return;}
+                if (!map[k]) {map[k] = [];}
+                if (!map[k].includes(p.product_id)) {map[k].push(p.product_id);}
             });
             (p.sourcetypes || []).forEach((st) => {
                 const s = st.toLowerCase().trim();
-                if (!s || s.includes('*')) return;
-                if (!map[s]) map[s] = [];
-                if (!map[s].includes(p.product_id)) map[s].push(p.product_id);
+                if (!s || s.includes('*')) {return;}
+                if (!map[s]) {map[s] = [];}
+                if (!map[s].includes(p.product_id)) {map[s].push(p.product_id);}
             });
         });
         return map;
@@ -6666,12 +6822,12 @@ function UniversalFinderBar({ onSearch, resultCount, totalCount, products, exter
 
     const broadMatchCount = useCallback((term) => {
         const q = term.toLowerCase().trim();
-        if (!q) return 0;
+        if (!q) {return 0;}
         return (products || []).filter((p) => productMatchesSearch(p, q)).length;
     }, [products]);
 
     const suggestions = useMemo(() => {
-        if (!query || query.length < 1) return [];
+        if (!query || query.length < 1) {return [];}
         const q = query.toLowerCase();
         return Object.keys(keywordMap)
             .filter((kw) => kw.startsWith(q) || kw.includes(q))
@@ -6684,24 +6840,24 @@ function UniversalFinderBar({ onSearch, resultCount, totalCount, products, exter
     const handleChange = (e) => {
         const v = e.target.value;
         setQuery(v);
-        if (debounceRef.current) clearTimeout(debounceRef.current);
+        if (debounceRef.current) {clearTimeout(debounceRef.current);}
         debounceRef.current = setTimeout(() => onSearch(v), 250);
     };
     const handleSuggestionClick = (kw) => {
         setQuery(kw);
-        if (debounceRef.current) clearTimeout(debounceRef.current);
+        if (debounceRef.current) {clearTimeout(debounceRef.current);}
         onSearch(kw);
         setFocused(false);
         setSelectedIdx(-1);
     };
     const handleClear = () => {
         setQuery('');
-        if (debounceRef.current) clearTimeout(debounceRef.current);
+        if (debounceRef.current) {clearTimeout(debounceRef.current);}
         onSearch('');
         setSelectedIdx(-1);
     };
     const handleKeyDown = (e) => {
-        if (!focused || suggestions.length === 0) return;
+        if (!focused || suggestions.length === 0) {return;}
         if (e.key === 'ArrowDown') {
             e.preventDefault();
             setSelectedIdx((prev) => (prev < suggestions.length - 1 ? prev + 1 : 0));
@@ -6746,7 +6902,7 @@ function UniversalFinderBar({ onSearch, resultCount, totalCount, products, exter
                     }}
                 />
                 {query && (
-                    <button
+                    <button type="button"
                         onClick={handleClear}
                         style={{
                             position: 'absolute', right: '8px', top: '50%',
@@ -6790,9 +6946,15 @@ function UniversalFinderBar({ onSearch, resultCount, totalCount, products, exter
                 )}
             </div>
             <span className="search-result-count">
-                {resultCount != null && totalCount != null
-                    ? resultCount < totalCount ? `${resultCount} of ${totalCount} products` : `${totalCount} products`
-                    : ''}
+                {(() => {
+                    if (resultCount != null && totalCount != null) {
+                        if (resultCount < totalCount) {
+                            return `${resultCount} of ${totalCount} products`;
+                        }
+                        return `${totalCount} products`;
+                    }
+                    return '';
+                })()}
             </span>
         </div>
     );
@@ -6816,7 +6978,6 @@ function FilterDrawer({
     platformFilter, onSelectPlatform,
     versionFilter, onSelectVersion,
     splunkbaseData,
-    csvSyncStatus, csvSyncMessage, onSyncSplunkbase,
     selectedAddon, onSelectAddon,
     products, allProducts, preAddonProducts, categoryCounts,
     showFullPortfolio, versionFilterMode, onToggleVersionFilterMode,
@@ -6834,24 +6995,24 @@ function FilterDrawer({
         if (platformFilter.length > 0 && splunkbaseData && Object.keys(splunkbaseData).length > 0) {
             if (platformFilterMode === 'include') {
                 result = result.filter((p) => {
-                    if (sc4sCoversFilter(p, platformFilter)) return true;
+                    if (sc4sCoversFilter(p, platformFilter)) {return true;}
                     const uids = getAllProductUids(p, appidToUidMap);
-                    if (uids.length === 0) return true;
+                    if (uids.length === 0) {return true;}
                     return uids.some(uid => {
                         const entry = splunkbaseData[uid];
-                        if (!entry || !entry.product_compatibility) return false;
+                        if (!entry || !entry.product_compatibility) {return false;}
                         const platforms = entry.product_compatibility.split(/[|,]/).map(v => v.trim());
                         return platformFilter.some(pf => platforms.some(pl => pl.toLowerCase().includes(pf.toLowerCase())));
                     });
                 });
             } else {
                 result = result.filter((p) => {
-                    if (sc4sCoversFilter(p, platformFilter)) return false;
+                    if (sc4sCoversFilter(p, platformFilter)) {return false;}
                     const uids = getAllProductUids(p, appidToUidMap);
-                    if (uids.length === 0) return true;
+                    if (uids.length === 0) {return true;}
                     return !uids.some(uid => {
                         const entry = splunkbaseData[uid];
-                        if (!entry || !entry.product_compatibility) return false;
+                        if (!entry || !entry.product_compatibility) {return false;}
                         const platforms = entry.product_compatibility.split(/[|,]/).map(v => v.trim());
                         return platformFilter.some(pf => platforms.some(pl => pl.toLowerCase().includes(pf.toLowerCase())));
                     });
@@ -6879,21 +7040,21 @@ function FilterDrawer({
 
     // Category + capability: main categories (security, networking, …) or cross-cutting (es, itsi, sc4s, netflow, soar, alert_actions, etc.)
     let catBase = portfolioBase;
-    if (selectedCategory === 'soar') catBase = catBase.filter(p => p.soar_connector_uids && p.soar_connector_uids.length > 0);
-    else if (selectedCategory === 'alert_actions') catBase = catBase.filter(p => p.alert_action_uids && p.alert_action_uids.length > 0);
-    else if (selectedCategory === 'secure_networking') catBase = catBase.filter(p => p.secure_networking_gtm);
-    else if (selectedCategory === 'secops') catBase = catBase.filter(p => p.es_compatible || p.sse_content);
-    else if (selectedCategory === 'itops') catBase = catBase.filter(p => p.itsi_content_pack || p.ite_learn_content);
-    else if (selectedCategory === 'sc4s') catBase = catBase.filter(p => p.sc4s_supported);
-    else if (selectedCategory === 'netflow') catBase = catBase.filter(p => p.netflow_supported);
-    else if (selectedCategory) catBase = catBase.filter(p => p.category === selectedCategory);
+    if (selectedCategory === 'soar') {catBase = catBase.filter(p => p.soar_connector_uids && p.soar_connector_uids.length > 0);}
+    else if (selectedCategory === 'alert_actions') {catBase = catBase.filter(p => p.alert_action_uids && p.alert_action_uids.length > 0);}
+    else if (selectedCategory === 'secure_networking') {catBase = catBase.filter(p => p.secure_networking_gtm);}
+    else if (selectedCategory === 'secops') {catBase = catBase.filter(p => p.es_compatible || p.sse_content);}
+    else if (selectedCategory === 'itops') {catBase = catBase.filter(p => p.itsi_content_pack || p.ite_learn_content);}
+    else if (selectedCategory === 'sc4s') {catBase = catBase.filter(p => p.sc4s_supported);}
+    else if (selectedCategory === 'netflow') {catBase = catBase.filter(p => p.netflow_supported);}
+    else if (selectedCategory) {catBase = catBase.filter(p => p.category === selectedCategory);}
 
     /* Support counts */
     let supportCountBase = catBase;
-    if (!showRetired) supportCountBase = supportCountBase.filter(p => p.status !== 'retired');
-    if (!showDeprecated) supportCountBase = supportCountBase.filter(p => p.status !== 'deprecated');
-    if (!showComingSoon) supportCountBase = supportCountBase.filter(p => p.status !== 'under_development');
-    if (!showGtmRoadmap) supportCountBase = supportCountBase.filter(p => !p.coverage_gap || (p.addon || p.app_viz || p.app_viz_2 || p.sc4s_supported));
+    if (!showRetired) {supportCountBase = supportCountBase.filter(p => p.status !== 'retired');}
+    if (!showDeprecated) {supportCountBase = supportCountBase.filter(p => p.status !== 'deprecated');}
+    if (!showComingSoon) {supportCountBase = supportCountBase.filter(p => p.status !== 'under_development');}
+    if (!showGtmRoadmap) {supportCountBase = supportCountBase.filter(p => !p.coverage_gap || (p.addon || p.app_viz || p.app_viz_2 || p.sc4s_supported));}
     const supportCounts = {
         cisco_supported: supportCountBase.filter(p => p.support_level === 'cisco_supported').length,
         splunk_supported: supportCountBase.filter(p => p.support_level === 'splunk_supported').length,
@@ -6904,8 +7065,8 @@ function FilterDrawer({
 
     /* Visibility counts — retired/deprecated bypass support-level filter to match rendering */
     let visCountBase = catBase;
-    if (supportLevelFilter.length > 0) visCountBase = visCountBase.filter(p => supportLevelFilter.includes(p.support_level)
-        || p.status === 'retired' || p.status === 'deprecated');
+    if (supportLevelFilter.length > 0) {visCountBase = visCountBase.filter(p => supportLevelFilter.includes(p.support_level)
+        || p.status === 'retired' || p.status === 'deprecated');}
     const retiredCount = visCountBase.filter(p => p.status === 'retired').length;
     const deprecatedCount = visCountBase.filter(p => p.status === 'deprecated').length;
     const comingSoonCount = visCountBase.filter(p => p.status === 'under_development').length;
@@ -6917,7 +7078,7 @@ function FilterDrawer({
     const secNetCount = categoryCounts?.secure_networking || 0;
     /* Compatibility version list */
     const versionList = (() => {
-        if (!splunkbaseData || Object.keys(splunkbaseData).length === 0) return [];
+        if (!splunkbaseData || Object.keys(splunkbaseData).length === 0) {return [];}
         const productUidSet = new Set();
         (allProducts || []).forEach(p => { 
             getAllProductUids(p, appidToUidMap).forEach(uid => productUidSet.add(uid)); 
@@ -6928,7 +7089,7 @@ function FilterDrawer({
             if (entry && entry.version_compatibility) {
                 entry.version_compatibility.split(/[|,]/).map(v => v.trim()).filter(Boolean).forEach(v => {
                     const major = parseFloat(v);
-                    if (!isNaN(major)) cardVersions.add(v);
+                    if (!Number.isNaN(major)) {cardVersions.add(v);}
                 });
             }
         });
@@ -6944,20 +7105,19 @@ function FilterDrawer({
         let sc4sOnly = 0;
         src.forEach((p) => {
             if (!p.addon) {
-                if (p.sc4s_supported) { sc4sOnly++; } else { standalone++; }
+                if (p.sc4s_supported) { sc4sOnly += 1; } else { standalone += 1; }
                 return;
             }
-            if (!map[p.addon]) map[p.addon] = { label: resolveLabel(p.addon_splunkbase_uid, p.addon_label, p.addon, splunkbaseData), folder: p.addon, uid: p.addon_splunkbase_uid || '', count: 0 };
-            map[p.addon].count++;
+            if (!map[p.addon]) {map[p.addon] = { label: resolveLabel(p.addon_splunkbase_uid, p.addon_label, p.addon, splunkbaseData), folder: p.addon, uid: p.addon_splunkbase_uid || '', count: 0 };}
+            map[p.addon].count += 1;
         });
         const entries = Object.entries(map)
             .sort((a, b) => b[1].count - a[1].count || a[1].label.localeCompare(b[1].label));
-        if (sc4sOnly > 0) entries.push(['__sc4s__', { label: 'SC4S Only', count: sc4sOnly }]);
-        if (standalone > 0) entries.push(['__standalone__', { label: 'Standalone', count: standalone }]);
+        if (sc4sOnly > 0) {entries.push(['__sc4s__', { label: 'SC4S Only', count: sc4sOnly }]);}
+        if (standalone > 0) {entries.push(['__standalone__', { label: 'Standalone', count: standalone }]);}
         return entries;
     }, [preAddonProducts, splunkbaseData]);
 
-    const isCrossCutting = (cat) => ['soar', 'alert_actions', 'secure_networking', 'secops', 'itops', 'sc4s', 'netflow'].includes(cat);
     const addonTotal = (preAddonProducts || []).length;
 
     return (
@@ -6969,7 +7129,7 @@ function FilterDrawer({
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
                         Filters
                     </span>
-                    <button className="scan-drawer-close" onClick={onClose} title="Close filters">✕</button>
+                    <button type="button" className="scan-drawer-close" onClick={onClose} title="Close filters">✕</button>
                 </div>
                 <div className="scan-drawer-body">
 
@@ -6981,7 +7141,7 @@ function FilterDrawer({
                         </div>
                         <div className="scan-drawer-pill-grid">
                             {secNetCount > 0 && (
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-pill ${selectedCategory === 'secure_networking' ? 'scan-drawer-pill-secnet-active' : ''}`}
                                     onClick={() => { onSelectCategory(selectedCategory === 'secure_networking' ? null : 'secure_networking'); }}
                                     title="Cisco Secure Networking GTM"
@@ -6991,7 +7151,7 @@ function FilterDrawer({
                                 </button>
                             )}
                             {soarCount > 0 && (
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-pill ${selectedCategory === 'soar' ? 'scan-drawer-pill-soar-active' : ''}`}
                                     onClick={() => { onSelectCategory(selectedCategory === 'soar' ? null : 'soar'); }}
                                     title="Products with Splunk SOAR connectors"
@@ -7001,7 +7161,7 @@ function FilterDrawer({
                                 </button>
                             )}
                             {alertCount > 0 && (
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-pill ${selectedCategory === 'alert_actions' ? 'scan-drawer-pill-alert-active' : ''}`}
                                     onClick={() => { onSelectCategory(selectedCategory === 'alert_actions' ? null : 'alert_actions'); }}
                                     title="Products with custom alert actions"
@@ -7011,7 +7171,7 @@ function FilterDrawer({
                                 </button>
                             )}
                             {(categoryCounts?.secops || 0) > 0 && (
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-pill ${selectedCategory === 'secops' ? 'scan-drawer-pill-cisco-active' : ''}`}
                                     onClick={() => { onSelectCategory(selectedCategory === 'secops' ? null : 'secops'); }}
                                     title="SecOps — products with ES and/or Security Essentials content"
@@ -7021,7 +7181,7 @@ function FilterDrawer({
                                 </button>
                             )}
                             {(categoryCounts?.itops || 0) > 0 && (
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-pill ${selectedCategory === 'itops' ? 'scan-drawer-pill-cisco-active' : ''}`}
                                     onClick={() => { onSelectCategory(selectedCategory === 'itops' ? null : 'itops'); }}
                                     title="ITOps — products with ITSI and/or IT Essentials Learn content"
@@ -7031,7 +7191,7 @@ function FilterDrawer({
                                 </button>
                             )}
                             {(categoryCounts?.sc4s || 0) > 0 && (
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-pill ${selectedCategory === 'sc4s' ? 'scan-drawer-pill-sc4s-active' : ''}`}
                                     onClick={() => { onSelectCategory(selectedCategory === 'sc4s' ? null : 'sc4s'); }}
                                     title="SC4S-supported products"
@@ -7041,7 +7201,7 @@ function FilterDrawer({
                                 </button>
                             )}
                             {(categoryCounts?.netflow || 0) > 0 && (
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-pill ${selectedCategory === 'netflow' ? 'scan-drawer-pill-stream-active' : ''}`}
                                     onClick={() => { onSelectCategory(selectedCategory === 'netflow' ? null : 'netflow'); }}
                                     title="NetFlow / IPFIX supported products"
@@ -7061,27 +7221,27 @@ function FilterDrawer({
                             Support Level
                         </div>
                         <div className="scan-drawer-pill-grid">
-                            <button
+                            <button type="button"
                                 className={`scan-drawer-pill ${supportLevelFilter.length === 0 ? 'scan-drawer-pill-active' : ''}`}
                                 onClick={() => onSelectSupportLevel(null)}
                             >
                                 All <span className="scan-drawer-pill-count">{supportTotal}</span>
                             </button>
-                            <button
+                            <button type="button"
                                 className={`scan-drawer-pill ${supportLevelFilter.includes('cisco_supported') ? 'scan-drawer-pill-cisco-active' : ''}`}
                                 onClick={() => onSelectSupportLevel('cisco_supported')}
                                 title="Toggle Cisco-supported products"
                             >
                                 Cisco <span className="scan-drawer-pill-count">{supportCounts.cisco_supported}</span>
                             </button>
-                            <button
+                            <button type="button"
                                 className={`scan-drawer-pill ${supportLevelFilter.includes('splunk_supported') ? 'scan-drawer-pill-splunk-active' : ''}`}
                                 onClick={() => onSelectSupportLevel('splunk_supported')}
                                 title="Toggle Splunk-supported products"
                             >
                                 Splunk <span className="scan-drawer-pill-count">{supportCounts.splunk_supported}</span>
                             </button>
-                            <button
+                            <button type="button"
                                 className={`scan-drawer-pill ${supportLevelFilter.includes('developer_supported') ? 'scan-drawer-pill-dev-active' : ''}`}
                                 onClick={() => onSelectSupportLevel('developer_supported')}
                                 title="Toggle Developer-supported products"
@@ -7091,7 +7251,7 @@ function FilterDrawer({
                             {/* "No Integration" pill hidden from regular users — these products
                                 only appear in the Integration Needed section which requires devMode/gtmMode */}
                             {showInternalContent && (
-                            <button
+                            <button type="button"
                                 className={`scan-drawer-pill ${supportLevelFilter.includes('not_supported') ? 'scan-drawer-pill-unsupported-active' : ''}`}
                                 onClick={() => onSelectSupportLevel('not_supported')}
                                 title="Toggle products needing integration"
@@ -7110,7 +7270,7 @@ function FilterDrawer({
                             Visibility
                         </div>
                         <div className="scan-drawer-vis-list">
-                            <button
+                            <button type="button"
                                 className={`scan-drawer-vis-item ${showRetired ? 'scan-drawer-vis-on' : 'scan-drawer-vis-off'}`}
                                 onClick={() => onToggleShowRetired(!showRetired)}
                                 title={showRetired ? 'Retired products are shown — click to hide' : 'Retired products are hidden — click to show'}
@@ -7123,7 +7283,7 @@ function FilterDrawer({
                                 </div>
                                 <span className="scan-drawer-vis-count">{retiredCount}</span>
                             </button>
-                            <button
+                            <button type="button"
                                 className={`scan-drawer-vis-item ${showDeprecated ? 'scan-drawer-vis-on' : 'scan-drawer-vis-off'}`}
                                 onClick={() => onToggleShowDeprecated(!showDeprecated)}
                                 title={showDeprecated ? 'Deprecated products are shown — click to hide' : 'Deprecated products are hidden — click to show'}
@@ -7137,7 +7297,7 @@ function FilterDrawer({
                                 <span className="scan-drawer-vis-count">{deprecatedCount}</span>
                             </button>
                             {showInternalContent && (
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-vis-item ${showComingSoon ? 'scan-drawer-vis-on' : 'scan-drawer-vis-off'}`}
                                     onClick={() => onToggleShowComingSoon(!showComingSoon)}
                                     title={showComingSoon ? 'Coming Soon products are shown — click to hide' : 'Coming Soon products are hidden — click to show'}
@@ -7152,7 +7312,7 @@ function FilterDrawer({
                                 </button>
                             )}
                             {showInternalContent && gtmRoadmapCount > 0 && (
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-vis-item ${showGtmRoadmap ? 'scan-drawer-vis-on' : 'scan-drawer-vis-off'}`}
                                     onClick={() => onToggleShowGtmRoadmap(!showGtmRoadmap)}
                                     title={showGtmRoadmap ? 'GTM Roadmap products are shown — click to hide' : 'GTM Roadmap products are hidden — click to show'}
@@ -7167,7 +7327,7 @@ function FilterDrawer({
                                 </button>
                             )}
                             {devMode && vaultCount > 0 && (
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-vis-item ${showVault ? 'scan-drawer-vis-on' : 'scan-drawer-vis-off'}`}
                                     onClick={() => onToggleShowVault(!showVault)}
                                     title={showVault ? 'Catalog Vault products are shown — click to hide' : 'Show disabled catalog entries that are hidden from the main view'}
@@ -7198,12 +7358,12 @@ function FilterDrawer({
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1 }}>
                                             <span className="scan-drawer-version-label">Platform</span>
                                             {platformFilter.length > 0 && (
-                                                <button
+                                                <button type="button"
                                                     onClick={() => onTogglePlatformFilterMode()}
                                                     title="Toggle between showing products WITH or WITHOUT selected platforms"
                                                     style={{
                                                         background: platformFilterMode === 'exclude' ? 'var(--warning-color, #f7931e)' : 'var(--button-bg, #e8e8e8)',
-                                                        border: '1px solid ' + (platformFilterMode === 'exclude' ? 'var(--warning-border, #d4791b)' : 'var(--button-border, #999)'),
+                                                        border: `1px solid ${  platformFilterMode === 'exclude' ? 'var(--warning-border, #d4791b)' : 'var(--button-border, #999)'}`,
                                                         borderRadius: '4px',
                                                         padding: '4px 8px',
                                                         fontSize: '11px',
@@ -7219,7 +7379,7 @@ function FilterDrawer({
                                             )}
                                         </div>
                                         {platformFilter.length > 0 && (
-                                            <button
+                                            <button type="button"
                                                 className="scan-drawer-version-clear"
                                                 onClick={() => onSelectPlatform(null)}
                                                 title="Clear all platform filters"
@@ -7235,7 +7395,7 @@ function FilterDrawer({
                                 </div>
                                 {versionList.length > 0 && (() => {
                                     const vGroups = {};
-                                    versionList.forEach(v => { const m = v.split('.')[0]; if (!vGroups[m]) vGroups[m] = []; vGroups[m].push(v); });
+                                    versionList.forEach(v => { const m = v.split('.')[0]; if (!vGroups[m]) {vGroups[m] = [];} vGroups[m].push(v); });
                                     const gKeys = Object.keys(vGroups).sort((a, b) => parseInt(b) - parseInt(a));
                                     return (
                                         <div className="scan-drawer-version-list">
@@ -7259,12 +7419,12 @@ function FilterDrawer({
                                                         <span className="scan-drawer-version-badge">{versionFilter.length}</span>
                                                     )}
                                                     {versionExpanded && versionFilter.length > 0 && (
-                                                        <button
+                                                        <button type="button"
                                                             onClick={(e) => { e.stopPropagation(); onToggleVersionFilterMode(); }}
                                                             title="Toggle between showing products WITH or WITHOUT selected versions"
                                                             style={{
                                                                 background: versionFilterMode === 'exclude' ? 'var(--warning-color, #f7931e)' : 'var(--button-bg, #e8e8e8)',
-                                                                border: '1px solid ' + (versionFilterMode === 'exclude' ? 'var(--warning-border, #d4791b)' : 'var(--button-border, #999)'),
+                                                                border: `1px solid ${  versionFilterMode === 'exclude' ? 'var(--warning-border, #d4791b)' : 'var(--button-border, #999)'}`,
                                                                 borderRadius: '4px',
                                                                 padding: '4px 8px',
                                                                 fontSize: '11px',
@@ -7280,7 +7440,7 @@ function FilterDrawer({
                                                     )}
                                                 </div>
                                                 {versionExpanded && versionFilter.length > 0 && (
-                                                    <button
+                                                    <button type="button"
                                                         className="scan-drawer-version-clear"
                                                         onClick={(e) => { e.stopPropagation(); onSelectVersion(null); }}
                                                         title="Clear all version filters"
@@ -7315,7 +7475,7 @@ function FilterDrawer({
                                 Powered By
                             </div>
                             <div className="scan-drawer-addon-list">
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-addon-item scan-drawer-addon-all ${!selectedAddon ? 'scan-drawer-addon-item-active' : ''}`}
                                     onClick={() => onSelectAddon(null)}
                                 >
@@ -7324,7 +7484,7 @@ function FilterDrawer({
                                 </button>
                                 <div className="scan-drawer-addon-divider" />
                                 {addonGroups.map(([id, g]) => (
-                                    <button
+                                    <button type="button"
                                         key={id}
                                         className={`scan-drawer-addon-item ${selectedAddon === id ? 'scan-drawer-addon-item-active' : ''}`}
                                         onClick={() => onSelectAddon(selectedAddon === id ? null : id)}
@@ -7340,7 +7500,7 @@ function FilterDrawer({
 
                 </div>
                 <div className="scan-drawer-footer">
-                    <button
+                    <button type="button"
                         className="scan-drawer-reset-btn"
                         onClick={onResetAll}
                         title="Reset all filters back to factory defaults"
@@ -7385,11 +7545,11 @@ function ActiveFilterChips({
             chips.push({ label: labels[level] || level, onRemove: () => onSelectSupportLevel(level) });
         });
     }
-    if (showRetired) chips.push({ label: 'Show Retired', onRemove: () => onToggleShowRetired(false) });
-    if (showDeprecated) chips.push({ label: 'Show Deprecated', onRemove: () => onToggleShowDeprecated(false) });
-    if (showComingSoon) chips.push({ label: 'Show Coming Soon', onRemove: () => onToggleShowComingSoon(false) });
-    if (showGtmRoadmap) chips.push({ label: 'Show GTM Roadmap', onRemove: () => onToggleShowGtmRoadmap(false) });
-    if (showVault) chips.push({ label: 'Catalog Vault', onRemove: () => onToggleShowVault(false) });
+    if (showRetired) {chips.push({ label: 'Show Retired', onRemove: () => onToggleShowRetired(false) });}
+    if (showDeprecated) {chips.push({ label: 'Show Deprecated', onRemove: () => onToggleShowDeprecated(false) });}
+    if (showComingSoon) {chips.push({ label: 'Show Coming Soon', onRemove: () => onToggleShowComingSoon(false) });}
+    if (showGtmRoadmap) {chips.push({ label: 'Show GTM Roadmap', onRemove: () => onToggleShowGtmRoadmap(false) });}
+    if (showVault) {chips.push({ label: 'Catalog Vault', onRemove: () => onToggleShowVault(false) });}
     if (platformFilter.length > 0) {
         platformFilter.forEach(p => {
             chips.push({ label: p, onRemove: () => onSelectPlatform(p) });
@@ -7400,12 +7560,12 @@ function ActiveFilterChips({
             chips.push({ label: `Splunk ${v}`, onRemove: () => onSelectVersion(v) });
         });
     }
-    if (selectedAddon) chips.push({ label: `Powered By: ${addonLabel || selectedAddon}`, onRemove: () => onSelectAddon(null) });
+    if (selectedAddon) {chips.push({ label: `Powered By: ${addonLabel || selectedAddon}`, onRemove: () => onSelectAddon(null) });}
 
-    if (chips.length === 0) return null;
+    if (chips.length === 0) {return null;}
 
     const clearAll = () => {
-        if (crossCutLabels[selectedCategory]) onSelectCategory(null);
+        if (crossCutLabels[selectedCategory]) {onSelectCategory(null);}
         onSelectSupportLevel(null);
         onToggleShowRetired(false);
         onToggleShowDeprecated(false);
@@ -7420,100 +7580,14 @@ function ActiveFilterChips({
         <div className="scan-active-chips">
             <span className="scan-active-chips-label">Active:</span>
             {chips.map((chip, i) => (
+                // eslint-disable-next-line react/no-array-index-key -- Filter chips have no stable ID and their labels can overlap.
                 <span key={i} className="scan-active-chip">
                     {chip.label}
-                    <button className="scan-active-chip-close" onClick={chip.onRemove} title={`Remove ${chip.label} filter`}>×</button>
+                    <button type="button" className="scan-active-chip-close" onClick={chip.onRemove} title={`Remove ${chip.label} filter`}>×</button>
                 </span>
             ))}
             {chips.length > 1 && (
-                <button className="scan-active-chips-clear" onClick={clearAll}>Clear all</button>
-            )}
-        </div>
-    );
-}
-
-// ──────────────────────  ADDON  FILTER  ─────────────────────
-
-/**
- * "Powered by" filter pills — auto-derived from the product catalog.
- * Shows each unique addon with a product count.  "Standalone" catches
- * products whose addon field is empty.
- */
-function AddonFilterBar({ selectedAddon, onSelectAddon, products, splunkbaseData }) {
-    const [open, setOpen] = useState(false);
-    const ref = useRef(null);
-
-    const groups = useMemo(() => {
-        const map = {};          // addon → { label, folder, uid, count }
-        let standalone = 0;
-        let sc4sOnly = 0;
-        (products || []).forEach((p) => {
-            if (!p.addon) {
-                if (p.sc4s_supported) { sc4sOnly++; }
-                else { standalone++; }
-                return;
-            }
-            if (!map[p.addon]) map[p.addon] = { label: resolveLabel(p.addon_splunkbase_uid, p.addon_label, p.addon, splunkbaseData), folder: p.addon, uid: p.addon_splunkbase_uid || '', count: 0 };
-            map[p.addon].count++;
-        });
-        // Sort by count desc, then alphabetical
-        const entries = Object.entries(map)
-            .sort((a, b) => b[1].count - a[1].count || a[1].label.localeCompare(b[1].label));
-        if (sc4sOnly > 0) entries.push(['__sc4s__', { label: 'Splunk Connect for Syslog (SC4S)', count: sc4sOnly }]);
-        if (standalone > 0) entries.push(['__standalone__', { label: 'Standalone', count: standalone }]);
-        return entries;          // [[ addonId, { label, folder, uid, count }], …]
-    }, [products, splunkbaseData]);
-
-    // Close on outside click
-    useEffect(() => {
-        if (!open) return;
-        const handler = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
-        document.addEventListener('mousedown', handler);
-        return () => document.removeEventListener('mousedown', handler);
-    }, [open]);
-
-    if (groups.length <= 1) return null;   // nothing to filter
-
-    const total = (products || []).length;
-    const activeLabel = selectedAddon
-        ? (groups.find(([id]) => id === selectedAddon)?.[1]?.label || 'Filter')
-        : 'All';
-    const activeCount = selectedAddon
-        ? (groups.find(([id]) => id === selectedAddon)?.[1]?.count || 0)
-        : total;
-
-    const handleSelect = (id) => {
-        onSelectAddon(selectedAddon === id ? null : id);
-        setOpen(false);
-    };
-
-    return (
-        <div className="addon-dropdown-wrap" ref={ref}>
-            <button className="addon-dropdown-trigger" onClick={() => setOpen(!open)}>
-                <span className="addon-dropdown-label">Powered by</span>
-                <span className="addon-dropdown-value">{activeLabel}</span>
-                <span className="addon-pill-count">{activeCount}</span>
-                <span className="addon-dropdown-caret">{open ? '▲' : '▼'}</span>
-            </button>
-            {open && (
-                <div className="addon-dropdown-menu">
-                    <button
-                        className={`addon-dropdown-item${!selectedAddon ? ' addon-dropdown-item-active' : ''}`}
-                        onClick={() => handleSelect(null)}
-                    >
-                        All <span className="addon-pill-count">{total}</span>
-                    </button>
-                    {groups.map(([id, g]) => (
-                        <button
-                            key={id}
-                            className={`addon-dropdown-item${selectedAddon === id ? ' addon-dropdown-item-active' : ''}`}
-                            onClick={() => handleSelect(id)}
-                            title={id === '__standalone__' ? 'Products with their own dedicated add-on' : id === '__sc4s__' ? 'Products powered exclusively by Splunk Connect for Syslog' : g.folder ? `${g.folder}${g.uid ? `  •  UID ${g.uid}` : ''}` : g.label}
-                        >
-                            {g.label} <span className="addon-pill-count">{g.count}</span>
-                        </button>
-                    ))}
-                </div>
+                <button type="button" className="scan-active-chips-clear" onClick={clearAll}>Clear all</button>
             )}
         </div>
     );
@@ -7523,7 +7597,7 @@ function AddonFilterBar({ selectedAddon, onSelectAddon, products, splunkbaseData
 
 function PersonaModal({ open, onClose, onSelectPersona, products }) {
     const returnFocusRef = useRef(null);
-    if (!open) return null;
+    if (!open) {return null;}
 
     const handleSelect = (preset) => {
         onSelectPersona(preset);
@@ -7538,7 +7612,7 @@ function PersonaModal({ open, onClose, onSelectPersona, products }) {
             <Modal.Header title="Quick Start — Choose Your Role" />
             <Modal.Body>
                 <div className="csc-persona-intro">
-                    Select your primary role to personalize your view. We'll filter to the most relevant products
+                    Select your primary role to personalize your view. We&#39;ll filter to the most relevant products
                     and pre-add top recommendations to <strong>My Products</strong>.
                     <span className="csc-persona-intro-hint">You can change this anytime via the role button in the header.</span>
                 </div>
@@ -7546,7 +7620,7 @@ function PersonaModal({ open, onClose, onSelectPersona, products }) {
                     {PERSONA_PRESETS.map((preset) => {
                         const matchCount = preset.suggested.filter(id => productIds.has(id)).length;
                         return (
-                            <button
+                            <button type="button"
                                 key={preset.id}
                                 className="csc-persona-card"
                                 onClick={() => handleSelect(preset)}
@@ -7592,24 +7666,24 @@ function CategoryFilterBar({
         if (platformFilter.length > 0 && splunkbaseData && Object.keys(splunkbaseData).length > 0) {
             if (platformFilterMode === 'include') {
                 result = result.filter((p) => {
-                    if (sc4sCoversFilter(p, platformFilter)) return true;
+                    if (sc4sCoversFilter(p, platformFilter)) {return true;}
                     const uids = getAllProductUids(p, appidToUidMap);
-                    if (uids.length === 0) return true;
+                    if (uids.length === 0) {return true;}
                     return uids.some(uid => {
                         const entry = splunkbaseData[uid];
-                        if (!entry || !entry.product_compatibility) return false;
+                        if (!entry || !entry.product_compatibility) {return false;}
                         const platforms = entry.product_compatibility.split(/[|,]/).map(v => v.trim());
                         return platformFilter.some(pf => platforms.some(pl => pl.toLowerCase().includes(pf.toLowerCase())));
                     });
                 });
             } else {
                 result = result.filter((p) => {
-                    if (sc4sCoversFilter(p, platformFilter)) return false;
+                    if (sc4sCoversFilter(p, platformFilter)) {return false;}
                     const uids = getAllProductUids(p, appidToUidMap);
-                    if (uids.length === 0) return true;
+                    if (uids.length === 0) {return true;}
                     return !uids.some(uid => {
                         const entry = splunkbaseData[uid];
-                        if (!entry || !entry.product_compatibility) return false;
+                        if (!entry || !entry.product_compatibility) {return false;}
                         const platforms = entry.product_compatibility.split(/[|,]/).map(v => v.trim());
                         return platformFilter.some(pf => platforms.some(pl => pl.toLowerCase().includes(pf.toLowerCase())));
                     });
@@ -7626,19 +7700,6 @@ function CategoryFilterBar({
         return result;
     };
 
-    // Cisco official category SVG icons
-    const catIconMap = { security: 'cat-security', observability: 'cat-observability', networking: 'cat-networking', collaboration: 'cat-collaboration' };
-    const isDark = document.documentElement.classList.contains('dce-dark');
-    const renderCatIcon = (catId, active) => {
-        const svgName = catIconMap[catId];
-        if (!svgName) return null;
-        return React.createElement('img', {
-            src: createURL(`/static/app/${APP_ID}/icons/${svgName}.svg`),
-            alt: '',
-            className: 'csc-filter-pill-icon',
-            style: { width: '18px', height: '18px', filter: active ? (isDark ? 'brightness(0.15)' : 'brightness(0) invert(1)') : 'none', transition: 'filter 0.2s' },
-        });
-    };
     const btnStyle = () => {
         return {
             display: 'flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap',
@@ -7655,7 +7716,7 @@ function CategoryFilterBar({
 
     return (<>
         <div className="csc-category-bar" style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '4px', scrollBehavior: 'smooth', alignItems: 'center' }}>
-            <button
+            <button type="button"
                 onClick={() => onSelectCategory(null)}
                 className={`csc-category-pill ${!selectedCategory ? 'csc-category-pill-active' : ''}`}
                 style={btnStyle(!selectedCategory)}
@@ -7670,7 +7731,7 @@ function CategoryFilterBar({
             {CATEGORIES.map((cat) => {
                 const active = selectedCategory === cat.id;
                 return (
-                    <button
+                    <button type="button"
                         key={cat.id}
                         onClick={() => onSelectCategory(cat.id)}
                         title={cat.description}
@@ -7688,7 +7749,7 @@ function CategoryFilterBar({
             })}
             {/* ── Filters drawer trigger ── */}
             <span className="csc-category-divider" style={{ width: '2px', height: '28px', background: 'var(--pill-divider, #b0b0b0)', flexShrink: 0, margin: '0 4px', borderRadius: '1px' }} />
-            <button
+            <button type="button"
                 className={`scan-filter-trigger ${activeFilterCount > 0 ? 'scan-filter-trigger-active' : ''}`}
                 onClick={onOpenFilterDrawer}
                 title="Open filter panel"
@@ -7710,19 +7771,19 @@ function CategoryFilterBar({
             subs.forEach(s => { subCounts[s.id] = countBase.filter(p => p.subcategory === s.id).length; });
             const unassigned = countBase.filter(p => !p.subcategory || !subs.some(s => s.id === p.subcategory)).length;
             const hasAnySubs = subs.some(s => subCounts[s.id] > 0);
-            if (!hasAnySubs) return null;
+            if (!hasAnySubs) {return null;}
             return (
                 <div className="csc-subcategory-bar" style={{ display: 'flex', gap: '6px', marginTop: '8px', paddingLeft: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                     <span style={{ fontSize: '11px', color: 'var(--faint-color, #888)', fontWeight: 500, marginRight: '4px' }}>Sub:</span>
-                    <button onClick={() => onSelectSubCategory(null)} className={`csc-subcategory-pill ${!selectedSubCategory ? 'csc-subcategory-pill-active' : ''}`}>
+                    <button type="button" onClick={() => onSelectSubCategory(null)} className={`csc-subcategory-pill ${!selectedSubCategory ? 'csc-subcategory-pill-active' : ''}`}>
                         All <span className="csc-subcategory-count">{countBase.length}</span>
                     </button>
                     {subs.map(sub => {
                         const count = subCounts[sub.id];
-                        if (count === 0) return null;
+                        if (count === 0) {return null;}
                         const active = selectedSubCategory === sub.id;
                         return (
-                            <button key={sub.id} onClick={() => onSelectSubCategory(active ? null : sub.id)}
+                            <button type="button" key={sub.id} onClick={() => onSelectSubCategory(active ? null : sub.id)}
                                 className={`csc-subcategory-pill ${active ? 'csc-subcategory-pill-active' : ''}`}
                                 title={`Filter by ${sub.name}`}>
                                 {sub.name} <span className="csc-subcategory-count">{count}</span>
@@ -7730,7 +7791,7 @@ function CategoryFilterBar({
                         );
                     })}
                     {unassigned > 0 && (
-                        <button onClick={() => onSelectSubCategory(selectedSubCategory === '__other__' ? null : '__other__')}
+                        <button type="button" onClick={() => onSelectSubCategory(selectedSubCategory === '__other__' ? null : '__other__')}
                             className={`csc-subcategory-pill ${selectedSubCategory === '__other__' ? 'csc-subcategory-pill-active' : ''}`}>
                             Other <span className="csc-subcategory-count">{unassigned}</span>
                         </button>
@@ -7810,7 +7871,6 @@ function SCANProductsPage() {
     const [configViewerProductId, setConfigViewerProductId] = useState(null);
     const [techStackOpen, setTechStackOpen] = useState(false);
     const [searchBarQuery, setSearchBarQuery] = useState('');
-    const [advancedFiltersOpen, setAdvancedFiltersOpen] = useState(false);
     const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
     const [supportLevelFilter, setSupportLevelFilter] = useState(_savedFilters.supportLevelFilter || []);
     const [showRetired, setShowRetired] = useState(_savedFilters.showRetired || false);
@@ -7822,7 +7882,7 @@ function SCANProductsPage() {
     });
     const [splunkbaseData, setSplunkbaseData] = useState({});    // uid → { version_compatibility, product_compatibility, app_version, title, appid }
     const [appidToUidMap, setAppidToUidMap] = useState({});      // appid (folder name) → uid (for legacy/prereq/community app lookups)
-    const [splunkbaseLoaded, setSplunkbaseLoaded] = useState(false);
+    const [, setSplunkbaseLoaded] = useState(false);
     const [csvSyncStatus, setCsvSyncStatus] = useState(null);    // null | 'syncing' | 'success' | 'error'
     const [csvSyncMessage, setCsvSyncMessage] = useState('');
     const [platformFilter, setPlatformFilter] = useState(_savedFilters.platformFilter || []);    // [] | ['Splunk Cloud'] | ...
@@ -7873,7 +7933,7 @@ function SCANProductsPage() {
         const expand = allPanelsCollapsed;
         setPanelState(prev => {
             const next = {};
-            for (const key of Object.keys(prev)) next[key] = expand;
+            for (const key of Object.keys(prev)) {next[key] = expand;}
             savePanelState(next);
             return next;
         });
@@ -7929,13 +7989,13 @@ function SCANProductsPage() {
 
         const isDarkDOM = () => {
             const html = document.documentElement;
-            const body = document.body;
+            const {body} = document;
             const htmlTheme = html.getAttribute('data-theme');
             const bodyTheme = body?.getAttribute('data-theme');
-            if (htmlTheme === 'dark' || bodyTheme === 'dark') return true;
-            if (htmlTheme === 'light' || bodyTheme === 'light') return false;
-            if (body?.classList?.contains('dark') || body?.classList?.contains('theme-dark')) return true;
-            if (html.classList.contains('theme-dark')) return true;
+            if (htmlTheme === 'dark' || bodyTheme === 'dark') {return true;}
+            if (htmlTheme === 'light' || bodyTheme === 'light') {return false;}
+            if (body?.classList?.contains('dark') || body?.classList?.contains('theme-dark')) {return true;}
+            if (html.classList.contains('theme-dark')) {return true;}
             return null;
         };
 
@@ -7949,15 +8009,15 @@ function SCANProductsPage() {
         };
 
         const domResult = isDarkDOM();
-        if (domResult !== null) setSplunkTheme(domResult);
+        if (domResult !== null) {setSplunkTheme(domResult);}
         fetchSplunkTheme().then((isDark) => {
-            if (!cancelled && isDark !== null) setSplunkTheme(isDark);
+            if (!cancelled && isDark !== null) {setSplunkTheme(isDark);}
         });
 
         // Watch for Splunk toggling theme dynamically
         const observer = new MutationObserver(() => {
             const result = isDarkDOM();
-            if (!cancelled && result !== null) setSplunkTheme(result);
+            if (!cancelled && result !== null) {setSplunkTheme(result);}
         });
         observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
         if (document.body) {
@@ -7971,9 +8031,16 @@ function SCANProductsPage() {
     }, []);
 
     // ── Apply resolved theme (override > Splunk default) ──
-    const resolvedColorScheme = themeOverride === 'dark' ? 'dark'
-        : themeOverride === 'light' ? 'light'
-        : splunkTheme ? 'dark' : 'light';
+    let resolvedColorScheme;
+    if (themeOverride === 'dark') {
+        resolvedColorScheme = 'dark';
+    } else if (themeOverride === 'light') {
+        resolvedColorScheme = 'light';
+    } else if (splunkTheme) {
+        resolvedColorScheme = 'dark';
+    } else {
+        resolvedColorScheme = 'light';
+    }
 
     useEffect(() => {
         const html = document.documentElement;
@@ -7990,7 +8057,14 @@ function SCANProductsPage() {
     const handleThemeCycle = useCallback(() => {
         setThemeOverride((prev) => {
             // Cycle: auto → light → dark → auto
-            const next = prev === 'auto' ? 'light' : prev === 'light' ? 'dark' : 'auto';
+            let next;
+            if (prev === 'auto') {
+                next = 'light';
+            } else if (prev === 'light') {
+                next = 'dark';
+            } else {
+                next = 'auto';
+            }
             saveThemePreference(next);
             return next;
         });
@@ -8064,7 +8138,15 @@ function SCANProductsPage() {
         if (cmd === 'devmode') {
             setDevMode(prev => {
                 const next = !prev;
-                try { if (next) localStorage.setItem(DEVMODE_STORAGE_KEY, 'true'); else localStorage.removeItem(DEVMODE_STORAGE_KEY); } catch {}
+                try {
+                    if (next) {
+                        localStorage.setItem(DEVMODE_STORAGE_KEY, 'true');
+                    } else {
+                        localStorage.removeItem(DEVMODE_STORAGE_KEY);
+                    }
+                } catch {
+                    // Developer mode remains usable when browser storage is unavailable.
+                }
                 setDevToast(next ? 'Developer Mode ON' : 'Developer Mode OFF');
                 setTimeout(() => setDevToast(null), 2500);
                 if (next) {
@@ -8074,9 +8156,9 @@ function SCANProductsPage() {
                     setShowGtmRoadmap(true);
                     setShowFullPortfolio(true);
                     setShowVault(true);
-                    setPanelState(prev => {
+                    setPanelState(previousPanels => {
                         const collapsed = {};
-                        for (const key of Object.keys(prev)) collapsed[key] = false;
+                        for (const key of Object.keys(previousPanels)) {collapsed[key] = false;}
                         savePanelState(collapsed);
                         return collapsed;
                     });
@@ -8116,9 +8198,9 @@ function SCANProductsPage() {
                     setShowComingSoon(true);
                     setShowGtmRoadmap(true);
                     setShowFullPortfolio(true);
-                    setPanelState(prev => {
+                    setPanelState(previousPanels => {
                         const collapsed = {};
-                        for (const key of Object.keys(prev)) collapsed[key] = false;
+                        for (const key of Object.keys(previousPanels)) {collapsed[key] = false;}
                         savePanelState(collapsed);
                         return collapsed;
                     });
@@ -8161,7 +8243,7 @@ function SCANProductsPage() {
                 const existing = new Set(prev);
                 const validIds = new Set(products.map(p => p.product_id));
                 const toAdd = preset.suggested.filter(id => !existing.has(id) && validIds.has(id));
-                if (toAdd.length === 0) return prev;
+                if (toAdd.length === 0) {return prev;}
                 const next = [...prev, ...toAdd];
                 saveConfiguredIds(next);
                 return next;
@@ -8246,7 +8328,7 @@ function SCANProductsPage() {
                 const vContent = vEntry.content || {};
                 setAppVersion(vContent.version || '');
                 const restBuild = String(vContent.build || vEntry.build || '').replace(/^0$/, '');
-                if (restBuild) setAppBuild(restBuild);
+                if (restBuild) {setAppBuild(restBuild);}
                 setAppUpdateVersion(vContent['update.version'] || '');
             } catch (e) { /* ok */ }
         } catch (err) {
@@ -8261,15 +8343,15 @@ function SCANProductsPage() {
 
     // ── Per-app version checks (runs after products load) ──
     useEffect(() => {
-        if (loading || products.length === 0 || Object.keys(installedApps).length === 0) return;
+        if (loading || products.length === 0 || Object.keys(installedApps).length === 0) {return;}
         // Collect unique app IDs that need checking — only for apps we know are installed
         const appIds = new Set();
         products.forEach((p) => {
-            if (p.addon && installedApps[p.addon]) appIds.add(p.addon);
-            if (p.app_viz && installedApps[p.app_viz]) appIds.add(p.app_viz);
-            if (p.app_viz_2 && installedApps[p.app_viz_2]) appIds.add(p.app_viz_2);
-            if (p.sc4s_search_head_ta && installedApps[p.sc4s_search_head_ta]) appIds.add(p.sc4s_search_head_ta);
-            if (p.netflow_addon && installedApps[p.netflow_addon]) appIds.add(p.netflow_addon);
+            if (p.addon && installedApps[p.addon]) {appIds.add(p.addon);}
+            if (p.app_viz && installedApps[p.app_viz]) {appIds.add(p.app_viz);}
+            if (p.app_viz_2 && installedApps[p.app_viz_2]) {appIds.add(p.app_viz_2);}
+            if (p.sc4s_search_head_ta && installedApps[p.sc4s_search_head_ta]) {appIds.add(p.sc4s_search_head_ta);}
+            if (p.netflow_addon && installedApps[p.netflow_addon]) {appIds.add(p.netflow_addon);}
         });
         const checkAll = async () => {
             const statuses = {};
@@ -8330,7 +8412,7 @@ function SCANProductsPage() {
     //   Distributed → indexers have search_peer → full detection → SH + IDX chips
     //   Cloud → if peers visible, shows indexer status; if REST blocked, null → {} fallback
     useEffect(() => {
-        if (loading) return;
+        if (loading) {return;}
         const detect = async () => {
             const result = await detectIndexerTierApps();
             setIndexerApps(result !== null ? result : {});
@@ -8344,7 +8426,7 @@ function SCANProductsPage() {
 
     // ── Load Splunkbase CSV data via inputlookup (scoped to referenced UIDs) ──
     useEffect(() => {
-        if (loading || !referencedUidKey) return;
+        if (loading || !referencedUidKey) {return;}
         const loadSplunkbaseData = async () => {
             try {
                 const searchStr = buildSplunkbaseLookupSPL(products);
@@ -8370,7 +8452,7 @@ function SCANProductsPage() {
                             appid: r.appid || '',
                             status: (r.archive_status || '').startsWith('archived') ? 'archived' : (r.archive_status || 'live'),
                         };
-                        if (r.appid) appidMap[r.appid] = String(r.uid);
+                        if (r.appid) {appidMap[r.appid] = String(r.uid);}
                     }
                 });
                 setSplunkbaseData(lookup);
@@ -8435,19 +8517,26 @@ function SCANProductsPage() {
             const entryCount = countRow ? parseInt(countRow.count, 10) : 0;
             const catStatus = catalogRow ? catalogRow.status : '';
             const reloadFailed = catalogRow?.reload_status === 'Failed' || catStatus === 'Partial Success';
-            const catNote = reloadFailed ? 'Catalog file updated; configuration reload failed'
-                : catStatus === 'Success' ? 'Product catalog updated'
-                : catStatus === 'Skipped' ? (catalogRow.reason || 'Product catalog update skipped')
-                : catStatus === 'Failed' ? 'Product catalog sync failed'
-                : '';
+            let catNote;
+            if (reloadFailed) {
+                catNote = 'Catalog file updated; configuration reload failed';
+            } else if (catStatus === 'Success') {
+                catNote = 'Product catalog updated';
+            } else if (catStatus === 'Skipped') {
+                catNote = catalogRow.reason || 'Product catalog update skipped';
+            } else if (catStatus === 'Failed') {
+                catNote = 'Product catalog sync failed';
+            } else {
+                catNote = '';
+            }
             if (entryCount > 0) {
                 setCsvSyncStatus(catStatus === 'Failed' || reloadFailed ? 'error' : 'success');
                 const parts = [`${entryCount.toLocaleString()} apps`];
-                if (catNote) parts.push(catNote);
+                if (catNote) {parts.push(catNote);}
                 setCsvSyncMessage(`${catStatus === 'Failed' || reloadFailed ? 'Sync incomplete' : 'Synced'} — ${parts.join(' · ')}`);
                 // Reload only the UIDs our catalog references
                 const reloadSearch = buildSplunkbaseLookupSPL(products);
-                if (!reloadSearch) return;
+                if (!reloadSearch) {return;}
                 const rRes = await splunkFetch(`/splunkd/__raw/servicesNS/-/${APP_ID}/search/jobs`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -8461,7 +8550,7 @@ function SCANProductsPage() {
                     rows.forEach(r => {
                         if (r.uid) {
                             lookup[String(r.uid)] = { version_compatibility: r.version_compatibility || '', product_compatibility: r.product_compatibility || '', app_version: r.app_version || '', title: r.title || '', appid: r.appid || '', status: (r.archive_status || '').startsWith('archived') ? 'archived' : (r.archive_status || 'live') };
-                            if (r.appid) appidMap[r.appid] = String(r.uid);
+                            if (r.appid) {appidMap[r.appid] = String(r.uid);}
                         }
                     });
                     setSplunkbaseData(lookup);
@@ -8564,13 +8653,13 @@ function SCANProductsPage() {
             filtered.sort((a, b) => {
                 const aExact = a.display_name.toLowerCase().includes(q) ? 0 : 1;
                 const bExact = b.display_name.toLowerCase().includes(q) ? 0 : 1;
-                if (aExact !== bExact) return aExact - bExact;
+                if (aExact !== bExact) {return aExact - bExact;}
                 const aAlias = (a.aliases || []).some(al => al.toLowerCase().includes(q)) ? 0 : 1;
                 const bAlias = (b.aliases || []).some(al => al.toLowerCase().includes(q)) ? 0 : 1;
-                if (aAlias !== bAlias) return aAlias - bAlias;
+                if (aAlias !== bAlias) {return aAlias - bAlias;}
                 const aSt = (a.sourcetypes || []).some(s => s.toLowerCase().includes(q)) ? 0 : 1;
                 const bSt = (b.sourcetypes || []).some(s => s.toLowerCase().includes(q)) ? 0 : 1;
-                if (aSt !== bSt) return aSt - bSt;
+                if (aSt !== bSt) {return aSt - bSt;}
                 return (a.sort_order || 100) - (b.sort_order || 100);
             });
         }
@@ -8578,24 +8667,24 @@ function SCANProductsPage() {
         if (platformFilter.length > 0 && splunkbaseData && Object.keys(splunkbaseData).length > 0) {
             if (platformFilterMode === 'include') {
                 filtered = filtered.filter((p) => {
-                    if (sc4sCoversFilter(p, platformFilter)) return true;
+                    if (sc4sCoversFilter(p, platformFilter)) {return true;}
                     const uids = getAllProductUids(p, appidToUidMap);
-                    if (uids.length === 0) return true;
+                    if (uids.length === 0) {return true;}
                     return uids.some(uid => {
                         const entry = splunkbaseData[uid];
-                        if (!entry || !entry.product_compatibility) return false;
+                        if (!entry || !entry.product_compatibility) {return false;}
                         const platforms = entry.product_compatibility.split(/[|,]/).map(v => v.trim());
                         return platformFilter.some(pf => platforms.some(pl => pl.toLowerCase().includes(pf.toLowerCase())));
                     });
                 });
             } else {
                 filtered = filtered.filter((p) => {
-                    if (sc4sCoversFilter(p, platformFilter)) return false;
+                    if (sc4sCoversFilter(p, platformFilter)) {return false;}
                     const uids = getAllProductUids(p, appidToUidMap);
-                    if (uids.length === 0) return true;
+                    if (uids.length === 0) {return true;}
                     return !uids.some(uid => {
                         const entry = splunkbaseData[uid];
-                        if (!entry || !entry.product_compatibility) return false;
+                        if (!entry || !entry.product_compatibility) {return false;}
                         const platforms = entry.product_compatibility.split(/[|,]/).map(v => v.trim());
                         return platformFilter.some(pf => platforms.some(pl => pl.toLowerCase().includes(pf.toLowerCase())));
                     });
@@ -8614,10 +8703,10 @@ function SCANProductsPage() {
     }, [portfolioProducts, selectedCategory, selectedSubCategory, searchQuery, platformFilter, versionFilter, splunkbaseData, appidToUidMap, versionFilterMode, platformFilterMode]);
 
     const filteredProducts = useMemo(() => {
-        if (!selectedAddon) return preAddonProducts;
+        if (!selectedAddon) {return preAddonProducts;}
         if (selectedAddon === '__standalone__') {
             return preAddonProducts.filter((p) => !p.addon && !p.sc4s_supported);
-        } else if (selectedAddon === '__sc4s__') {
+        } if (selectedAddon === '__sc4s__') {
             return preAddonProducts.filter((p) => !p.addon && p.sc4s_supported);
         }
         return preAddonProducts.filter((p) => p.addon === selectedAddon);
@@ -8627,23 +8716,23 @@ function SCANProductsPage() {
     const crossCutLabels = { soar: 1, alert_actions: 1, secure_networking: 1, secops: 1, itops: 1, sc4s: 1, netflow: 1 };
     const activeFilterCount = useMemo(() => {
         let count = 0;
-        if (selectedCategory && crossCutLabels[selectedCategory]) count++;
-        if (supportLevelFilter.length > 0) count++;
-        if (showRetired) count++;
-        if (showDeprecated) count++;
-        if (showComingSoon) count++;
-        if (showGtmRoadmap) count++;
-        if (platformFilter.length > 0) count++;
-        if (versionFilter.length > 0) count++;
-        if (selectedAddon) count++;
+        if (selectedCategory && crossCutLabels[selectedCategory]) {count += 1;}
+        if (supportLevelFilter.length > 0) {count += 1;}
+        if (showRetired) {count += 1;}
+        if (showDeprecated) {count += 1;}
+        if (showComingSoon) {count += 1;}
+        if (showGtmRoadmap) {count += 1;}
+        if (platformFilter.length > 0) {count += 1;}
+        if (versionFilter.length > 0) {count += 1;}
+        if (selectedAddon) {count += 1;}
         return count;
     }, [selectedCategory, supportLevelFilter, showRetired, showDeprecated, showComingSoon, showGtmRoadmap, platformFilter, versionFilter, selectedAddon]);
 
     /* Addon label for active chip display */
     const activeAddonLabel = useMemo(() => {
-        if (!selectedAddon || !preAddonProducts) return '';
-        if (selectedAddon === '__standalone__') return 'Standalone';
-        if (selectedAddon === '__sc4s__') return 'SC4S Only';
+        if (!selectedAddon || !preAddonProducts) {return '';}
+        if (selectedAddon === '__standalone__') {return 'Standalone';}
+        if (selectedAddon === '__sc4s__') {return 'SC4S Only';}
         const match = preAddonProducts.find(p => p.addon === selectedAddon);
         return match ? resolveLabel(match.addon_splunkbase_uid, match.addon_label, match.addon, splunkbaseData) : selectedAddon;
     }, [selectedAddon, preAddonProducts, splunkbaseData]);
@@ -8658,7 +8747,7 @@ function SCANProductsPage() {
     const includeInMainSections = (p) => !p.coverage_gap || !!(p.addon || p.app_viz || p.app_viz_2 || p.sc4s_supported);
 
     const filteredCustomProducts = useMemo(() => {
-        if (!searchQuery) return customProducts;
+        if (!searchQuery) {return customProducts;}
         const q = searchQuery.toLowerCase().trim();
         return customProducts.filter((p) => productMatchesSearch(p, q));
     }, [customProducts, searchQuery]);
@@ -8679,15 +8768,15 @@ function SCANProductsPage() {
     const sharedSourcetypeMap = useMemo(() => {
         const stMap = {};
         for (const p of products) {
-            if (!p.sourcetypes || p.catalog_disabled) continue;
+            if (!p.sourcetypes || p.catalog_disabled) {continue;}
             for (const st of p.sourcetypes) {
-                if (!stMap[st]) stMap[st] = [];
+                if (!stMap[st]) {stMap[st] = [];}
                 stMap[st].push({ product_id: p.product_id, display_name: p.display_name });
             }
         }
         const shared = {};
         for (const [st, prods] of Object.entries(stMap)) {
-            if (prods.length > 1) shared[st] = prods;
+            if (prods.length > 1) {shared[st] = prods;}
         }
         return shared;
     }, [products]);
@@ -8728,17 +8817,17 @@ function SCANProductsPage() {
 
     // ── Effective panel open state (search overrides collapsed panels) ──
     const effectivePanelOpen = useMemo(() => {
-        if (!searchQuery) return panelState;
+        if (!searchQuery) {return panelState;}
         const overrides = {};
-        if (configuredProducts.length > 0)    overrides.configured_products = true;
-        if (detectedProducts.length > 0)      overrides.detected_products = true;
-        if (availableProducts.length > 0)     overrides.available_products = true;
-        if (unsupportedProducts.length > 0)   overrides.unsupported_products = true;
-        if (comingSoonProducts.length > 0)    overrides.coming_soon_products = true;
-        if (deprecatedProducts.length > 0)    overrides.deprecated_products = true;
-        if (retiredProducts.length > 0)       overrides.retired_products = true;
-        if (gtmGapProducts.length > 0)        overrides.gtm_coverage_gaps = true;
-        if (unconfiguredCustomProducts.length > 0) overrides.custom_products = true;
+        if (configuredProducts.length > 0)    {overrides.configured_products = true;}
+        if (detectedProducts.length > 0)      {overrides.detected_products = true;}
+        if (availableProducts.length > 0)     {overrides.available_products = true;}
+        if (unsupportedProducts.length > 0)   {overrides.unsupported_products = true;}
+        if (comingSoonProducts.length > 0)    {overrides.coming_soon_products = true;}
+        if (deprecatedProducts.length > 0)    {overrides.deprecated_products = true;}
+        if (retiredProducts.length > 0)       {overrides.retired_products = true;}
+        if (gtmGapProducts.length > 0)        {overrides.gtm_coverage_gaps = true;}
+        if (unconfiguredCustomProducts.length > 0) {overrides.custom_products = true;}
         return { ...panelState, ...overrides };
     }, [searchQuery, panelState, configuredProducts.length, detectedProducts.length,
         availableProducts.length, unsupportedProducts.length, comingSoonProducts.length,
@@ -8771,7 +8860,7 @@ function SCANProductsPage() {
         const sorted = [...gapProducts].sort((a, b) => {
             const pa = (a.gtm_pillar && String(a.gtm_pillar).trim()) ? parseInt(a.gtm_pillar, 10) : 99;
             const pb = (b.gtm_pillar && String(b.gtm_pillar).trim()) ? parseInt(b.gtm_pillar, 10) : 99;
-            if (pa !== pb) return pa - pb;
+            if (pa !== pb) {return pa - pb;}
             return (a.sort_order || 100) - (b.sort_order || 100) || (a.display_name || '').localeCompare(b.display_name || '');
         });
         const groups = [];
@@ -8781,13 +8870,13 @@ function SCANProductsPage() {
             const pillar = (p.gtm_pillar && String(p.gtm_pillar).trim()) || '';
             const pillarNum = pillar ? parseInt(pillar, 10) : 0;
             if (pillarNum !== currentPillar) {
-                if (currentProducts.length > 0) groups.push({ pillarNum: currentPillar, pillarLabel: GTM_PILLAR_LABELS[currentPillar] || `Pillar ${currentPillar}`, products: currentProducts });
+                if (currentProducts.length > 0) {groups.push({ pillarNum: currentPillar, pillarLabel: GTM_PILLAR_LABELS[currentPillar] || `Pillar ${currentPillar}`, products: currentProducts });}
                 currentPillar = pillarNum;
                 currentProducts = [];
             }
             currentProducts.push(p);
         }
-        if (currentProducts.length > 0) groups.push({ pillarNum: currentPillar, pillarLabel: GTM_PILLAR_LABELS[currentPillar] || (currentPillar ? `Pillar ${currentPillar}` : 'Other'), products: currentProducts });
+        if (currentProducts.length > 0) {groups.push({ pillarNum: currentPillar, pillarLabel: GTM_PILLAR_LABELS[currentPillar] || (currentPillar ? `Pillar ${currentPillar}` : 'Other'), products: currentProducts });}
         return groups;
     }, [filteredProducts]);
 
@@ -8799,12 +8888,12 @@ function SCANProductsPage() {
         }
         if (platformFilter.length > 0 && splunkbaseData && Object.keys(splunkbaseData).length > 0) {
             base = base.filter((p) => {
-                if (sc4sCoversFilter(p, platformFilter)) return true;
+                if (sc4sCoversFilter(p, platformFilter)) {return true;}
                 const uids = getAllProductUids(p, appidToUidMap);
-                if (uids.length === 0) return true;
+                if (uids.length === 0) {return true;}
                 return uids.some(uid => {
                     const entry = splunkbaseData[uid];
-                    if (!entry || !entry.product_compatibility) return false;
+                    if (!entry || !entry.product_compatibility) {return false;}
                     const platforms = entry.product_compatibility.split(/[|,]/).map(v => v.trim());
                     return platformFilter.some(pf => platforms.some(pl => pl.toLowerCase().includes(pf.toLowerCase())));
                 });
@@ -8854,6 +8943,42 @@ function SCANProductsPage() {
                 </div>
             </div>
         );
+    }
+
+    let themeLabel = 'Dark';
+    let ThemeIcon = MoonIcon;
+    if (themeOverride === 'auto') {
+        themeLabel = 'Auto (Splunk)';
+        ThemeIcon = PaletteIcon;
+    } else if (themeOverride === 'light') {
+        themeLabel = 'Light';
+        ThemeIcon = SunIcon;
+    }
+
+    const syncClass = (status, busy) => {
+        if (status === 'success') {
+            return 'scan-sync-ok';
+        }
+        if (status === 'error') {
+            return 'scan-sync-err';
+        }
+        return status === busy ? 'scan-sync-busy' : '';
+    };
+    let catalogSyncTitle = 'Sync product catalog and Splunkbase apps';
+    if (csvSyncStatus === 'success') {
+        catalogSyncTitle = `✓ ${csvSyncMessage}`;
+    } else if (csvSyncStatus === 'error') {
+        catalogSyncTitle = `✗ ${csvSyncMessage}`;
+    } else if (csvSyncStatus === 'syncing') {
+        catalogSyncTitle = 'Syncing…';
+    }
+    let reloadTitle = 'Force splunkd to re-read products.conf from disk (no restart needed)';
+    if (confReloadStatus === 'success') {
+        reloadTitle = '✓ products.conf reloaded';
+    } else if (confReloadStatus === 'error') {
+        reloadTitle = '✗ Reload failed';
+    } else if (confReloadStatus === 'reloading') {
+        reloadTitle = 'Reloading…';
     }
 
     return (
@@ -8918,7 +9043,7 @@ function SCANProductsPage() {
                             How do I get started?
                         </span>
                     </InfoTooltip>
-                    <button
+                    <button type="button"
                         className={`scan-util-pill scan-util-portfolio ${showFullPortfolio ? 'scan-util-portfolio-on' : ''}`}
                         onClick={handlePortfolioToggle}
                         title={showFullPortfolio ? 'Showing all products — click to show supported only' : 'Showing supported products only — click to show all'}
@@ -8936,7 +9061,7 @@ function SCANProductsPage() {
                     {devMode && (
                         <span className={`scan-util-pill scan-util-devinfo ${cloudSimulation ? 'scan-util-cloud-sim' : ''}`} title={
                             [
-                                cloudSimulation ? `Cloud Sim v${SIMULATED_CLOUD_VERSION}` : `${effectivePlatformType === 'cloud' ? 'Splunk Cloud' : 'Splunk Enterprise'}${effectiveSplunkVersion ? ' v' + effectiveSplunkVersion : ''}`,
+                                cloudSimulation ? `Cloud Sim v${SIMULATED_CLOUD_VERSION}` : `${effectivePlatformType === 'cloud' ? 'Splunk Cloud' : 'Splunk Enterprise'}${effectiveSplunkVersion ? ` v${  effectiveSplunkVersion}` : ''}`,
                                 appVersion ? `SCAN v${appVersion}` : null,
                                 appBuild ? `build ${appBuild}` : null,
                             ].filter(Boolean).join(' · ')
@@ -8960,14 +9085,14 @@ function SCANProductsPage() {
                         </a>
                     )}
                     {/* ── Actions ── */}
-                    <button
+                    <button type="button"
                         className="scan-util-pill scan-util-theme"
                         onClick={handleThemeCycle}
-                        title={`Theme: ${themeOverride === 'auto' ? 'Auto (Splunk)' : themeOverride === 'light' ? 'Light' : 'Dark'} — click to cycle`}
-                        aria-label={`Theme: ${themeOverride === 'auto' ? 'Auto (Splunk)' : themeOverride === 'light' ? 'Light' : 'Dark'}`}
+                        title={`Theme: ${themeLabel} — click to cycle`}
+                        aria-label={`Theme: ${themeLabel}`}
                     >
                         <span className="scan-util-theme-label">
-                            {React.createElement(themeOverride === 'auto' ? PaletteIcon : themeOverride === 'light' ? SunIcon : MoonIcon, { size: 14, 'aria-hidden': true })}
+                            {React.createElement(ThemeIcon, { size: 14, 'aria-hidden': true })}
                         </span>
                     </button>
                     <InfoTooltip
@@ -8986,35 +9111,35 @@ function SCANProductsPage() {
                             </div>
                         }
                     >
-                        <button
-                            className={`scan-util-pill scan-util-sync ${csvSyncStatus === 'success' ? 'scan-sync-ok' : csvSyncStatus === 'error' ? 'scan-sync-err' : csvSyncStatus === 'syncing' ? 'scan-sync-busy' : ''}`}
+                        <button type="button"
+                            className={`scan-util-pill scan-util-sync ${syncClass(csvSyncStatus, 'syncing')}`}
                             onClick={handleSyncSplunkbase}
                             disabled={csvSyncStatus === 'syncing'}
-                            title={csvSyncStatus === 'success' ? `✓ ${csvSyncMessage}` : csvSyncStatus === 'error' ? `✗ ${csvSyncMessage}` : csvSyncStatus === 'syncing' ? 'Syncing…' : 'Sync product catalog and Splunkbase apps'}
+                            title={catalogSyncTitle}
                             style={{ cursor: csvSyncStatus === 'syncing' ? 'wait' : 'pointer' }}
                         >
                             Sync Catalog
                         </button>
                     </InfoTooltip>
                     {devMode && (
-                        <button
-                            className={`scan-util-pill scan-util-sync ${confReloadStatus === 'success' ? 'scan-sync-ok' : confReloadStatus === 'error' ? 'scan-sync-err' : confReloadStatus === 'reloading' ? 'scan-sync-busy' : ''}`}
+                        <button type="button"
+                            className={`scan-util-pill scan-util-sync ${syncClass(confReloadStatus, 'reloading')}`}
                             onClick={handleConfReload}
                             disabled={confReloadStatus === 'reloading'}
-                            title={confReloadStatus === 'success' ? '✓ products.conf reloaded' : confReloadStatus === 'error' ? '✗ Reload failed' : confReloadStatus === 'reloading' ? 'Reloading…' : 'Force splunkd to re-read products.conf from disk (no restart needed)'}
+                            title={reloadTitle}
                             style={{ cursor: confReloadStatus === 'reloading' ? 'wait' : 'pointer' }}
                         >
                             {confReloadStatus === 'reloading' ? 'Reloading…' : 'Reload Conf'}
                         </button>
                     )}
-                    <button
+                    <button type="button"
                         className="scan-util-pill"
                         onClick={handleExpandCollapseAll}
                         title={allPanelsCollapsed ? 'Expand all sections' : 'Collapse all sections'}
                     >
                         {allPanelsCollapsed ? 'Expand All' : 'Collapse All'}
                     </button>
-                    <button
+                    <button type="button"
                         className="scan-util-pill scan-util-persona"
                         onClick={() => setPersonaModalOpen(true)}
                         title="Quick Start — Choose or change your role"
@@ -9022,7 +9147,7 @@ function SCANProductsPage() {
                         Role
                     </button>
                     {welcomeDismissed && (
-                        <button
+                        <button type="button"
                             className="scan-util-pill"
                             onClick={() => { setWelcomeDismissed(false); try { localStorage.removeItem('scan_welcome_dismissed'); } catch (_e) { /* noop */ } window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                             title="Show the getting started guide"
@@ -9034,12 +9159,12 @@ function SCANProductsPage() {
                     {devMode && (
                         <>
                         <span className="scan-util-sep" />
-                        <button
+                        <button type="button"
                             className={`scan-util-pill scan-util-devmode scan-util-cloud-toggle ${cloudSimulation ? 'scan-util-cloud-active' : ''}`}
                             onClick={() => {
                                 setCloudSimulation(prev => {
                                     const next = !prev;
-                                    setDevToast(next ? 'Cloud Simulation ON — v' + SIMULATED_CLOUD_VERSION : 'Cloud Simulation OFF — using real platform');
+                                    setDevToast(next ? `Cloud Simulation ON — v${  SIMULATED_CLOUD_VERSION}` : 'Cloud Simulation OFF — using real platform');
                                     setTimeout(() => setDevToast(null), 2500);
                                     return next;
                                 });
@@ -9048,7 +9173,7 @@ function SCANProductsPage() {
                         >
                             {cloudSimulation ? 'Cloud' : 'Cloud'}
                         </button>
-                        <button
+                        <button type="button"
                             className={`scan-util-pill scan-util-devmode ${appUpdateVersion ? 'scan-util-cloud-active' : ''}`}
                             onClick={() => {
                                 setAppUpdateVersion(prev => {
@@ -9077,14 +9202,14 @@ function SCANProductsPage() {
                             >
                                 {detectionButtonLabel}
                             </button>
-                        <button
+                        <button type="button"
                             className="scan-util-pill scan-util-devmode"
                             onClick={() => handleOpenConfigViewer(null)}
                             title="Config Viewer — Developer Mode"
                         >
                             &lt;/&gt;
                         </button>
-                        <button
+                        <button type="button"
                             className="scan-util-pill scan-util-devmode scan-util-techstack"
                             onClick={() => setTechStackOpen(true)}
                             title="Tech Stack — React &amp; Splunk UI versions"
@@ -9259,93 +9384,95 @@ function SCANProductsPage() {
                 const issues = [];
                 const sourcetypeDataReady = Object.keys(sourcetypeData).length > 0;
                 const appStatusesReady = Object.keys(appStatuses).length > 0;
-                sourcetypeDataReady && visibleProducts.forEach(p => {
-                    const stData = sourcetypeData[p.product_id];
-                    const hasData = stData && stData.hasData;
-                    const addonInstalled = p.addon && installedApps[p.addon];
-                    const isConfigured = configuredIds.includes(p.product_id);
+                if (sourcetypeDataReady) {
+                    visibleProducts.forEach(p => {
+                        const stData = sourcetypeData[p.product_id];
+                        const hasData = stData && stData.hasData;
+                        const addonInstalled = p.addon && installedApps[p.addon];
+                        const isConfigured = configuredIds.includes(p.product_id);
 
-                    const pName = p.display_name || p.product_id;
+                        const pName = p.display_name || p.product_id;
 
-                    if (hasData && p.addon && !addonInstalled) {
-                        issues.push({
-                            severity: 'critical',
-                            type: 'data_no_addon',
-                            product: p,
-                            title: `${pName}: data flowing without add-on`,
-                            detail: `${(stData.matchedSTs || []).length} sourcetype(s) active (~${formatCount(stData.eventCount)} events) but ${p.addon} is not installed. CIM normalization, field aliases, and dashboards are not available for this data.`,
-                        });
-                    }
-
-                    if (isConfigured && p.addon && addonInstalled && !hasData) {
-                        issues.push({
-                            severity: 'warning',
-                            type: 'configured_no_data',
-                            product: p,
-                            title: `${pName}: configured but no data flowing`,
-                            detail: `Product is configured and add-on is installed, but no events detected in the last 7 days. Check data inputs, credentials, and network connectivity.`,
-                        });
-                    }
-
-                    if (appStatusesReady && addonInstalled) {
-                        const status = appStatuses[p.addon];
-                        if (status && status.updateVersion) {
+                        if (hasData && p.addon && !addonInstalled) {
                             issues.push({
-                                severity: 'warning',
-                                type: 'addon_outdated',
+                                severity: 'critical',
+                                type: 'data_no_addon',
                                 product: p,
-                                title: `${pName}: add-on update available`,
-                                detail: `${resolveLabel(p.addon_splunkbase_uid, p.addon_label, p.addon, splunkbaseData)} v${status.version || '?'} is installed — v${status.updateVersion} is available. Updating ensures the latest CIM mappings, bug fixes, and security patches.`,
+                                title: `${pName}: data flowing without add-on`,
+                                detail: `${(stData.matchedSTs || []).length} sourcetype(s) active (~${formatCount(stData.eventCount)} events) but ${p.addon} is not installed. CIM normalization, field aliases, and dashboards are not available for this data.`,
                             });
                         }
-                    }
 
-                    if (splunkbaseData) {
-                        const legacyAddonFound = (p.legacy_uids || []).filter(uid => {
-                            const sb = splunkbaseData[uid];
-                            return sb && sb.appid && installedApps[sb.appid];
-                        });
-                        const legacyVizFound = (p.legacy_viz_uids || []).filter(uid => {
-                            const sb = splunkbaseData[uid];
-                            return sb && sb.appid && installedApps[sb.appid];
-                        });
-                        if (legacyAddonFound.length > 0) {
-                            const names = legacyAddonFound.map(uid => { const sb = splunkbaseData[uid]; return sb ? (sb.appid || uid) : uid; });
-                            const currentLabel = resolveLabel(p.addon_splunkbase_uid, p.addon_label, p.addon, splunkbaseData);
+                        if (isConfigured && p.addon && addonInstalled && !hasData) {
                             issues.push({
                                 severity: 'warning',
-                                type: 'legacy_detected',
+                                type: 'configured_no_data',
                                 product: p,
-                                title: `${pName}: legacy add-on(s) detected`,
-                                detail: `${names.join(', ')} ${legacyAddonFound.length === 1 ? 'is' : 'are'} still installed. ${addonInstalled ? `${currentLabel} supersedes ${legacyAddonFound.length === 1 ? 'this' : 'these'} — the legacy version may cause conflicts or duplicate knowledge objects.` : `Consider migrating to ${currentLabel}.`}`,
-                                legacyUids: legacyAddonFound,
+                                title: `${pName}: configured but no data flowing`,
+                                detail: `Product is configured and add-on is installed, but no events detected in the last 7 days. Check data inputs, credentials, and network connectivity.`,
                             });
                         }
-                        if (legacyVizFound.length > 0) {
-                            const names = legacyVizFound.map(uid => { const sb = splunkbaseData[uid]; return sb ? (sb.appid || uid) : uid; });
-                            const vizInstalled = p.app_viz && installedApps[p.app_viz];
-                            const currentLabel = resolveLabel(p.app_viz_splunkbase_uid, p.app_viz_label, p.app_viz, splunkbaseData);
-                            issues.push({
-                                severity: 'warning',
-                                type: 'legacy_detected',
-                                product: p,
-                                title: `${pName}: legacy app(s) detected`,
-                                detail: `${names.join(', ')} ${legacyVizFound.length === 1 ? 'is' : 'are'} still installed. ${vizInstalled ? `${currentLabel} supersedes ${legacyVizFound.length === 1 ? 'this' : 'these'} — the legacy version may cause conflicts or duplicate dashboards.` : `Consider migrating to ${currentLabel}.`}`,
-                                legacyUids: legacyVizFound,
-                            });
-                        }
-                    }
 
-                    if (hasData && addonInstalled && !isConfigured) {
-                        issues.push({
-                            severity: 'info',
-                            type: 'data_not_configured',
-                            product: p,
-                            title: `${pName}: data flowing but not added to workspace`,
-                            detail: `${(stData.matchedSTs || []).length} sourcetype(s) detected with the add-on installed. Add this product to your configured workspace for dashboards and monitoring.`,
-                        });
-                    }
-                });
+                        if (appStatusesReady && addonInstalled) {
+                            const status = appStatuses[p.addon];
+                            if (status && status.updateVersion) {
+                                issues.push({
+                                    severity: 'warning',
+                                    type: 'addon_outdated',
+                                    product: p,
+                                    title: `${pName}: add-on update available`,
+                                    detail: `${resolveLabel(p.addon_splunkbase_uid, p.addon_label, p.addon, splunkbaseData)} v${status.version || '?'} is installed — v${status.updateVersion} is available. Updating ensures the latest CIM mappings, bug fixes, and security patches.`,
+                                });
+                            }
+                        }
+
+                        if (splunkbaseData) {
+                            const legacyAddonFound = (p.legacy_uids || []).filter(uid => {
+                                const sb = splunkbaseData[uid];
+                                return sb && sb.appid && installedApps[sb.appid];
+                            });
+                            const legacyVizFound = (p.legacy_viz_uids || []).filter(uid => {
+                                const sb = splunkbaseData[uid];
+                                return sb && sb.appid && installedApps[sb.appid];
+                            });
+                            if (legacyAddonFound.length > 0) {
+                                const names = legacyAddonFound.map(uid => { const sb = splunkbaseData[uid]; return sb ? (sb.appid || uid) : uid; });
+                                const currentLabel = resolveLabel(p.addon_splunkbase_uid, p.addon_label, p.addon, splunkbaseData);
+                                issues.push({
+                                    severity: 'warning',
+                                    type: 'legacy_detected',
+                                    product: p,
+                                    title: `${pName}: legacy add-on(s) detected`,
+                                    detail: `${names.join(', ')} ${legacyAddonFound.length === 1 ? 'is' : 'are'} still installed. ${addonInstalled ? `${currentLabel} supersedes ${legacyAddonFound.length === 1 ? 'this' : 'these'} — the legacy version may cause conflicts or duplicate knowledge objects.` : `Consider migrating to ${currentLabel}.`}`,
+                                    legacyUids: legacyAddonFound,
+                                });
+                            }
+                            if (legacyVizFound.length > 0) {
+                                const names = legacyVizFound.map(uid => { const sb = splunkbaseData[uid]; return sb ? (sb.appid || uid) : uid; });
+                                const vizInstalled = p.app_viz && installedApps[p.app_viz];
+                                const currentLabel = resolveLabel(p.app_viz_splunkbase_uid, p.app_viz_label, p.app_viz, splunkbaseData);
+                                issues.push({
+                                    severity: 'warning',
+                                    type: 'legacy_detected',
+                                    product: p,
+                                    title: `${pName}: legacy app(s) detected`,
+                                    detail: `${names.join(', ')} ${legacyVizFound.length === 1 ? 'is' : 'are'} still installed. ${vizInstalled ? `${currentLabel} supersedes ${legacyVizFound.length === 1 ? 'this' : 'these'} — the legacy version may cause conflicts or duplicate dashboards.` : `Consider migrating to ${currentLabel}.`}`,
+                                    legacyUids: legacyVizFound,
+                                });
+                            }
+                        }
+
+                        if (hasData && addonInstalled && !isConfigured) {
+                            issues.push({
+                                severity: 'info',
+                                type: 'data_not_configured',
+                                product: p,
+                                title: `${pName}: data flowing but not added to workspace`,
+                                detail: `${(stData.matchedSTs || []).length} sourcetype(s) detected with the add-on installed. Add this product to your configured workspace for dashboards and monitoring.`,
+                            });
+                        }
+                    });
+                }
                 issues.sort((a, b) => {
                     const sev = { critical: 0, warning: 1, info: 2 };
                     return (sev[a.severity] ?? 3) - (sev[b.severity] ?? 3);
@@ -9404,13 +9531,21 @@ function SCANProductsPage() {
                                     Ecosystem Health Check
                                     <span className="csc-issues-panel-count">{issues.length} item{issues.length !== 1 ? 's' : ''}</span>
                                 </span>
-                                <button className="csc-issues-panel-close" onClick={() => setIssuesPanelOpen(false)} title="Close">{'\u2715'}</button>
+                                <button type="button" className="csc-issues-panel-close" onClick={() => setIssuesPanelOpen(false)} title="Close">{'\u2715'}</button>
                             </div>
                             <div className="csc-issues-panel-body">
-                                {issues.map((issue, idx) => (
+                                {issues.map(issue => (
                                     <div key={`${issue.product.product_id}-${issue.type}`} className={`csc-issue-row csc-issue-row--${issue.severity}`}>
                                         <span className="csc-issue-severity-icon">
-                                            {issue.severity === 'critical' ? '\u26D4' : issue.severity === 'warning' ? '\u26A0' : '\u2139\uFE0F'}
+                                            {(() => {
+                                                if (issue.severity === 'critical') {
+                                                    return '\u26D4';
+                                                }
+                                                if (issue.severity === 'warning') {
+                                                    return '\u26A0';
+                                                }
+                                                return '\u2139\uFE0F';
+                                            })()}
                                         </span>
                                         <div className="csc-issue-content">
                                             <div className="csc-issue-title">{issue.title}</div>
@@ -9420,7 +9555,14 @@ function SCANProductsPage() {
                                                     const p = issue.product;
                                                     const installUrl = p.addon_install_url;
                                                     const uid = p.addon_splunkbase_uid || (appidToUidMap && appidToUidMap[p.addon]) || '';
-                                                    const href = installUrl ? createURL(installUrl) : uid ? generateSplunkbaseUrl(uid) : '';
+                                                    let href;
+                                                    if (installUrl) {
+                                                        href = createURL(installUrl);
+                                                    } else if (uid) {
+                                                        href = generateSplunkbaseUrl(uid);
+                                                    } else {
+                                                        href = '';
+                                                    }
                                                     return href ? (
                                                         <a
                                                             href={href}
@@ -9441,7 +9583,14 @@ function SCANProductsPage() {
                                                     const p = issue.product;
                                                     const installUrl = p.addon_install_url;
                                                     const uid = p.addon_splunkbase_uid || (appidToUidMap && appidToUidMap[p.addon]) || '';
-                                                    const href = installUrl ? createURL(installUrl) : uid ? generateSplunkbaseUrl(uid) : '';
+                                                    let href;
+                                                    if (installUrl) {
+                                                        href = createURL(installUrl);
+                                                    } else if (uid) {
+                                                        href = generateSplunkbaseUrl(uid);
+                                                    } else {
+                                                        href = '';
+                                                    }
                                                     return href ? (
                                                         <a
                                                             href={href}
@@ -9456,7 +9605,7 @@ function SCANProductsPage() {
                                                     );
                                                 })()}
                                                 {issue.type === 'legacy_detected' && (
-                                                    <button
+                                                    <button type="button"
                                                         className="csc-issue-action-btn"
                                                         onClick={() => { handleViewLegacy(issue.legacyUids); }}
                                                     >
@@ -9464,7 +9613,7 @@ function SCANProductsPage() {
                                                     </button>
                                                 )}
                                                 {!configuredIds.includes(issue.product.product_id) && (
-                                                    <button
+                                                    <button type="button"
                                                         className="csc-issue-action-btn"
                                                         onClick={() => { handleToggleConfigured(issue.product.product_id); }}
                                                     >
@@ -9505,7 +9654,7 @@ function SCANProductsPage() {
                             <div className="csc-welcome-title">Get started with the Cisco-Splunk Ecosystem</div>
                             <div className="csc-welcome-subtitle">Connect your Cisco infrastructure to Splunk in four steps</div>
                         </div>
-                        <button
+                        <button type="button"
                             className="csc-welcome-dismiss"
                             onClick={() => { setWelcomeDismissed(true); try { localStorage.setItem('scan_welcome_dismissed', '1'); } catch (_e) { /* noop */ } }}
                             title="Dismiss"
@@ -9534,7 +9683,7 @@ function SCANProductsPage() {
                 {configuredProducts.length > 0 ? (
                     <>
                     <div className="csc-section-toolbar">
-                        <button
+                        <button type="button"
                             ref={removeAllReturnRef}
                             className="csc-btn csc-btn-remove-all"
                             onClick={() => setRemoveAllModalOpen(true)}
@@ -9579,7 +9728,7 @@ function SCANProductsPage() {
                 <div id="detected_products">
                 <CollapsiblePanel headingLevel={2} title={renderSectionTitle('Data Detected', detectedProducts.length, detectedProducts, { pulse: true })} open={effectivePanelOpen.detected_products} onChange={handlePanelToggle} panelId="detected_products">
                     <div style={{ padding: '8px 12px', marginBottom: '12px', background: 'var(--status-info-bg, #f0f9ff)', borderLeft: '4px solid var(--color-primary-hover, #02C8FF)', borderRadius: '4px', fontSize: '13px', color: 'var(--page-color, #333)' }}>
-                        These products have <strong>active sourcetype data flowing</strong> into your Splunk environment but haven't been added to your configured list yet. Click <strong>Add to My Products</strong> to start managing them.
+                        These products have <strong>active sourcetype data flowing</strong> into your Splunk environment but haven&#39;t been added to your configured list yet. Click <strong>Add to My Products</strong> to start managing them.
                     </div>
                     <div className="csc-card-grid">
                         {detectedProducts.map((p) => (
@@ -9749,11 +9898,11 @@ function SCANProductsPage() {
                     <div style={{ padding: '8px 12px', marginBottom: '12px', background: 'var(--status-neutral-bg, #eceff1)', borderLeft: '4px solid var(--text-tertiary, #607d8b)', borderRadius: '4px', fontSize: '13px', color: 'var(--page-color, #333)' }}>
                         These Cisco products are on the <strong>Secure Networking GTM roadmap</strong> for Splunk integration. Items are ordered by GTM pillar — <strong>Campus &amp; Branch first</strong>, then WAN Edge, Data Center &amp; Cloud, Visibility &amp; Assurance, and Industrial/OT.
                     </div>
-                    {gtmGapProductsByPillar.map(({ pillarNum, pillarLabel, products }) => (
+                    {gtmGapProductsByPillar.map(({ pillarNum, pillarLabel, products: pillarProducts }) => (
                         <div key={pillarNum ?? 'other'} style={{ marginBottom: '20px' }}>
                             <h4 style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary, #546e7a)', margin: '0 0 10px', paddingBottom: '4px', borderBottom: '1px solid var(--border-light, #e0e0e0)' }}>{pillarLabel}</h4>
                             <div className="csc-card-grid">
-                                {products.map((p) => (
+                                {pillarProducts.map((p) => (
                                     <ProductCard
                                         key={p.product_id} product={p}
                                         installedApps={installedApps} appStatuses={appStatuses} indexerApps={indexerApps}
@@ -9786,7 +9935,7 @@ function SCANProductsPage() {
                 panelId="custom_products"
             >
                 <div className="csc-custom-section-banner">
-                    Products you've added beyond the official Cisco catalog. Custom cards are stored in <code>local/products.conf</code> and survive app upgrades.
+                    Products you&#39;ve added beyond the official Cisco catalog. Custom cards are stored in <code>local/products.conf</code> and survive app upgrades.
                     {configuredIdSet.size > 0 && filteredCustomProducts.length !== unconfiguredCustomProducts.length && (
                         <span style={{ marginLeft: '6px', fontStyle: 'italic', opacity: 0.8 }}>
                             ({filteredCustomProducts.length - unconfiguredCustomProducts.length} configured — shown above)
@@ -9819,11 +9968,19 @@ function SCANProductsPage() {
                     </div>
                 ) : (
                     <div className="empty-section" style={{ textAlign: 'center', padding: '24px' }}>
-                        {searchQuery ? 'No custom products match your search.' : (filteredCustomProducts.length > 0 ? 'All custom products are configured — see Configured Products above.' : 'No custom products yet.')}
+                        {(() => {
+                            if (searchQuery) {
+                                return 'No custom products match your search.';
+                            }
+                            if (filteredCustomProducts.length > 0) {
+                                return 'All custom products are configured — see Configured Products above.';
+                            }
+                            return 'No custom products yet.';
+                        })()}
                     </div>
                 )}
                 <div style={{ marginTop: '12px' }}>
-                    <button className="csc-custom-add-btn" onClick={() => { setCustomEditProduct(null); setCustomCloneProduct(null); setCustomFormOpen(true); }}>
+                    <button type="button" className="csc-custom-add-btn" onClick={() => { setCustomEditProduct(null); setCustomCloneProduct(null); setCustomFormOpen(true); }}>
                         <Plus size={14} /> Add Custom Product
                     </button>
                 </div>

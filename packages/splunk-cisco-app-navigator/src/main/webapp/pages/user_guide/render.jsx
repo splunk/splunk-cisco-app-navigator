@@ -1,7 +1,7 @@
-import { mountWithUserTheme } from '../../common/shellTheme';
 /* eslint-disable import/no-extraneous-dependencies */
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+import { mountWithUserTheme } from '../../common/shellTheme';
 import UserGuidePage from './index.jsx';
 
 let reactRoot = null;

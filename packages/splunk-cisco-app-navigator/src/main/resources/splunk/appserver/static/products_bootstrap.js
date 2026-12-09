@@ -1,3 +1,4 @@
+/* global require:readonly */
 /**
  * Bootstrap loader for the Splunk Cisco App Navigator React app.
  *
@@ -10,7 +11,7 @@
  * immediately after app install on Splunk Cloud (no restart required).
  */
 require([
-    '/static/app/splunk-cisco-app-navigator/pages/products.js?v=' + Date.now()
-], function () {
+    `/static/app/splunk-cisco-app-navigator/pages/products.js?v=${Date.now()}`
+], () => {
     // The React bundle self-initialises on load — nothing else to do here.
 });
