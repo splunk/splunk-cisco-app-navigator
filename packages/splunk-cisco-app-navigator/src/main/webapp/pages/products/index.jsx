@@ -1424,7 +1424,7 @@ function CopyModalButton() {
         });
     }, []); // end _doCopy
     return (
-        <button
+        <button type="button"
             ref={btnRef}
             className={`csc-btn csc-btn-icon csc-btn-outline csc-modal-copy-btn ${copied ? 'csc-btn-copied' : ''}`}
             onClick={handleClick}
@@ -2457,7 +2457,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                     <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: 'var(--text-primary, #1a2029)' }}>
                         Props.conf Audit — {productName || 'Product'}
                     </h2>
-                    <button
+                    <button type="button"
                         onClick={onClose}
                         style={{
                             background: 'none', border: 'none', cursor: 'pointer', padding: '4px 8px',
@@ -3091,7 +3091,7 @@ function ITOpsContentModal({ open, onClose, itsiContentPack, iteLearnContent, it
                                             <ul className="csc-es-detection-list">
                                                 {procedures.slice(0, 5).map(p => <li key={p}>{p}</li>)}
                                             </ul>
-                                            <button className="csc-es-show-all-btn" onClick={() => setShowProcedures(true)}>
+                                            <button type="button" className="csc-es-show-all-btn" onClick={() => setShowProcedures(true)}>
                                                 Show all {procCount} procedures ▾
                                             </button>
                                         </>
@@ -3234,7 +3234,7 @@ function SecOpsContentModal({ open, onClose, productName, esCompatible, cimDataM
                                                     <ul className="csc-es-detection-list">
                                                         {detections.slice(0, 5).map(d => <li key={d}>{d}</li>)}
                                                     </ul>
-                                                    <button className="csc-es-show-all-btn" onClick={() => setShowDetections(true)}>
+                                                    <button type="button" className="csc-es-show-all-btn" onClick={() => setShowDetections(true)}>
                                                         Show all {detCount} detections ▾
                                                     </button>
                                                 </>
@@ -3271,7 +3271,7 @@ function SecOpsContentModal({ open, onClose, productName, esCompatible, cimDataM
                                             <ul className="csc-es-detection-list">
                                                 {sseList.slice(0, 5).map(u => <li key={u}>{u}</li>)}
                                             </ul>
-                                            <button className="csc-es-show-all-btn" onClick={() => setShowSseUseCases(true)}>
+                                            <button type="button" className="csc-es-show-all-btn" onClick={() => setShowSseUseCases(true)}>
                                                 Show all {sseCount} use cases ▾
                                             </button>
                                         </>
@@ -3519,7 +3519,7 @@ function FeedbackModal() { return null; }
 
 function FeedbackTab() {
     return (
-        <button className="scan-feedback-tab" onClick={() => window.open(GITHUB_ISSUES_URL, '_blank', 'noopener,noreferrer')} title="Give Feedback on GitHub">
+        <button type="button" className="scan-feedback-tab" onClick={() => window.open(GITHUB_ISSUES_URL, '_blank', 'noopener,noreferrer')} title="Give Feedback on GitHub">
             <span className="scan-feedback-tab-icon" />
             <span className="scan-feedback-tab-text">Give Feedback</span>
         </button>
@@ -4377,22 +4377,22 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                         </div>
                         <div className="csc-header-badges">
                             {sc4s_supported && (
-                                <button className="csc-badge-btn csc-badge-sc4s" title="Supported by Splunk Connect for Syslog (SC4S) — Click for Info" onClick={(e) => { e.stopPropagation(); e.preventDefault(); setSc4sInfoOpen(true); }}>SC4S</button>
+                                <button type="button" className="csc-badge-btn csc-badge-sc4s" title="Supported by Splunk Connect for Syslog (SC4S) — Click for Info" onClick={(e) => { e.stopPropagation(); e.preventDefault(); setSc4sInfoOpen(true); }}>SC4S</button>
                             )}
                             {netflow_supported && (
-                                <button className="csc-badge-btn csc-badge-netflow" title="Supports NetFlow / IPFIX — Click for Info" onClick={(e) => { e.stopPropagation(); e.preventDefault(); setNetflowInfoOpen(true); }}>NetFlow</button>
+                                <button type="button" className="csc-badge-btn csc-badge-netflow" title="Supports NetFlow / IPFIX — Click for Info" onClick={(e) => { e.stopPropagation(); e.preventDefault(); setNetflowInfoOpen(true); }}>NetFlow</button>
                             )}
                             {hasSoar && (
-                                <button className="csc-badge-btn csc-badge-soar" title={`${soar_connector_uids.length} SOAR Connector${soar_connector_uids.length !== 1 ? 's' : ''} — Click for Info`} onClick={(e) => { e.stopPropagation(); e.preventDefault(); setSoarInfoOpen(true); }}>SOAR</button>
+                                <button type="button" className="csc-badge-btn csc-badge-soar" title={`${soar_connector_uids.length} SOAR Connector${soar_connector_uids.length !== 1 ? 's' : ''} — Click for Info`} onClick={(e) => { e.stopPropagation(); e.preventDefault(); setSoarInfoOpen(true); }}>SOAR</button>
                             )}
                             {hasItops && (
-                                <button className="csc-badge-btn csc-badge-itops" title="ITOps content available — Click for Info" onClick={(e) => { e.stopPropagation(); e.preventDefault(); setItopsInfoOpen(true); }}><PulseIcon size="0.85em" style={{ verticalAlign: '-0.1em', marginRight: '3px' }} />ITOps</button>
+                                <button type="button" className="csc-badge-btn csc-badge-itops" title="ITOps content available — Click for Info" onClick={(e) => { e.stopPropagation(); e.preventDefault(); setItopsInfoOpen(true); }}><PulseIcon size="0.85em" style={{ verticalAlign: '-0.1em', marginRight: '3px' }} />ITOps</button>
                             )}
                             {hasSecops && (
-                                <button className="csc-badge-btn csc-badge-secops" title={`SecOps content${escu_detection_count ? ` — ${escu_detection_count} ESCU Detections` : ''}${product.sse_use_case_count ? ` · ${product.sse_use_case_count} SSE Use Cases` : ''} — Click for Info`} onClick={(e) => { e.stopPropagation(); e.preventDefault(); setSecopsInfoOpen(true); }}><ShieldIcon size="0.85em" style={{ verticalAlign: '-0.1em', marginRight: '3px' }} />SecOps</button>
+                                <button type="button" className="csc-badge-btn csc-badge-secops" title={`SecOps content${escu_detection_count ? ` — ${escu_detection_count} ESCU Detections` : ''}${product.sse_use_case_count ? ` · ${product.sse_use_case_count} SSE Use Cases` : ''} — Click for Info`} onClick={(e) => { e.stopPropagation(); e.preventDefault(); setSecopsInfoOpen(true); }}><ShieldIcon size="0.85em" style={{ verticalAlign: '-0.1em', marginRight: '3px' }} />SecOps</button>
                             )}
                             {alert_action_uids && alert_action_uids.length > 0 && (
-                                <button className="csc-badge-btn csc-badge-alert" title={`${alert_action_uids.length} custom Alert Action${alert_action_uids.length !== 1 ? 's' : ''} — Click for Info`} onClick={(e) => { e.stopPropagation(); e.preventDefault(); setAlertActionsInfoOpen(true); }}>Alert Actions</button>
+                                <button type="button" className="csc-badge-btn csc-badge-alert" title={`${alert_action_uids.length} custom Alert Action${alert_action_uids.length !== 1 ? 's' : ''} — Click for Info`} onClick={(e) => { e.stopPropagation(); e.preventDefault(); setAlertActionsInfoOpen(true); }}>Alert Actions</button>
                             )}
                         </div>
                     </div>
@@ -4913,7 +4913,7 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                 </a>
                 {/* Details toggle — expand/collapse deployment info */}
                 {hasDeps && !suppressActions && (
-                    <button className={`csc-btn csc-btn-outline csc-btn-details-toggle ${depsExpanded ? 'csc-btn-details-active' : ''}`}
+                    <button type="button" className={`csc-btn csc-btn-outline csc-btn-details-toggle ${depsExpanded ? 'csc-btn-details-active' : ''}`}
                         onClick={() => setDepsExpanded((v) => !v)}
                         title={depsExpanded ? 'Hide deployment details' : 'Show deployment details'}>
                         {depsExpanded ? '− Hide' : '+ Details'}
@@ -4999,14 +4999,14 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                     isAddonOnly ? (
                         /* ── TA-only: contextual Explore dropdown ── */
                         <div className="csc-launch-wrap" ref={launchBtnRef}>
-                            <button className="csc-btn csc-btn-explore" onClick={product.custom_dashboard ? handleLaunchCustom : handleExploreData}
+                            <button type="button" className="csc-btn csc-btn-explore" onClick={product.custom_dashboard ? handleLaunchCustom : handleExploreData}
                                 title={product.custom_dashboard
                                     ? `Open custom dashboard: ${product.custom_dashboard}`
                                     : `Explore ${display_name} data in Splunk Search`}>
                                 <Search size={14} style={{ marginRight: 4 }} />
                                 {product.custom_dashboard ? 'Launch' : 'Explore'}
                             </button>
-                            <button
+                            <button type="button"
                                 className="csc-btn csc-btn-explore csc-launch-caret"
                                 onClick={toggleLaunchMenu}
                                 title="More options"
@@ -5014,18 +5014,18 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                             {launchMenuOpen && ReactDOM.createPortal(
                                 <div className="csc-launch-menu" ref={launchMenuRef}
                                     style={{ top: launchMenuPos.top, left: launchMenuPos.left }}>
-                                    <button className="csc-launch-menu-item" onClick={() => { handleExploreData(); setLaunchMenuOpen(false); }}>
+                                    <button type="button" className="csc-launch-menu-item" onClick={() => { handleExploreData(); setLaunchMenuOpen(false); }}>
                                         <Search size={13} style={{ marginRight: 6, opacity: 0.7 }} />Explore Data in Search
                                     </button>
-                                    <button className="csc-launch-menu-item" onClick={() => { handleCreateDashboard(); setLaunchMenuOpen(false); }}>
+                                    <button type="button" className="csc-launch-menu-item" onClick={() => { handleCreateDashboard(); setLaunchMenuOpen(false); }}>
                                         <LayoutIcon size={13} style={{ marginRight: 6, opacity: 0.7 }} />Create Dashboard
                                     </button>
                                     {product.custom_dashboard && (
-                                        <button className="csc-launch-menu-item" onClick={() => { handleLaunchCustom(); setLaunchMenuOpen(false); }}>
+                                        <button type="button" className="csc-launch-menu-item" onClick={() => { handleLaunchCustom(); setLaunchMenuOpen(false); }}>
                                             Custom: {product.custom_dashboard.split('/').pop()}
                                         </button>
                                     )}
-                                    <button className="csc-launch-menu-item csc-launch-menu-edit" onClick={() => { setLaunchMenuOpen(false); setCustomDashModalOpen(true); setCustomDashInput(product.custom_dashboard || ''); }}>
+                                    <button type="button" className="csc-launch-menu-item csc-launch-menu-edit" onClick={() => { setLaunchMenuOpen(false); setCustomDashModalOpen(true); setCustomDashInput(product.custom_dashboard || ''); }}>
                                         {product.custom_dashboard ? 'Edit Custom…' : 'Set Custom…'}
                                     </button>
                                 </div>,
@@ -5035,13 +5035,13 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                     ) : (
                         /* ── Normal launch: app has visible UI ── */
                         <div className="csc-launch-wrap" ref={launchBtnRef}>
-                            <button className="csc-btn csc-btn-green" onClick={handleLaunchApp}
+                            <button type="button" className="csc-btn csc-btn-green" onClick={handleLaunchApp}
                                 title={product.custom_dashboard
                                     ? `Launch custom: ${product.custom_dashboard}`
                                     : `Launch ${_appVizLabel || _addonLabel}`}>
                                 Launch
                             </button>
-                            <button
+                            <button type="button"
                                 className="csc-btn csc-btn-green csc-launch-caret"
                                 onClick={toggleLaunchMenu}
                                 title="Launch options"
@@ -5060,7 +5060,7 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                                                 : dApp === app_viz ? _appVizLabel
                                                 : dApp || '';
                                             return (
-                                                <button key={dash}
+                                                <button type="button" key={dash}
                                                     className={`csc-launch-menu-item${dashAppInstalled ? '' : ' csc-launch-menu-item-unavailable'}`}
                                                     title={dashAppInstalled ? `Open ${dView} in ${appLabel || 'app'}` : `${appLabel || dApp} is not installed`}
                                                     onClick={() => { handleLaunchDashboard(dash); setLaunchMenuOpen(false); }}>
@@ -5070,25 +5070,25 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                                             );
                                         })
                                     ) : (
-                                        <button className="csc-launch-menu-item" onClick={() => { handleLaunchDefault(); setLaunchMenuOpen(false); }}>
+                                        <button type="button" className="csc-launch-menu-item" onClick={() => { handleLaunchDefault(); setLaunchMenuOpen(false); }}>
                                             {productDashboards[0]
                                                 ? parseDashEntry(productDashboards[0]).view.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
                                                 : (_appVizLabel || _addonLabel || 'Default Dashboard')}
                                         </button>
                                     )}
                                     <div className="csc-launch-menu-divider" />
-                                    <button className="csc-launch-menu-item" onClick={() => { handleExploreData(); setLaunchMenuOpen(false); }}>
+                                    <button type="button" className="csc-launch-menu-item" onClick={() => { handleExploreData(); setLaunchMenuOpen(false); }}>
                                         <Search size={13} style={{ marginRight: 6, opacity: 0.7 }} />Explore Data in Search
                                     </button>
-                                    <button className="csc-launch-menu-item" onClick={() => { handleCreateDashboard(); setLaunchMenuOpen(false); }}>
+                                    <button type="button" className="csc-launch-menu-item" onClick={() => { handleCreateDashboard(); setLaunchMenuOpen(false); }}>
                                         <LayoutIcon size={13} style={{ marginRight: 6, opacity: 0.7 }} />Create Dashboard
                                     </button>
                                     {product.custom_dashboard && (
-                                        <button className="csc-launch-menu-item" onClick={() => { handleLaunchCustom(); setLaunchMenuOpen(false); }}>
+                                        <button type="button" className="csc-launch-menu-item" onClick={() => { handleLaunchCustom(); setLaunchMenuOpen(false); }}>
                                             Custom: {product.custom_dashboard.split('/').pop()}
                                         </button>
                                     )}
-                                    <button className="csc-launch-menu-item csc-launch-menu-edit" onClick={() => { setLaunchMenuOpen(false); setCustomDashModalOpen(true); setCustomDashInput(product.custom_dashboard || ''); }}>
+                                    <button type="button" className="csc-launch-menu-item csc-launch-menu-edit" onClick={() => { setLaunchMenuOpen(false); setCustomDashModalOpen(true); setCustomDashInput(product.custom_dashboard || ''); }}>
                                         {product.custom_dashboard ? 'Edit Custom…' : 'Set Custom…'}
                                     </button>
                                 </div>,
@@ -5100,14 +5100,14 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                 {/* SC4S-only: Explore button when configured (no addon/app to install) */}
                 {!suppressActions && isConfigured && isSc4sOnly && !isInstalled && (
                     <div className="csc-launch-wrap" ref={launchBtnRef}>
-                        <button className="csc-btn csc-btn-explore" onClick={product.custom_dashboard ? handleLaunchCustom : handleExploreData}
+                        <button type="button" className="csc-btn csc-btn-explore" onClick={product.custom_dashboard ? handleLaunchCustom : handleExploreData}
                             title={product.custom_dashboard
                                 ? `Open custom dashboard: ${product.custom_dashboard}`
                                 : `Explore ${display_name} data in Splunk Search`}>
                             <Search size={14} style={{ marginRight: 4 }} />
                             {product.custom_dashboard ? 'Launch' : 'Explore'}
                         </button>
-                        <button
+                        <button type="button"
                             className="csc-btn csc-btn-explore csc-launch-caret"
                             onClick={toggleLaunchMenu}
                             title="More options"
@@ -5115,18 +5115,18 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                         {launchMenuOpen && ReactDOM.createPortal(
                             <div className="csc-launch-menu" ref={launchMenuRef}
                                 style={{ top: launchMenuPos.top, left: launchMenuPos.left }}>
-                                <button className="csc-launch-menu-item" onClick={() => { handleExploreData(); setLaunchMenuOpen(false); }}>
+                                <button type="button" className="csc-launch-menu-item" onClick={() => { handleExploreData(); setLaunchMenuOpen(false); }}>
                                     <Search size={13} style={{ marginRight: 6, opacity: 0.7 }} />Explore Data in Search
                                 </button>
-                                <button className="csc-launch-menu-item" onClick={() => { handleCreateDashboard(); setLaunchMenuOpen(false); }}>
+                                <button type="button" className="csc-launch-menu-item" onClick={() => { handleCreateDashboard(); setLaunchMenuOpen(false); }}>
                                     <LayoutIcon size={13} style={{ marginRight: 6, opacity: 0.7 }} />Create Dashboard
                                 </button>
                                 {product.custom_dashboard && (
-                                    <button className="csc-launch-menu-item" onClick={() => { handleLaunchCustom(); setLaunchMenuOpen(false); }}>
+                                    <button type="button" className="csc-launch-menu-item" onClick={() => { handleLaunchCustom(); setLaunchMenuOpen(false); }}>
                                         Custom: {product.custom_dashboard.split('/').pop()}
                                     </button>
                                 )}
-                                <button className="csc-launch-menu-item csc-launch-menu-edit" onClick={() => { setLaunchMenuOpen(false); setCustomDashModalOpen(true); setCustomDashInput(product.custom_dashboard || ''); }}>
+                                <button type="button" className="csc-launch-menu-item csc-launch-menu-edit" onClick={() => { setLaunchMenuOpen(false); setCustomDashModalOpen(true); setCustomDashInput(product.custom_dashboard || ''); }}>
                                     {product.custom_dashboard ? 'Edit Custom…' : 'Set Custom…'}
                                 </button>
                             </div>,
@@ -5136,21 +5136,21 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                 )}
                 {/* Add to My Products — allowed for coverage_gap products too (e.g. AppDynamics, Webex) */}
                 {!suppressActions && !isConfigured && (
-                    <button className="csc-btn csc-btn-green" onClick={() => onToggleConfigured(product_id)}
+                    <button type="button" className="csc-btn csc-btn-green" onClick={() => onToggleConfigured(product_id)}
                         title="Add to My Products">
                         <Plus style={{marginRight: 4}} /> Add
                     </button>
                 )}
                 {/* Best Practices — hidden for roadmap/coverage_gap products (no add-on yet) */}
                 {!suppressActions && !coverage_gap && (
-                    <button className="csc-btn csc-btn-icon csc-btn-outline" onClick={() => onShowBestPractices(product)}
+                    <button type="button" className="csc-btn csc-btn-icon csc-btn-outline" onClick={() => onShowBestPractices(product)}
                         title="Best Practices">
                         <QuestionCircle size={16} />
                     </button>
                 )}
                 {/* Copy customer summary to clipboard */}
                 {!suppressActions && (
-                    <button className={`csc-btn csc-btn-icon csc-btn-outline ${copiedSummary ? 'csc-btn-copied' : ''}`}
+                    <button type="button" className={`csc-btn csc-btn-icon csc-btn-outline ${copiedSummary ? 'csc-btn-copied' : ''}`}
                         onClick={handleCopySummary}
                         title={copiedSummary ? 'Copied to clipboard!' : `Copy ${display_name} summary for customer`}>
                         {copiedSummary
@@ -5160,14 +5160,14 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                 )}
                 {/* Remove */}
                 {!suppressActions && isConfigured && (
-                    <button className="csc-btn csc-btn-icon csc-btn-outline" onClick={() => onToggleConfigured(product_id)}
+                    <button type="button" className="csc-btn csc-btn-icon csc-btn-outline" onClick={() => onToggleConfigured(product_id)}
                         title="Remove from My Products">
                         <Close size={16} />
                     </button>
                 )}
                 {/* Dev Mode — view config */}
                 {devMode && onViewConfig && (
-                    <button className="csc-btn csc-btn-icon csc-btn-outline csc-btn-devmode"
+                    <button type="button" className="csc-btn csc-btn-icon csc-btn-outline csc-btn-devmode"
                         onClick={() => onViewConfig(product_id)}
                         title="View product config (Dev Mode)">
                         <Code size={16} />
@@ -5175,19 +5175,19 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                 )}
                 {/* Custom card management — edit, clone, delete (only when callbacks provided) */}
                 {onEditCustom && (
-                    <button className="csc-btn csc-btn-icon csc-btn-outline"
+                    <button type="button" className="csc-btn csc-btn-icon csc-btn-outline"
                         onClick={() => onEditCustom(product)} title="Edit custom product">
                         <Pencil size={16} />
                     </button>
                 )}
                 {onCloneCustom && (
-                    <button className="csc-btn csc-btn-icon csc-btn-outline"
+                    <button type="button" className="csc-btn csc-btn-icon csc-btn-outline"
                         onClick={() => onCloneCustom(product)} title="Clone custom product">
                         <CloneIcon size={16} />
                     </button>
                 )}
                 {onDeleteCustom && (
-                    <button className="csc-btn csc-btn-icon csc-btn-outline csc-btn-custom-delete"
+                    <button type="button" className="csc-btn csc-btn-icon csc-btn-outline csc-btn-custom-delete"
                         onClick={() => onDeleteCustom(product)} title="Delete custom product">
                         <TrashCan size={16} />
                     </button>
@@ -5654,8 +5654,8 @@ function JsonTreeView({ data, searchQuery }) {
         return (
             <div className="csc-tree-root">
                 <div className="csc-tree-toolbar">
-                    <button className="csc-tree-toolbar-btn" onClick={handleExpandAll} title="Expand all">⊞ Expand All</button>
-                    <button className="csc-tree-toolbar-btn" onClick={handleCollapseAll} title="Collapse all">⊟ Collapse All</button>
+                    <button type="button" className="csc-tree-toolbar-btn" onClick={handleExpandAll} title="Expand all">⊞ Expand All</button>
+                    <button type="button" className="csc-tree-toolbar-btn" onClick={handleCollapseAll} title="Collapse all">⊟ Collapse All</button>
                     <span className="csc-tree-toolbar-count">
                         {items.length} product{items.length !== 1 ? 's' : ''}{searchQuery ? ` matching "${searchQuery}"` : ''}
                     </span>
@@ -5680,8 +5680,8 @@ function JsonTreeView({ data, searchQuery }) {
     return (
         <div className="csc-tree-root">
             <div className="csc-tree-toolbar">
-                <button className="csc-tree-toolbar-btn" onClick={handleExpandAll} title="Expand all">⊞ Expand All</button>
-                <button className="csc-tree-toolbar-btn" onClick={handleCollapseAll} title="Collapse all">⊟ Collapse All</button>
+                <button type="button" className="csc-tree-toolbar-btn" onClick={handleExpandAll} title="Expand all">⊞ Expand All</button>
+                <button type="button" className="csc-tree-toolbar-btn" onClick={handleCollapseAll} title="Collapse all">⊟ Collapse All</button>
             </div>
             <div className="csc-tree-container" key={generation}>
                 <JsonTreeNode
@@ -5809,24 +5809,24 @@ function ConfigViewerModal({ open, onClose, products, initialProductId, installe
                         ))}
                     </select>
                     <div className="csc-devmode-tabs">
-                        <button
+                        <button type="button"
                             className={`csc-devmode-tab ${viewMode === 'tree' ? 'csc-devmode-tab-active' : ''}`}
                             onClick={() => setViewMode('tree')}
                         >Tree</button>
-                        <button
+                        <button type="button"
                             className={`csc-devmode-tab ${viewMode === 'json' ? 'csc-devmode-tab-active' : ''}`}
                             onClick={() => setViewMode('json')}
                         >JSON</button>
-                        <button
+                        <button type="button"
                             className={`csc-devmode-tab ${viewMode === 'yaml' ? 'csc-devmode-tab-active' : ''}`}
                             onClick={() => setViewMode('yaml')}
                         >YAML</button>
-                        <button
+                        <button type="button"
                             className={`csc-devmode-tab ${viewMode === 'conf' ? 'csc-devmode-tab-active' : ''}`}
                             onClick={() => setViewMode('conf')}
                         >Splunk</button>
                     </div>
-                    <button className="csc-devmode-copy" onClick={handleCopy}>
+                    <button type="button" className="csc-devmode-copy" onClick={handleCopy}>
                         {copied ? '✓ Copied!' : 'Copy'}
                     </button>
                 </div>
@@ -5840,7 +5840,7 @@ function ConfigViewerModal({ open, onClose, products, initialProductId, installe
                             onChange={(e) => setTreeSearch(e.target.value)}
                         />
                         {treeSearch && (
-                            <button className="csc-devmode-search-clear" onClick={() => setTreeSearch('')}><Close size={16} /></button>
+                            <button type="button" className="csc-devmode-search-clear" onClick={() => setTreeSearch('')}><Close size={16} /></button>
                         )}
                     </div>
                 )}
@@ -6188,7 +6188,7 @@ function TechStackModal({ open, onClose }) {
                     <span className="scan-ts-summary-pill scan-ts-summary-current">{allCurrent} current</span>
                     {allOutdated > 0 && <span className="scan-ts-summary-pill scan-ts-summary-outdated">{allOutdated} outdated</span>}
                     <span className="scan-ts-summary-pill scan-ts-summary-total">{allDeps.length} total deps</span>
-                    <button className="csc-devmode-copy" onClick={handleCopy} style={{ marginLeft: 'auto' }}>
+                    <button type="button" className="csc-devmode-copy" onClick={handleCopy} style={{ marginLeft: 'auto' }}>
                         {copied ? 'Copied!' : 'Copy'}
                     </button>
                 </div>
@@ -6450,7 +6450,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
                         <div className="csc-custom-form-section-title">Category — where the card appears</div>
                         <div className="csc-custom-cat-pills">
                             {CUSTOM_FORM_CATEGORIES.map(c => (
-                                <button key={c.value} className={`csc-custom-cat-pill${category === c.value ? ' active' : ''}`} onClick={() => { setCategory(c.value); setSubcategory(''); }}>
+                                <button type="button" key={c.value} className={`csc-custom-cat-pill${category === c.value ? ' active' : ''}`} onClick={() => { setCategory(c.value); setSubcategory(''); }}>
                                     {categoryIcons[c.value] || ''} {c.label}
                                 </button>
                             ))}
@@ -6524,7 +6524,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
 
                     {/* Section: Advanced (collapsible) */}
                     <div className={`csc-custom-form-section csc-custom-form-advanced${showAdvanced ? ' open' : ''}`}>
-                        <button className="csc-custom-form-advanced-toggle" onClick={() => setShowAdvanced(prev => !prev)}>
+                        <button type="button" className="csc-custom-form-advanced-toggle" onClick={() => setShowAdvanced(prev => !prev)}>
                             <span className={`csc-custom-form-advanced-arrow${showAdvanced ? ' open' : ''}`}>&#9654;</span>
                             Advanced
                             <span className="csc-custom-form-hint" style={{ marginTop: 0, marginLeft: '4px' }}>— install detection, support level, dashboards, aliases, legacy apps</span>
@@ -6550,7 +6550,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
                                         { v: 'developer_supported', l: 'Developer' },
                                         { v: 'community_supported', l: 'Community' },
                                     ].map(sl => (
-                                        <button key={sl.v} className={`csc-custom-cat-pill${supportLevel === sl.v ? ' active' : ''}`} onClick={() => setSupportLevel(sl.v)}>
+                                        <button type="button" key={sl.v} className={`csc-custom-cat-pill${supportLevel === sl.v ? ' active' : ''}`} onClick={() => setSupportLevel(sl.v)}>
                                             {sl.l}
                                         </button>
                                     ))}
@@ -6746,7 +6746,7 @@ function UniversalFinderBar({ onSearch, resultCount, totalCount, products, exter
                     }}
                 />
                 {query && (
-                    <button
+                    <button type="button"
                         onClick={handleClear}
                         style={{
                             position: 'absolute', right: '8px', top: '50%',
@@ -6969,7 +6969,7 @@ function FilterDrawer({
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
                         Filters
                     </span>
-                    <button className="scan-drawer-close" onClick={onClose} title="Close filters">✕</button>
+                    <button type="button" className="scan-drawer-close" onClick={onClose} title="Close filters">✕</button>
                 </div>
                 <div className="scan-drawer-body">
 
@@ -6981,7 +6981,7 @@ function FilterDrawer({
                         </div>
                         <div className="scan-drawer-pill-grid">
                             {secNetCount > 0 && (
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-pill ${selectedCategory === 'secure_networking' ? 'scan-drawer-pill-secnet-active' : ''}`}
                                     onClick={() => { onSelectCategory(selectedCategory === 'secure_networking' ? null : 'secure_networking'); }}
                                     title="Cisco Secure Networking GTM"
@@ -6991,7 +6991,7 @@ function FilterDrawer({
                                 </button>
                             )}
                             {soarCount > 0 && (
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-pill ${selectedCategory === 'soar' ? 'scan-drawer-pill-soar-active' : ''}`}
                                     onClick={() => { onSelectCategory(selectedCategory === 'soar' ? null : 'soar'); }}
                                     title="Products with Splunk SOAR connectors"
@@ -7001,7 +7001,7 @@ function FilterDrawer({
                                 </button>
                             )}
                             {alertCount > 0 && (
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-pill ${selectedCategory === 'alert_actions' ? 'scan-drawer-pill-alert-active' : ''}`}
                                     onClick={() => { onSelectCategory(selectedCategory === 'alert_actions' ? null : 'alert_actions'); }}
                                     title="Products with custom alert actions"
@@ -7011,7 +7011,7 @@ function FilterDrawer({
                                 </button>
                             )}
                             {(categoryCounts?.secops || 0) > 0 && (
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-pill ${selectedCategory === 'secops' ? 'scan-drawer-pill-cisco-active' : ''}`}
                                     onClick={() => { onSelectCategory(selectedCategory === 'secops' ? null : 'secops'); }}
                                     title="SecOps — products with ES and/or Security Essentials content"
@@ -7021,7 +7021,7 @@ function FilterDrawer({
                                 </button>
                             )}
                             {(categoryCounts?.itops || 0) > 0 && (
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-pill ${selectedCategory === 'itops' ? 'scan-drawer-pill-cisco-active' : ''}`}
                                     onClick={() => { onSelectCategory(selectedCategory === 'itops' ? null : 'itops'); }}
                                     title="ITOps — products with ITSI and/or IT Essentials Learn content"
@@ -7031,7 +7031,7 @@ function FilterDrawer({
                                 </button>
                             )}
                             {(categoryCounts?.sc4s || 0) > 0 && (
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-pill ${selectedCategory === 'sc4s' ? 'scan-drawer-pill-sc4s-active' : ''}`}
                                     onClick={() => { onSelectCategory(selectedCategory === 'sc4s' ? null : 'sc4s'); }}
                                     title="SC4S-supported products"
@@ -7041,7 +7041,7 @@ function FilterDrawer({
                                 </button>
                             )}
                             {(categoryCounts?.netflow || 0) > 0 && (
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-pill ${selectedCategory === 'netflow' ? 'scan-drawer-pill-stream-active' : ''}`}
                                     onClick={() => { onSelectCategory(selectedCategory === 'netflow' ? null : 'netflow'); }}
                                     title="NetFlow / IPFIX supported products"
@@ -7061,27 +7061,27 @@ function FilterDrawer({
                             Support Level
                         </div>
                         <div className="scan-drawer-pill-grid">
-                            <button
+                            <button type="button"
                                 className={`scan-drawer-pill ${supportLevelFilter.length === 0 ? 'scan-drawer-pill-active' : ''}`}
                                 onClick={() => onSelectSupportLevel(null)}
                             >
                                 All <span className="scan-drawer-pill-count">{supportTotal}</span>
                             </button>
-                            <button
+                            <button type="button"
                                 className={`scan-drawer-pill ${supportLevelFilter.includes('cisco_supported') ? 'scan-drawer-pill-cisco-active' : ''}`}
                                 onClick={() => onSelectSupportLevel('cisco_supported')}
                                 title="Toggle Cisco-supported products"
                             >
                                 Cisco <span className="scan-drawer-pill-count">{supportCounts.cisco_supported}</span>
                             </button>
-                            <button
+                            <button type="button"
                                 className={`scan-drawer-pill ${supportLevelFilter.includes('splunk_supported') ? 'scan-drawer-pill-splunk-active' : ''}`}
                                 onClick={() => onSelectSupportLevel('splunk_supported')}
                                 title="Toggle Splunk-supported products"
                             >
                                 Splunk <span className="scan-drawer-pill-count">{supportCounts.splunk_supported}</span>
                             </button>
-                            <button
+                            <button type="button"
                                 className={`scan-drawer-pill ${supportLevelFilter.includes('developer_supported') ? 'scan-drawer-pill-dev-active' : ''}`}
                                 onClick={() => onSelectSupportLevel('developer_supported')}
                                 title="Toggle Developer-supported products"
@@ -7091,7 +7091,7 @@ function FilterDrawer({
                             {/* "No Integration" pill hidden from regular users — these products
                                 only appear in the Integration Needed section which requires devMode/gtmMode */}
                             {showInternalContent && (
-                            <button
+                            <button type="button"
                                 className={`scan-drawer-pill ${supportLevelFilter.includes('not_supported') ? 'scan-drawer-pill-unsupported-active' : ''}`}
                                 onClick={() => onSelectSupportLevel('not_supported')}
                                 title="Toggle products needing integration"
@@ -7110,7 +7110,7 @@ function FilterDrawer({
                             Visibility
                         </div>
                         <div className="scan-drawer-vis-list">
-                            <button
+                            <button type="button"
                                 className={`scan-drawer-vis-item ${showRetired ? 'scan-drawer-vis-on' : 'scan-drawer-vis-off'}`}
                                 onClick={() => onToggleShowRetired(!showRetired)}
                                 title={showRetired ? 'Retired products are shown — click to hide' : 'Retired products are hidden — click to show'}
@@ -7123,7 +7123,7 @@ function FilterDrawer({
                                 </div>
                                 <span className="scan-drawer-vis-count">{retiredCount}</span>
                             </button>
-                            <button
+                            <button type="button"
                                 className={`scan-drawer-vis-item ${showDeprecated ? 'scan-drawer-vis-on' : 'scan-drawer-vis-off'}`}
                                 onClick={() => onToggleShowDeprecated(!showDeprecated)}
                                 title={showDeprecated ? 'Deprecated products are shown — click to hide' : 'Deprecated products are hidden — click to show'}
@@ -7137,7 +7137,7 @@ function FilterDrawer({
                                 <span className="scan-drawer-vis-count">{deprecatedCount}</span>
                             </button>
                             {showInternalContent && (
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-vis-item ${showComingSoon ? 'scan-drawer-vis-on' : 'scan-drawer-vis-off'}`}
                                     onClick={() => onToggleShowComingSoon(!showComingSoon)}
                                     title={showComingSoon ? 'Coming Soon products are shown — click to hide' : 'Coming Soon products are hidden — click to show'}
@@ -7152,7 +7152,7 @@ function FilterDrawer({
                                 </button>
                             )}
                             {showInternalContent && gtmRoadmapCount > 0 && (
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-vis-item ${showGtmRoadmap ? 'scan-drawer-vis-on' : 'scan-drawer-vis-off'}`}
                                     onClick={() => onToggleShowGtmRoadmap(!showGtmRoadmap)}
                                     title={showGtmRoadmap ? 'GTM Roadmap products are shown — click to hide' : 'GTM Roadmap products are hidden — click to show'}
@@ -7167,7 +7167,7 @@ function FilterDrawer({
                                 </button>
                             )}
                             {devMode && vaultCount > 0 && (
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-vis-item ${showVault ? 'scan-drawer-vis-on' : 'scan-drawer-vis-off'}`}
                                     onClick={() => onToggleShowVault(!showVault)}
                                     title={showVault ? 'Catalog Vault products are shown — click to hide' : 'Show disabled catalog entries that are hidden from the main view'}
@@ -7198,7 +7198,7 @@ function FilterDrawer({
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1 }}>
                                             <span className="scan-drawer-version-label">Platform</span>
                                             {platformFilter.length > 0 && (
-                                                <button
+                                                <button type="button"
                                                     onClick={() => onTogglePlatformFilterMode()}
                                                     title="Toggle between showing products WITH or WITHOUT selected platforms"
                                                     style={{
@@ -7219,7 +7219,7 @@ function FilterDrawer({
                                             )}
                                         </div>
                                         {platformFilter.length > 0 && (
-                                            <button
+                                            <button type="button"
                                                 className="scan-drawer-version-clear"
                                                 onClick={() => onSelectPlatform(null)}
                                                 title="Clear all platform filters"
@@ -7259,7 +7259,7 @@ function FilterDrawer({
                                                         <span className="scan-drawer-version-badge">{versionFilter.length}</span>
                                                     )}
                                                     {versionExpanded && versionFilter.length > 0 && (
-                                                        <button
+                                                        <button type="button"
                                                             onClick={(e) => { e.stopPropagation(); onToggleVersionFilterMode(); }}
                                                             title="Toggle between showing products WITH or WITHOUT selected versions"
                                                             style={{
@@ -7280,7 +7280,7 @@ function FilterDrawer({
                                                     )}
                                                 </div>
                                                 {versionExpanded && versionFilter.length > 0 && (
-                                                    <button
+                                                    <button type="button"
                                                         className="scan-drawer-version-clear"
                                                         onClick={(e) => { e.stopPropagation(); onSelectVersion(null); }}
                                                         title="Clear all version filters"
@@ -7315,7 +7315,7 @@ function FilterDrawer({
                                 Powered By
                             </div>
                             <div className="scan-drawer-addon-list">
-                                <button
+                                <button type="button"
                                     className={`scan-drawer-addon-item scan-drawer-addon-all ${!selectedAddon ? 'scan-drawer-addon-item-active' : ''}`}
                                     onClick={() => onSelectAddon(null)}
                                 >
@@ -7324,7 +7324,7 @@ function FilterDrawer({
                                 </button>
                                 <div className="scan-drawer-addon-divider" />
                                 {addonGroups.map(([id, g]) => (
-                                    <button
+                                    <button type="button"
                                         key={id}
                                         className={`scan-drawer-addon-item ${selectedAddon === id ? 'scan-drawer-addon-item-active' : ''}`}
                                         onClick={() => onSelectAddon(selectedAddon === id ? null : id)}
@@ -7340,7 +7340,7 @@ function FilterDrawer({
 
                 </div>
                 <div className="scan-drawer-footer">
-                    <button
+                    <button type="button"
                         className="scan-drawer-reset-btn"
                         onClick={onResetAll}
                         title="Reset all filters back to factory defaults"
@@ -7422,11 +7422,11 @@ function ActiveFilterChips({
             {chips.map((chip, i) => (
                 <span key={i} className="scan-active-chip">
                     {chip.label}
-                    <button className="scan-active-chip-close" onClick={chip.onRemove} title={`Remove ${chip.label} filter`}>×</button>
+                    <button type="button" className="scan-active-chip-close" onClick={chip.onRemove} title={`Remove ${chip.label} filter`}>×</button>
                 </span>
             ))}
             {chips.length > 1 && (
-                <button className="scan-active-chips-clear" onClick={clearAll}>Clear all</button>
+                <button type="button" className="scan-active-chips-clear" onClick={clearAll}>Clear all</button>
             )}
         </div>
     );
@@ -7489,7 +7489,7 @@ function AddonFilterBar({ selectedAddon, onSelectAddon, products, splunkbaseData
 
     return (
         <div className="addon-dropdown-wrap" ref={ref}>
-            <button className="addon-dropdown-trigger" onClick={() => setOpen(!open)}>
+            <button type="button" className="addon-dropdown-trigger" onClick={() => setOpen(!open)}>
                 <span className="addon-dropdown-label">Powered by</span>
                 <span className="addon-dropdown-value">{activeLabel}</span>
                 <span className="addon-pill-count">{activeCount}</span>
@@ -7497,14 +7497,14 @@ function AddonFilterBar({ selectedAddon, onSelectAddon, products, splunkbaseData
             </button>
             {open && (
                 <div className="addon-dropdown-menu">
-                    <button
+                    <button type="button"
                         className={`addon-dropdown-item${!selectedAddon ? ' addon-dropdown-item-active' : ''}`}
                         onClick={() => handleSelect(null)}
                     >
                         All <span className="addon-pill-count">{total}</span>
                     </button>
                     {groups.map(([id, g]) => (
-                        <button
+                        <button type="button"
                             key={id}
                             className={`addon-dropdown-item${selectedAddon === id ? ' addon-dropdown-item-active' : ''}`}
                             onClick={() => handleSelect(id)}
@@ -7546,7 +7546,7 @@ function PersonaModal({ open, onClose, onSelectPersona, products }) {
                     {PERSONA_PRESETS.map((preset) => {
                         const matchCount = preset.suggested.filter(id => productIds.has(id)).length;
                         return (
-                            <button
+                            <button type="button"
                                 key={preset.id}
                                 className="csc-persona-card"
                                 onClick={() => handleSelect(preset)}
@@ -7655,7 +7655,7 @@ function CategoryFilterBar({
 
     return (<>
         <div className="csc-category-bar" style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '4px', scrollBehavior: 'smooth', alignItems: 'center' }}>
-            <button
+            <button type="button"
                 onClick={() => onSelectCategory(null)}
                 className={`csc-category-pill ${!selectedCategory ? 'csc-category-pill-active' : ''}`}
                 style={btnStyle(!selectedCategory)}
@@ -7670,7 +7670,7 @@ function CategoryFilterBar({
             {CATEGORIES.map((cat) => {
                 const active = selectedCategory === cat.id;
                 return (
-                    <button
+                    <button type="button"
                         key={cat.id}
                         onClick={() => onSelectCategory(cat.id)}
                         title={cat.description}
@@ -7688,7 +7688,7 @@ function CategoryFilterBar({
             })}
             {/* ── Filters drawer trigger ── */}
             <span className="csc-category-divider" style={{ width: '2px', height: '28px', background: 'var(--pill-divider, #b0b0b0)', flexShrink: 0, margin: '0 4px', borderRadius: '1px' }} />
-            <button
+            <button type="button"
                 className={`scan-filter-trigger ${activeFilterCount > 0 ? 'scan-filter-trigger-active' : ''}`}
                 onClick={onOpenFilterDrawer}
                 title="Open filter panel"
@@ -7714,7 +7714,7 @@ function CategoryFilterBar({
             return (
                 <div className="csc-subcategory-bar" style={{ display: 'flex', gap: '6px', marginTop: '8px', paddingLeft: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                     <span style={{ fontSize: '11px', color: 'var(--faint-color, #888)', fontWeight: 500, marginRight: '4px' }}>Sub:</span>
-                    <button onClick={() => onSelectSubCategory(null)} className={`csc-subcategory-pill ${!selectedSubCategory ? 'csc-subcategory-pill-active' : ''}`}>
+                    <button type="button" onClick={() => onSelectSubCategory(null)} className={`csc-subcategory-pill ${!selectedSubCategory ? 'csc-subcategory-pill-active' : ''}`}>
                         All <span className="csc-subcategory-count">{countBase.length}</span>
                     </button>
                     {subs.map(sub => {
@@ -7722,7 +7722,7 @@ function CategoryFilterBar({
                         if (count === 0) {return null;}
                         const active = selectedSubCategory === sub.id;
                         return (
-                            <button key={sub.id} onClick={() => onSelectSubCategory(active ? null : sub.id)}
+                            <button type="button" key={sub.id} onClick={() => onSelectSubCategory(active ? null : sub.id)}
                                 className={`csc-subcategory-pill ${active ? 'csc-subcategory-pill-active' : ''}`}
                                 title={`Filter by ${sub.name}`}>
                                 {sub.name} <span className="csc-subcategory-count">{count}</span>
@@ -7730,7 +7730,7 @@ function CategoryFilterBar({
                         );
                     })}
                     {unassigned > 0 && (
-                        <button onClick={() => onSelectSubCategory(selectedSubCategory === '__other__' ? null : '__other__')}
+                        <button type="button" onClick={() => onSelectSubCategory(selectedSubCategory === '__other__' ? null : '__other__')}
                             className={`csc-subcategory-pill ${selectedSubCategory === '__other__' ? 'csc-subcategory-pill-active' : ''}`}>
                             Other <span className="csc-subcategory-count">{unassigned}</span>
                         </button>
@@ -8918,7 +8918,7 @@ function SCANProductsPage() {
                             How do I get started?
                         </span>
                     </InfoTooltip>
-                    <button
+                    <button type="button"
                         className={`scan-util-pill scan-util-portfolio ${showFullPortfolio ? 'scan-util-portfolio-on' : ''}`}
                         onClick={handlePortfolioToggle}
                         title={showFullPortfolio ? 'Showing all products — click to show supported only' : 'Showing supported products only — click to show all'}
@@ -8960,7 +8960,7 @@ function SCANProductsPage() {
                         </a>
                     )}
                     {/* ── Actions ── */}
-                    <button
+                    <button type="button"
                         className="scan-util-pill scan-util-theme"
                         onClick={handleThemeCycle}
                         title={`Theme: ${themeOverride === 'auto' ? 'Auto (Splunk)' : themeOverride === 'light' ? 'Light' : 'Dark'} — click to cycle`}
@@ -8986,7 +8986,7 @@ function SCANProductsPage() {
                             </div>
                         }
                     >
-                        <button
+                        <button type="button"
                             className={`scan-util-pill scan-util-sync ${csvSyncStatus === 'success' ? 'scan-sync-ok' : csvSyncStatus === 'error' ? 'scan-sync-err' : csvSyncStatus === 'syncing' ? 'scan-sync-busy' : ''}`}
                             onClick={handleSyncSplunkbase}
                             disabled={csvSyncStatus === 'syncing'}
@@ -8997,7 +8997,7 @@ function SCANProductsPage() {
                         </button>
                     </InfoTooltip>
                     {devMode && (
-                        <button
+                        <button type="button"
                             className={`scan-util-pill scan-util-sync ${confReloadStatus === 'success' ? 'scan-sync-ok' : confReloadStatus === 'error' ? 'scan-sync-err' : confReloadStatus === 'reloading' ? 'scan-sync-busy' : ''}`}
                             onClick={handleConfReload}
                             disabled={confReloadStatus === 'reloading'}
@@ -9007,14 +9007,14 @@ function SCANProductsPage() {
                             {confReloadStatus === 'reloading' ? 'Reloading…' : 'Reload Conf'}
                         </button>
                     )}
-                    <button
+                    <button type="button"
                         className="scan-util-pill"
                         onClick={handleExpandCollapseAll}
                         title={allPanelsCollapsed ? 'Expand all sections' : 'Collapse all sections'}
                     >
                         {allPanelsCollapsed ? 'Expand All' : 'Collapse All'}
                     </button>
-                    <button
+                    <button type="button"
                         className="scan-util-pill scan-util-persona"
                         onClick={() => setPersonaModalOpen(true)}
                         title="Quick Start — Choose or change your role"
@@ -9022,7 +9022,7 @@ function SCANProductsPage() {
                         Role
                     </button>
                     {welcomeDismissed && (
-                        <button
+                        <button type="button"
                             className="scan-util-pill"
                             onClick={() => { setWelcomeDismissed(false); try { localStorage.removeItem('scan_welcome_dismissed'); } catch (_e) { /* noop */ } window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                             title="Show the getting started guide"
@@ -9034,7 +9034,7 @@ function SCANProductsPage() {
                     {devMode && (
                         <>
                         <span className="scan-util-sep" />
-                        <button
+                        <button type="button"
                             className={`scan-util-pill scan-util-devmode scan-util-cloud-toggle ${cloudSimulation ? 'scan-util-cloud-active' : ''}`}
                             onClick={() => {
                                 setCloudSimulation(prev => {
@@ -9048,7 +9048,7 @@ function SCANProductsPage() {
                         >
                             {cloudSimulation ? 'Cloud' : 'Cloud'}
                         </button>
-                        <button
+                        <button type="button"
                             className={`scan-util-pill scan-util-devmode ${appUpdateVersion ? 'scan-util-cloud-active' : ''}`}
                             onClick={() => {
                                 setAppUpdateVersion(prev => {
@@ -9077,14 +9077,14 @@ function SCANProductsPage() {
                             >
                                 {detectionButtonLabel}
                             </button>
-                        <button
+                        <button type="button"
                             className="scan-util-pill scan-util-devmode"
                             onClick={() => handleOpenConfigViewer(null)}
                             title="Config Viewer — Developer Mode"
                         >
                             &lt;/&gt;
                         </button>
-                        <button
+                        <button type="button"
                             className="scan-util-pill scan-util-devmode scan-util-techstack"
                             onClick={() => setTechStackOpen(true)}
                             title="Tech Stack — React &amp; Splunk UI versions"
@@ -9404,7 +9404,7 @@ function SCANProductsPage() {
                                     Ecosystem Health Check
                                     <span className="csc-issues-panel-count">{issues.length} item{issues.length !== 1 ? 's' : ''}</span>
                                 </span>
-                                <button className="csc-issues-panel-close" onClick={() => setIssuesPanelOpen(false)} title="Close">{'\u2715'}</button>
+                                <button type="button" className="csc-issues-panel-close" onClick={() => setIssuesPanelOpen(false)} title="Close">{'\u2715'}</button>
                             </div>
                             <div className="csc-issues-panel-body">
                                 {issues.map((issue, idx) => (
@@ -9456,7 +9456,7 @@ function SCANProductsPage() {
                                                     );
                                                 })()}
                                                 {issue.type === 'legacy_detected' && (
-                                                    <button
+                                                    <button type="button"
                                                         className="csc-issue-action-btn"
                                                         onClick={() => { handleViewLegacy(issue.legacyUids); }}
                                                     >
@@ -9464,7 +9464,7 @@ function SCANProductsPage() {
                                                     </button>
                                                 )}
                                                 {!configuredIds.includes(issue.product.product_id) && (
-                                                    <button
+                                                    <button type="button"
                                                         className="csc-issue-action-btn"
                                                         onClick={() => { handleToggleConfigured(issue.product.product_id); }}
                                                     >
@@ -9505,7 +9505,7 @@ function SCANProductsPage() {
                             <div className="csc-welcome-title">Get started with the Cisco-Splunk Ecosystem</div>
                             <div className="csc-welcome-subtitle">Connect your Cisco infrastructure to Splunk in four steps</div>
                         </div>
-                        <button
+                        <button type="button"
                             className="csc-welcome-dismiss"
                             onClick={() => { setWelcomeDismissed(true); try { localStorage.setItem('scan_welcome_dismissed', '1'); } catch (_e) { /* noop */ } }}
                             title="Dismiss"
@@ -9534,7 +9534,7 @@ function SCANProductsPage() {
                 {configuredProducts.length > 0 ? (
                     <>
                     <div className="csc-section-toolbar">
-                        <button
+                        <button type="button"
                             ref={removeAllReturnRef}
                             className="csc-btn csc-btn-remove-all"
                             onClick={() => setRemoveAllModalOpen(true)}
@@ -9823,7 +9823,7 @@ function SCANProductsPage() {
                     </div>
                 )}
                 <div style={{ marginTop: '12px' }}>
-                    <button className="csc-custom-add-btn" onClick={() => { setCustomEditProduct(null); setCustomCloneProduct(null); setCustomFormOpen(true); }}>
+                    <button type="button" className="csc-custom-add-btn" onClick={() => { setCustomEditProduct(null); setCustomCloneProduct(null); setCustomFormOpen(true); }}>
                         <Plus size={14} /> Add Custom Product
                     </button>
                 </div>
