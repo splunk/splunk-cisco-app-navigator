@@ -9387,93 +9387,95 @@ function SCANProductsPage() {
                 const issues = [];
                 const sourcetypeDataReady = Object.keys(sourcetypeData).length > 0;
                 const appStatusesReady = Object.keys(appStatuses).length > 0;
-                sourcetypeDataReady && visibleProducts.forEach(p => {
-                    const stData = sourcetypeData[p.product_id];
-                    const hasData = stData && stData.hasData;
-                    const addonInstalled = p.addon && installedApps[p.addon];
-                    const isConfigured = configuredIds.includes(p.product_id);
+                if (sourcetypeDataReady) {
+                    visibleProducts.forEach(p => {
+                        const stData = sourcetypeData[p.product_id];
+                        const hasData = stData && stData.hasData;
+                        const addonInstalled = p.addon && installedApps[p.addon];
+                        const isConfigured = configuredIds.includes(p.product_id);
 
-                    const pName = p.display_name || p.product_id;
+                        const pName = p.display_name || p.product_id;
 
-                    if (hasData && p.addon && !addonInstalled) {
-                        issues.push({
-                            severity: 'critical',
-                            type: 'data_no_addon',
-                            product: p,
-                            title: `${pName}: data flowing without add-on`,
-                            detail: `${(stData.matchedSTs || []).length} sourcetype(s) active (~${formatCount(stData.eventCount)} events) but ${p.addon} is not installed. CIM normalization, field aliases, and dashboards are not available for this data.`,
-                        });
-                    }
-
-                    if (isConfigured && p.addon && addonInstalled && !hasData) {
-                        issues.push({
-                            severity: 'warning',
-                            type: 'configured_no_data',
-                            product: p,
-                            title: `${pName}: configured but no data flowing`,
-                            detail: `Product is configured and add-on is installed, but no events detected in the last 7 days. Check data inputs, credentials, and network connectivity.`,
-                        });
-                    }
-
-                    if (appStatusesReady && addonInstalled) {
-                        const status = appStatuses[p.addon];
-                        if (status && status.updateVersion) {
+                        if (hasData && p.addon && !addonInstalled) {
                             issues.push({
-                                severity: 'warning',
-                                type: 'addon_outdated',
+                                severity: 'critical',
+                                type: 'data_no_addon',
                                 product: p,
-                                title: `${pName}: add-on update available`,
-                                detail: `${resolveLabel(p.addon_splunkbase_uid, p.addon_label, p.addon, splunkbaseData)} v${status.version || '?'} is installed — v${status.updateVersion} is available. Updating ensures the latest CIM mappings, bug fixes, and security patches.`,
+                                title: `${pName}: data flowing without add-on`,
+                                detail: `${(stData.matchedSTs || []).length} sourcetype(s) active (~${formatCount(stData.eventCount)} events) but ${p.addon} is not installed. CIM normalization, field aliases, and dashboards are not available for this data.`,
                             });
                         }
-                    }
 
-                    if (splunkbaseData) {
-                        const legacyAddonFound = (p.legacy_uids || []).filter(uid => {
-                            const sb = splunkbaseData[uid];
-                            return sb && sb.appid && installedApps[sb.appid];
-                        });
-                        const legacyVizFound = (p.legacy_viz_uids || []).filter(uid => {
-                            const sb = splunkbaseData[uid];
-                            return sb && sb.appid && installedApps[sb.appid];
-                        });
-                        if (legacyAddonFound.length > 0) {
-                            const names = legacyAddonFound.map(uid => { const sb = splunkbaseData[uid]; return sb ? (sb.appid || uid) : uid; });
-                            const currentLabel = resolveLabel(p.addon_splunkbase_uid, p.addon_label, p.addon, splunkbaseData);
+                        if (isConfigured && p.addon && addonInstalled && !hasData) {
                             issues.push({
                                 severity: 'warning',
-                                type: 'legacy_detected',
+                                type: 'configured_no_data',
                                 product: p,
-                                title: `${pName}: legacy add-on(s) detected`,
-                                detail: `${names.join(', ')} ${legacyAddonFound.length === 1 ? 'is' : 'are'} still installed. ${addonInstalled ? `${currentLabel} supersedes ${legacyAddonFound.length === 1 ? 'this' : 'these'} — the legacy version may cause conflicts or duplicate knowledge objects.` : `Consider migrating to ${currentLabel}.`}`,
-                                legacyUids: legacyAddonFound,
+                                title: `${pName}: configured but no data flowing`,
+                                detail: `Product is configured and add-on is installed, but no events detected in the last 7 days. Check data inputs, credentials, and network connectivity.`,
                             });
                         }
-                        if (legacyVizFound.length > 0) {
-                            const names = legacyVizFound.map(uid => { const sb = splunkbaseData[uid]; return sb ? (sb.appid || uid) : uid; });
-                            const vizInstalled = p.app_viz && installedApps[p.app_viz];
-                            const currentLabel = resolveLabel(p.app_viz_splunkbase_uid, p.app_viz_label, p.app_viz, splunkbaseData);
-                            issues.push({
-                                severity: 'warning',
-                                type: 'legacy_detected',
-                                product: p,
-                                title: `${pName}: legacy app(s) detected`,
-                                detail: `${names.join(', ')} ${legacyVizFound.length === 1 ? 'is' : 'are'} still installed. ${vizInstalled ? `${currentLabel} supersedes ${legacyVizFound.length === 1 ? 'this' : 'these'} — the legacy version may cause conflicts or duplicate dashboards.` : `Consider migrating to ${currentLabel}.`}`,
-                                legacyUids: legacyVizFound,
-                            });
-                        }
-                    }
 
-                    if (hasData && addonInstalled && !isConfigured) {
-                        issues.push({
-                            severity: 'info',
-                            type: 'data_not_configured',
-                            product: p,
-                            title: `${pName}: data flowing but not added to workspace`,
-                            detail: `${(stData.matchedSTs || []).length} sourcetype(s) detected with the add-on installed. Add this product to your configured workspace for dashboards and monitoring.`,
-                        });
-                    }
-                });
+                        if (appStatusesReady && addonInstalled) {
+                            const status = appStatuses[p.addon];
+                            if (status && status.updateVersion) {
+                                issues.push({
+                                    severity: 'warning',
+                                    type: 'addon_outdated',
+                                    product: p,
+                                    title: `${pName}: add-on update available`,
+                                    detail: `${resolveLabel(p.addon_splunkbase_uid, p.addon_label, p.addon, splunkbaseData)} v${status.version || '?'} is installed — v${status.updateVersion} is available. Updating ensures the latest CIM mappings, bug fixes, and security patches.`,
+                                });
+                            }
+                        }
+
+                        if (splunkbaseData) {
+                            const legacyAddonFound = (p.legacy_uids || []).filter(uid => {
+                                const sb = splunkbaseData[uid];
+                                return sb && sb.appid && installedApps[sb.appid];
+                            });
+                            const legacyVizFound = (p.legacy_viz_uids || []).filter(uid => {
+                                const sb = splunkbaseData[uid];
+                                return sb && sb.appid && installedApps[sb.appid];
+                            });
+                            if (legacyAddonFound.length > 0) {
+                                const names = legacyAddonFound.map(uid => { const sb = splunkbaseData[uid]; return sb ? (sb.appid || uid) : uid; });
+                                const currentLabel = resolveLabel(p.addon_splunkbase_uid, p.addon_label, p.addon, splunkbaseData);
+                                issues.push({
+                                    severity: 'warning',
+                                    type: 'legacy_detected',
+                                    product: p,
+                                    title: `${pName}: legacy add-on(s) detected`,
+                                    detail: `${names.join(', ')} ${legacyAddonFound.length === 1 ? 'is' : 'are'} still installed. ${addonInstalled ? `${currentLabel} supersedes ${legacyAddonFound.length === 1 ? 'this' : 'these'} — the legacy version may cause conflicts or duplicate knowledge objects.` : `Consider migrating to ${currentLabel}.`}`,
+                                    legacyUids: legacyAddonFound,
+                                });
+                            }
+                            if (legacyVizFound.length > 0) {
+                                const names = legacyVizFound.map(uid => { const sb = splunkbaseData[uid]; return sb ? (sb.appid || uid) : uid; });
+                                const vizInstalled = p.app_viz && installedApps[p.app_viz];
+                                const currentLabel = resolveLabel(p.app_viz_splunkbase_uid, p.app_viz_label, p.app_viz, splunkbaseData);
+                                issues.push({
+                                    severity: 'warning',
+                                    type: 'legacy_detected',
+                                    product: p,
+                                    title: `${pName}: legacy app(s) detected`,
+                                    detail: `${names.join(', ')} ${legacyVizFound.length === 1 ? 'is' : 'are'} still installed. ${vizInstalled ? `${currentLabel} supersedes ${legacyVizFound.length === 1 ? 'this' : 'these'} — the legacy version may cause conflicts or duplicate dashboards.` : `Consider migrating to ${currentLabel}.`}`,
+                                    legacyUids: legacyVizFound,
+                                });
+                            }
+                        }
+
+                        if (hasData && addonInstalled && !isConfigured) {
+                            issues.push({
+                                severity: 'info',
+                                type: 'data_not_configured',
+                                product: p,
+                                title: `${pName}: data flowing but not added to workspace`,
+                                detail: `${(stData.matchedSTs || []).length} sourcetype(s) detected with the add-on installed. Add this product to your configured workspace for dashboards and monitoring.`,
+                            });
+                        }
+                    });
+                }
                 issues.sort((a, b) => {
                     const sev = { critical: 0, warning: 1, info: 2 };
                     return (sev[a.severity] ?? 3) - (sev[b.severity] ?? 3);
