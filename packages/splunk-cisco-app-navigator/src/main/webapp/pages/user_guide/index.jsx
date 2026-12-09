@@ -264,7 +264,10 @@ function ReleaseText({ text }) {
 
 function ReleaseHistory() {
     const root = useRef(null);
-    const expand = (open) => root.current?.querySelectorAll('details').forEach((panel) => { panel.open = open; });
+    const expand = (open) => root.current?.querySelectorAll('details').forEach((panel) => {
+        const details = panel;
+        details.open = open;
+    });
     return (
         <div ref={root} className="scan-guide-release-history">
             <h3>Splunk Cisco App Navigator release history</h3>
@@ -623,11 +626,17 @@ function UserGuideContent() {
         const previousTitle = document.title;
         const releasePanels = Array.from(document.querySelectorAll('.scan-guide-release-panel'));
         const releaseStates = releasePanels.map(panel => panel.open);
-        releasePanels.forEach(panel => { panel.open = true; });
+        releasePanels.forEach(panel => {
+            const details = panel;
+            details.open = true;
+        });
         const cleanup = () => {
             document.body.classList.remove('scan-guide-printing');
             document.title = previousTitle;
-            releasePanels.forEach((panel, index) => { panel.open = releaseStates[index]; });
+            releasePanels.forEach((panel, index) => {
+                const details = panel;
+                details.open = releaseStates[index];
+            });
             window.removeEventListener('afterprint', cleanup);
         };
         document.body.classList.add('scan-guide-printing');
