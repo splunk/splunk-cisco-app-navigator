@@ -8141,7 +8141,15 @@ function SCANProductsPage() {
         if (cmd === 'devmode') {
             setDevMode(prev => {
                 const next = !prev;
-                try { if (next) {localStorage.setItem(DEVMODE_STORAGE_KEY, 'true');} else {localStorage.removeItem(DEVMODE_STORAGE_KEY);} } catch {}
+                try {
+                    if (next) {
+                        localStorage.setItem(DEVMODE_STORAGE_KEY, 'true');
+                    } else {
+                        localStorage.removeItem(DEVMODE_STORAGE_KEY);
+                    }
+                } catch {
+                    // Developer mode remains usable when browser storage is unavailable.
+                }
                 setDevToast(next ? 'Developer Mode ON' : 'Developer Mode OFF');
                 setTimeout(() => setDevToast(null), 2500);
                 if (next) {
