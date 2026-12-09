@@ -254,7 +254,9 @@ function DataTable({ columns, rows }) {
 
 function ReleaseText({ text }) {
     return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, index) => {
+        // eslint-disable-next-line react/no-array-index-key -- Text fragments may repeat and the source supplies no IDs.
         if (part.startsWith('**')) {return <strong key={index}>{part.slice(2, -2)}</strong>;}
+        // eslint-disable-next-line react/no-array-index-key -- Text fragments may repeat and the source supplies no IDs.
         if (part.startsWith('`')) {return <code key={index}>{part.slice(1, -1)}</code>;}
         return part;
     });
@@ -280,8 +282,11 @@ function ReleaseHistory() {
                     <div className="scan-guide-release-body">
                         <h4>{`Version ${release.version} — ${release.date}`}</h4>
                         {release.blocks.map((line, index) => {
+                            // eslint-disable-next-line react/no-array-index-key -- Release-note lines may repeat and the source supplies no IDs.
                             if (line.startsWith('### ')) {return <h5 key={index}>{line.slice(4)}</h5>;}
+                            // eslint-disable-next-line react/no-array-index-key -- Release-note lines may repeat and the source supplies no IDs.
                             if (/^[*-] /.test(line)) {return <ul key={index}><li><ReleaseText text={line.slice(2)} /></li></ul>;}
+                            // eslint-disable-next-line react/no-array-index-key -- Release-note lines may repeat and the source supplies no IDs.
                             return <p key={index}><ReleaseText text={line} /></p>;
                         })}
                     </div>

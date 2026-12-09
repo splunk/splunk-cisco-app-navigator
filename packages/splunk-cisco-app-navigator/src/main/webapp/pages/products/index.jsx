@@ -1155,6 +1155,7 @@ function renderFormattedText(text) {
         while ((match = regex.exec(line)) !== null) {
             // Push plain text before this match
             if (match.index > lastIndex) {
+                // eslint-disable-next-line react/no-array-index-key -- Generated text tokens use positions because the source supplies no IDs.
                 tokens.push(<span key={`t${lineIdx}-${lastIndex}`}>{line.slice(lastIndex, match.index)}</span>);
             }
 
@@ -1163,19 +1164,24 @@ function renderFormattedText(text) {
                 const tag = match[1];
                 const inner = match[2];
                 const cls = tag === 'small' ? 'csc-fmt-small' : tag === 'large' ? 'csc-fmt-large' : 'csc-fmt-heading';
+                // eslint-disable-next-line react/no-array-index-key -- Generated text tokens use positions because the source supplies no IDs.
                 tokens.push(<span key={`sz${lineIdx}-${match.index}`} className={cls}>{inner}</span>);
             } else if (match[3]) {
                 // **bold**
+                // eslint-disable-next-line react/no-array-index-key -- Generated text tokens use positions because the source supplies no IDs.
                 tokens.push(<strong key={`b${lineIdx}-${match.index}`}>{match[3]}</strong>);
             } else if (match[4]) {
                 // *italic*
+                // eslint-disable-next-line react/no-array-index-key -- Generated text tokens use positions because the source supplies no IDs.
                 tokens.push(<em key={`i${lineIdx}-${match.index}`}>{match[4]}</em>);
             } else if (match[5]) {
                 // `code`
+                // eslint-disable-next-line react/no-array-index-key -- Generated text tokens use positions because the source supplies no IDs.
                 tokens.push(<code key={`c${lineIdx}-${match.index}`} className="csc-fmt-code">{match[5]}</code>);
             } else if (match[6]) {
                 // [text](url)
                 tokens.push(
+                    // eslint-disable-next-line react/no-array-index-key -- Generated text tokens use positions because the source supplies no IDs.
                     <a key={`a${lineIdx}-${match.index}`} href={match[7]} target="_blank" rel="noopener noreferrer" className="csc-fmt-link">
                         {match[6]}
                     </a>
@@ -1186,10 +1192,12 @@ function renderFormattedText(text) {
 
         // Remaining plain text
         if (lastIndex < line.length) {
+            // eslint-disable-next-line react/no-array-index-key -- Generated text tokens use positions because the source supplies no IDs.
             tokens.push(<span key={`e${lineIdx}-${lastIndex}`}>{line.slice(lastIndex)}</span>);
         }
 
         return (
+            // eslint-disable-next-line react/no-array-index-key -- Generated text tokens use positions because the source supplies no IDs.
             <React.Fragment key={lineIdx}>
                 {lineIdx > 0 && <br />}
                 {tokens.length > 0 ? tokens : line}
@@ -1472,7 +1480,10 @@ function SC4SInfoModal({ open, onClose, productContext }) {
                             )}
                             {pc.sc4sConfigNotes && pc.sc4sConfigNotes.length > 0 && (
                                 <ul className="scan-modal-pc-notes">
-                                    {pc.sc4sConfigNotes.map((note, i) => <li key={i}>{note}</li>)}
+                                    {pc.sc4sConfigNotes.map((note, i) => (
+                                        // eslint-disable-next-line react/no-array-index-key -- Catalog notes are ordered strings with no unique IDs.
+                                        <li key={i}>{note}</li>
+                                    ))}
                                 </ul>
                             )}
                             {pc.sc4sUrl && (
@@ -1676,7 +1687,10 @@ function NetFlowInfoModal({ open, onClose, installedApps, productContext }) {
                             )}
                             {pc.netflowConfigNotes && pc.netflowConfigNotes.length > 0 && (
                                 <ul className="scan-modal-pc-notes">
-                                    {pc.netflowConfigNotes.map((note, i) => <li key={i}>{note}</li>)}
+                                    {pc.netflowConfigNotes.map((note, i) => (
+                                        // eslint-disable-next-line react/no-array-index-key -- Catalog notes are ordered strings with no unique IDs.
+                                        <li key={i}>{note}</li>
+                                    ))}
                                 </ul>
                             )}
                             {pc.netflowAddonDocsUrl && (
@@ -3323,6 +3337,7 @@ function BestPracticesModal({ open, onClose, product, platformType, splunkbaseDa
             <Modal.Body>
                 <div className="csc-sc4s-info" style={{ fontSize: '13px', lineHeight: '1.7' }}>
                     {tips.map((tip, i) => (
+                        // eslint-disable-next-line react/no-array-index-key -- Ordered guidance entries have no unique IDs.
                         <div key={i} style={{
                             padding: '10px 14px',
                             marginBottom: '8px',
@@ -5403,16 +5418,20 @@ function highlightYaml(text) {
         const parts = [];
         if (/^\s*#/.test(line)) {
             // Comment line
+            // eslint-disable-next-line react/no-array-index-key -- Generated YAML lines and tokens may repeat and have no IDs.
             parts.push(<span key={`c${i}`} className="sh-comment">{line}</span>);
         } else if (/^(\s*-\s+)(.*)/.test(line)) {
             // List item
             const lm = line.match(/^(\s*-\s+)(.*)/);
+            // eslint-disable-next-line react/no-array-index-key -- Generated YAML lines and tokens may repeat and have no IDs.
             parts.push(<span key={`d${i}`} className="sh-punct">{lm[1]}</span>);
             // Check if the value part has a key: value
             const valPart = lm[2];
             const kvMatch = valPart.match(/^([\w._-]+)(:\s*)(.*)/);
             if (kvMatch) {
+                // eslint-disable-next-line react/no-array-index-key -- Generated YAML lines and tokens may repeat and have no IDs.
                 parts.push(<span key={`k${i}`} className="sh-key">{kvMatch[1]}</span>);
+                // eslint-disable-next-line react/no-array-index-key -- Generated YAML lines and tokens may repeat and have no IDs.
                 parts.push(<span key={`co${i}`} className="sh-colon">{kvMatch[2]}</span>);
                 parts.push(highlightYamlValue(kvMatch[3], i));
             } else {
@@ -5422,14 +5441,19 @@ function highlightYaml(text) {
             // Key: value or plain
             const kvMatch = line.match(/^(\s*)([\w._-]+)(:\s*)(.*)?/);
             if (kvMatch) {
+                // eslint-disable-next-line react/no-array-index-key -- Generated YAML lines and tokens may repeat and have no IDs.
                 parts.push(<span key={`sp${i}`} className="sh-plain">{kvMatch[1]}</span>);
+                // eslint-disable-next-line react/no-array-index-key -- Generated YAML lines and tokens may repeat and have no IDs.
                 parts.push(<span key={`k${i}`} className="sh-key">{kvMatch[2]}</span>);
+                // eslint-disable-next-line react/no-array-index-key -- Generated YAML lines and tokens may repeat and have no IDs.
                 parts.push(<span key={`co${i}`} className="sh-colon">{kvMatch[3]}</span>);
                 if (kvMatch[4]) {parts.push(highlightYamlValue(kvMatch[4], i));}
             } else {
+                // eslint-disable-next-line react/no-array-index-key -- Generated YAML lines and tokens may repeat and have no IDs.
                 parts.push(<span key={`p${i}`} className="sh-plain">{line}</span>);
             }
         }
+        // eslint-disable-next-line react/no-array-index-key -- Generated YAML lines and tokens may repeat and have no IDs.
         return <React.Fragment key={i}>{parts}{'\n'}</React.Fragment>;
     });
 }
@@ -5448,31 +5472,42 @@ function highlightConf(text) {
     return text.split('\n').map((line, i) => {
         const parts = [];
         if (/^\s*#/.test(line)) {
+            // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
             parts.push(<span key={`c${i}`} className="sh-comment">{line}</span>);
         } else if (/^\[.+\]$/.test(line)) {
+            // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
             parts.push(<span key={`s${i}`} className="sh-stanza">{line}</span>);
         } else {
             const kvMatch = line.match(/^([\w._-]+)(\s*=\s*)(.*)/);
             if (kvMatch) {
+                // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
                 parts.push(<span key={`k${i}`} className="sh-key">{kvMatch[1]}</span>);
+                // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
                 parts.push(<span key={`eq${i}`} className="sh-colon">{kvMatch[2]}</span>);
                 const val = kvMatch[3];
                 // Color URLs differently
                 if (/^https?:\/\//.test(val) || /^\/manager\//.test(val)) {
+                    // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
                     parts.push(<span key={`u${i}`} className="sh-url">{val}</span>);
                 } else if (val === 'true' || val === 'false') {
+                    // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
                     parts.push(<span key={`b${i}`} className="sh-bool">{val}</span>);
                 } else if (/^\d+\.?\d*$/.test(val)) {
+                    // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
                     parts.push(<span key={`n${i}`} className="sh-number">{val}</span>);
                 } else {
+                    // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
                     parts.push(<span key={`v${i}`} className="sh-string">{val}</span>);
                 }
             } else if (line.trim() === '') {
+                // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
                 parts.push(<span key={`e${i}`}>{line}</span>);
             } else {
+                // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
                 parts.push(<span key={`p${i}`} className="sh-plain">{line}</span>);
             }
         }
+        // eslint-disable-next-line react/no-array-index-key -- Generated configuration lines and tokens may repeat and have no IDs.
         return <React.Fragment key={i}>{parts}{'\n'}</React.Fragment>;
     });
 }
@@ -7410,6 +7445,7 @@ function ActiveFilterChips({
         <div className="scan-active-chips">
             <span className="scan-active-chips-label">Active:</span>
             {chips.map((chip, i) => (
+                // eslint-disable-next-line react/no-array-index-key -- Filter chips have no stable ID and their labels can overlap.
                 <span key={i} className="scan-active-chip">
                     {chip.label}
                     <button type="button" className="scan-active-chip-close" onClick={chip.onRemove} title={`Remove ${chip.label} filter`}>×</button>
