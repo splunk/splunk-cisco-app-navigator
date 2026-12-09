@@ -1,5 +1,14 @@
 # Change Log
 
+1.0.70 — In development
+-------
+
+### Fixes
+* **Page startup** — Fixed an issue that could prevent the Products and User Guide pages from loading.
+
+### Security
+* **Debug logging** — Removed request bodies from debug logs to reduce the risk of exposing sensitive values.
+
 1.0.60 — November 9, 2026
 -------
 
