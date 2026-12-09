@@ -7092,7 +7092,7 @@ function FilterDrawer({
             if (entry && entry.version_compatibility) {
                 entry.version_compatibility.split(/[|,]/).map(v => v.trim()).filter(Boolean).forEach(v => {
                     const major = parseFloat(v);
-                    if (!isNaN(major)) {cardVersions.add(v);}
+                    if (!Number.isNaN(major)) {cardVersions.add(v);}
                 });
             }
         });
