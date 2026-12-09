@@ -448,8 +448,14 @@ function productSupportsVersions(product, versions, splunkbaseData, appidToUidMa
         return versions.some(vf => supported.includes(vf));
     };
     // If product has an addon, the addon MUST support the version
-    const addonUid = product.addon_splunkbase_uid ? String(product.addon_splunkbase_uid)
-        : (appidToUidMap && product.addon ? appidToUidMap[product.addon] : null);
+    let addonUid;
+    if (product.addon_splunkbase_uid) {
+        addonUid = String(product.addon_splunkbase_uid);
+    } else if (appidToUidMap && product.addon) {
+        addonUid = appidToUidMap[product.addon];
+    } else {
+        addonUid = null;
+    }
     if (addonUid) {return uidSupports(addonUid);}
     // No addon — check all other UIDs (viz apps, community apps, etc.)
     const uids = getAllProductUids(product, appidToUidMap);
@@ -1163,7 +1169,14 @@ function renderFormattedText(text) {
                 // {small}, {large}, {h} tags
                 const tag = match[1];
                 const inner = match[2];
-                const cls = tag === 'small' ? 'csc-fmt-small' : tag === 'large' ? 'csc-fmt-large' : 'csc-fmt-heading';
+                let cls;
+                if (tag === 'small') {
+                    cls = 'csc-fmt-small';
+                } else if (tag === 'large') {
+                    cls = 'csc-fmt-large';
+                } else {
+                    cls = 'csc-fmt-heading';
+                }
                 // eslint-disable-next-line react/no-array-index-key -- Generated text tokens use positions because the source supplies no IDs.
                 tokens.push(<span key={`sz${lineIdx}-${match.index}`} className={cls}>{inner}</span>);
             } else if (match[3]) {
@@ -2178,6 +2191,16 @@ const MAGIC_EIGHT = [
     },
 ];
 
+function getDifficultyColors(difficulty) {
+    if (difficulty === 'Easy') {
+        return { background: 'rgba(61,133,28,0.10)', color: '#3D851C' };
+    }
+    if (difficulty === 'Medium') {
+        return { background: 'rgba(192,118,0,0.10)', color: '#C07600' };
+    }
+    return { background: 'rgba(217,24,33,0.10)', color: '#D91821' };
+}
+
 function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, addonLabel, appViz, appViz2, installedApps, indexerApps, platformType }) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -2366,7 +2389,11 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                         lookup[st][m.key] = r[m.key] !== undefined ? r[m.key] : null;
                     });
                     const da = r.defining_apps;
-                    lookup[st].defining_apps = Array.isArray(da) ? da : (da ? [da] : []);
+                    let definingApps = da;
+                    if (!Array.isArray(da)) {
+                        definingApps = da ? [da] : [];
+                    }
+                    lookup[st].defining_apps = definingApps;
                 });
 
                 // Add entries for sourcetypes that had no stanza found
@@ -2540,15 +2567,18 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                                                         <code style={{ fontSize: '11px', padding: '1px 6px', background: 'var(--bg-surface, #f0ede9)', borderRadius: '3px' }}>{r.shVer || '—'}</code>
                                                     </td>
                                                     <td style={{ padding: '4px 8px' }}>
-                                                        {r.state === 'standalone' || r.state === 'cloud' || r.state === 'sh_only' ? (
-                                                            <span className="scan-m8-muted">N/A</span>
-                                                        ) : r.state === 'loading' ? (
-                                                            <span className="scan-m8-muted">…</span>
-                                                        ) : r.state === 'missing' ? (
-                                                            <span className="scan-m8-warn">Not installed</span>
-                                                        ) : (
-                                                            <code className={r.state === 'mismatch' ? 'scan-m8-state-mismatch' : ''} style={{ fontSize: '11px', padding: '1px 6px', background: 'var(--bg-surface, #f0ede9)', borderRadius: '3px' }}>{r.idxVer || '—'}</code>
-                                                        )}
+                                                        {(() => {
+                                                            if (r.state === 'standalone' || r.state === 'cloud' || r.state === 'sh_only') {
+                                                                return <span className="scan-m8-muted">N/A</span>;
+                                                            }
+                                                            if (r.state === 'loading') {
+                                                                return <span className="scan-m8-muted">…</span>;
+                                                            }
+                                                            if (r.state === 'missing') {
+                                                                return <span className="scan-m8-warn">Not installed</span>;
+                                                            }
+                                                            return <code className={r.state === 'mismatch' ? 'scan-m8-state-mismatch' : ''} style={{ fontSize: '11px', padding: '1px 6px', background: 'var(--bg-surface, #f0ede9)', borderRadius: '3px' }}>{r.idxVer || '—'}</code>;
+                                                        })()}
                                                     </td>
                                                     <td style={{ padding: '4px 8px' }}>
                                                         <span className={stateStyle.cls} style={{ fontSize: '11px', fontWeight: 600 }}>{stateStyle.label}</span>
@@ -2665,9 +2695,10 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                                                         const val = r[m.key];
                                                         const isDefined = val !== null && val !== undefined && val !== '';
                                                         const bad = isDefined && m.isBad(String(val));
-                                                        const cellClass = isDefined
-                                                            ? (bad ? 'scan-magic6-bad' : 'scan-magic6-ok')
-                                                            : 'scan-magic6-miss';
+                                                        let cellClass = 'scan-magic6-miss';
+                                                        if (isDefined) {
+                                                            cellClass = bad ? 'scan-magic6-bad' : 'scan-magic6-ok';
+                                                        }
                                                         const tip = isDefined
                                                             ? `${m.key} = ${val}${bad ? ' — Not recommended' : ''}`
                                                             : `${m.key} not explicitly set — using default: ${m.defaultVal}`;
@@ -2721,7 +2752,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                                     <div className="csc-sc4s-info-card" style={{ cursor: 'help' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                             <strong><code>{m.key}</code></strong>
-                                            <span style={{ fontSize: '10px', padding: '1px 6px', borderRadius: '8px', border: 'none', fontWeight: 600, background: m.difficulty === 'Easy' ? 'rgba(61,133,28,0.10)' : m.difficulty === 'Medium' ? 'rgba(192,118,0,0.10)' : 'rgba(217,24,33,0.10)', color: m.difficulty === 'Easy' ? '#3D851C' : m.difficulty === 'Medium' ? '#C07600' : '#D91821' }}>{m.difficulty}</span>
+                                            <span style={{ fontSize: '10px', padding: '1px 6px', borderRadius: '8px', border: 'none', fontWeight: 600, ...getDifficultyColors(m.difficulty) }}>{m.difficulty}</span>
                                         </div>
                                         <span style={{ fontSize: '12px', fontStyle: 'italic', color: 'var(--text-secondary, #5a5450)', fontWeight: 600 }}>&quot;{m.nickname}&quot;</span>
                                         <span>{m.desc}</span>
@@ -3966,6 +3997,21 @@ function EssentialsRecommendation({ product, installedApps = {} }) {
     const app = installedApps[ESSENTIALS_APP_ID];
     const enabled = app && !['true', '1'].includes(String(app.disabled).toLowerCase());
     const headingId = `essentials-${product.product_id}`;
+    let actionPath;
+    let actionLabel = 'Install Essentials';
+    let actionAriaLabel = 'Install Essentials';
+    if (enabled) {
+        const view = views[0] === 'workspace_insights' ? 'workspace_insights' : `dashboard_manager#/${views[0]}`;
+        actionPath = `/app/${ESSENTIALS_APP_ID}/${view}`;
+        actionLabel = 'Open Essentials content';
+        actionAriaLabel = actionLabel;
+    } else if (app) {
+        actionPath = `/manager/${APP_ID}/apps/local?search=${encodeURIComponent(ESSENTIALS_APP_ID)}`;
+        actionLabel = 'Manage Essentials';
+        actionAriaLabel = 'Manage disabled Essentials';
+    } else {
+        actionPath = `/manager/${APP_ID}/appsremote?query=${encodeURIComponent(ESSENTIALS_NAME)}`;
+    }
     return (
         <section className="csc-card-value-prop" aria-labelledby={headingId}>
             <h4 id={headingId}>
@@ -4002,16 +4048,12 @@ function EssentialsRecommendation({ product, installedApps = {} }) {
             <div className="scan-essentials-actions">
                 <a
                     className="csc-btn csc-btn-green"
-                    href={enabled
-                        ? createURL(`/app/${ESSENTIALS_APP_ID}/${views[0] === 'workspace_insights' ? 'workspace_insights' : `dashboard_manager#/${views[0]}`}`)
-                        : app
-                            ? createURL(`/manager/${APP_ID}/apps/local?search=${encodeURIComponent(ESSENTIALS_APP_ID)}`)
-                            : createURL(`/manager/${APP_ID}/appsremote?query=${encodeURIComponent(ESSENTIALS_NAME)}`)}
+                    href={createURL(actionPath)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`${enabled ? 'Open Essentials content' : app ? 'Manage disabled Essentials' : 'Install Essentials'} for ${product.display_name}`}
+                    aria-label={`${actionAriaLabel} for ${product.display_name}`}
                 >
-                    {enabled ? 'Open Essentials content' : app ? 'Manage Essentials' : 'Install Essentials'}
+                    {actionLabel}
                 </a>
             </div>
             {app && !enabled && <p>Essentials is disabled on this search head. Enable it in Manage Apps to open its content.</p>}
@@ -4060,17 +4102,30 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
     // indexerApps is null (not loaded), {} (no peers/standalone), or { appid: { version, disabled, indexerCount } }
     const idxStatus = (indexerApps && addon) ? (indexerApps[addon] || null) : null;
     const hasIndexerPeers = indexerApps !== null && Object.keys(indexerApps).length > 0;
-    // Determine indexer tier state for this product's addon
-    let idxTierState = null; // null = not applicable (no addon, no peers, or not loaded)
-    if (addon && hasIndexerPeers) {
-        if (!idxStatus) {
-            idxTierState = 'missing';       // addon not found on any indexer
-        } else if (idxStatus.disabled) {
-            idxTierState = 'disabled';      // addon found but disabled on indexer tier
+    let indexerDeployment = {
+        className: 'scan-tier-miss',
+        title: 'Not deployed — index-time parsing will not work — Click to audit props.conf',
+        mark: '✗',
+    };
+    if (addon && hasIndexerPeers && idxStatus) {
+        if (idxStatus.disabled) {
+            indexerDeployment = {
+                className: 'scan-tier-alert',
+                title: 'DISABLED on indexer tier — props.conf/transforms.conf will not apply — Click to audit',
+                mark: '⊘',
+            };
         } else if (appStatus?.version && idxStatus.version && appStatus.version !== idxStatus.version) {
-            idxTierState = 'mismatch';      // version differs between SH and indexer
+            indexerDeployment = {
+                className: 'scan-tier-warn',
+                title: `Version mismatch: Indexer v${idxStatus.version} ≠ SH v${appStatus.version} — Click to audit`,
+                mark: '≠',
+            };
         } else {
-            idxTierState = 'deployed';      // addon is on indexer tier, correct version
+            indexerDeployment = {
+                className: 'scan-tier-ok',
+                title: `Deployed: v${idxStatus.version || ''} — Click to audit props.conf Magic Eight`,
+                mark: '✓',
+            };
         }
     }
 
@@ -4293,11 +4348,22 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
     // Support indicator: colored bar at bottom of card.
     // Custom cards get a distinct teal border; catalog cards use Cisco blue / Splunk pink / red.
     const hasWorkingIntegration = !!(addon || app_viz || app_viz_2 || sc4s_supported);
-    const supportBadgeClass = product.custom ? 'csc-card-custom'
-        : support_level === 'cisco_supported' ? 'csc-card-cisco-supported'
-        : support_level === 'splunk_supported' ? 'csc-card-splunk-supported'
-        : hasWorkingIntegration && (support_level === 'developer_supported' || support_level === 'community_supported' || support_level === 'not_supported') ? 'csc-card-unsupported-tier' : '';
-    const supportLevelAttr = supportBadgeClass ? (product.custom ? 'custom' : support_level) : undefined;
+    let supportBadgeClass;
+    if (product.custom) {
+        supportBadgeClass = 'csc-card-custom';
+    } else if (support_level === 'cisco_supported') {
+        supportBadgeClass = 'csc-card-cisco-supported';
+    } else if (support_level === 'splunk_supported') {
+        supportBadgeClass = 'csc-card-splunk-supported';
+    } else if (hasWorkingIntegration && (support_level === 'developer_supported' || support_level === 'community_supported' || support_level === 'not_supported')) {
+        supportBadgeClass = 'csc-card-unsupported-tier';
+    } else {
+        supportBadgeClass = '';
+    }
+    let supportLevelAttr;
+    if (supportBadgeClass) {
+        supportLevelAttr = product.custom ? 'custom' : support_level;
+    }
     return (
         <div
             className={`csc-card ${supportBadgeClass}`.trim()}
@@ -4519,22 +4585,8 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                                         <span className={`scan-tier-chip ${appStatus?.installed ? 'scan-tier-ok' : 'scan-tier-miss'}`} title={appStatus?.installed ? `Search Head: v${appStatus.version || ''}` : 'Not installed on Search Head'}>
                                             <CylinderMagnifier size={12} /> Search Head {appStatus?.installed ? '✓' : '✗'}
                                         </span>
-                                        <span className={`scan-tier-chip ${
-                                            idxTierState === 'deployed' ? 'scan-tier-ok' :
-                                            idxTierState === 'disabled' ? 'scan-tier-alert' :
-                                            idxTierState === 'mismatch' ? 'scan-tier-warn' :
-                                            'scan-tier-miss'
-                                        }`} title={
-                                            idxTierState === 'deployed' ? `Deployed: v${idxStatus?.version || ''} — Click to audit props.conf Magic Eight` :
-                                            idxTierState === 'disabled' ? 'DISABLED on indexer tier — props.conf/transforms.conf will not apply — Click to audit' :
-                                            idxTierState === 'mismatch' ? `Version mismatch: Indexer v${idxStatus?.version} ≠ SH v${appStatus?.version} — Click to audit` :
-                                            'Not deployed — index-time parsing will not work — Click to audit props.conf'
-                                        } onClick={product.sourcetypes && product.sourcetypes.length > 0 ? (e) => { e.stopPropagation(); e.preventDefault(); setMagicEightOpen(true); } : undefined} style={product.sourcetypes && product.sourcetypes.length > 0 ? { cursor: 'pointer' } : undefined}>
-                                            <CylinderIndex size={12} /> Indexers {
-                                                idxTierState === 'deployed' ? '✓' :
-                                                idxTierState === 'disabled' ? '⊘' :
-                                                idxTierState === 'mismatch' ? '≠' : '✗'
-                                            }
+                                        <span className={`scan-tier-chip ${indexerDeployment.className}`} title={indexerDeployment.title} onClick={product.sourcetypes && product.sourcetypes.length > 0 ? (e) => { e.stopPropagation(); e.preventDefault(); setMagicEightOpen(true); } : undefined} style={product.sourcetypes && product.sourcetypes.length > 0 ? { cursor: 'pointer' } : undefined}>
+                                            <CylinderIndex size={12} /> Indexers {indexerDeployment.mark}
                                         </span>
                                         </>
                                     ) : (
@@ -4834,7 +4886,15 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                                         Sourcetypes
                                         {hasSourcetypeGroups ? (
                                             sourcetypeGroups.map(group => (
-                                                <span key={group.key} className={`csc-dp-tag ${group.key === 'current' ? 'csc-dp-tag-current' : group.key === 'legacy' ? 'csc-dp-tag-legacy' : 'csc-dp-tag-neutral'}`}>
+                                                <span key={group.key} className={`csc-dp-tag ${(() => {
+                                                    if (group.key === 'current') {
+                                                        return 'csc-dp-tag-current';
+                                                    }
+                                                    if (group.key === 'legacy') {
+                                                        return 'csc-dp-tag-legacy';
+                                                    }
+                                                    return 'csc-dp-tag-neutral';
+                                                })()}`}>
                                                     {group.sourcetypes.length} {group.summaryLabel}
                                                 </span>
                                             ))
@@ -5074,9 +5134,14 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                                             const dashAppInstalled = dApp
                                                 ? !!(appStatuses[dApp]?.installed)
                                                 : !!(vizAppStatus?.installed || appStatus?.installed);
-                                            const appLabel = dApp === addon ? _addonLabel
-                                                : dApp === app_viz ? _appVizLabel
-                                                : dApp || '';
+                                            let appLabel;
+                                            if (dApp === addon) {
+                                                appLabel = _addonLabel;
+                                            } else if (dApp === app_viz) {
+                                                appLabel = _appVizLabel;
+                                            } else {
+                                                appLabel = dApp || '';
+                                            }
                                             return (
                                                 <button type="button" key={dash}
                                                     className={`csc-launch-menu-item${dashAppInstalled ? '' : ' csc-launch-menu-item-unavailable'}`}
@@ -5619,13 +5684,24 @@ function JsonTreeNode({ keyName, value, depth, defaultOpen, searchQuery, isArray
 
     // Leaf node (string, number, boolean, null)
     if (!isExpandable) {
-        const valClass = value === null || value === undefined ? 'csc-tree-null'
-            : typeof value === 'boolean' ? 'csc-tree-bool'
-            : typeof value === 'number' ? 'csc-tree-number'
-            : 'csc-tree-string';
-        const displayVal = value === null || value === undefined ? 'null'
-            : typeof value === 'string' ? `"${value}"`
-            : String(value);
+        let valClass;
+        if (value === null || value === undefined) {
+            valClass = 'csc-tree-null';
+        } else if (typeof value === 'boolean') {
+            valClass = 'csc-tree-bool';
+        } else if (typeof value === 'number') {
+            valClass = 'csc-tree-number';
+        } else {
+            valClass = 'csc-tree-string';
+        }
+        let displayVal;
+        if (value === null || value === undefined) {
+            displayVal = 'null';
+        } else if (typeof value === 'string') {
+            displayVal = `"${value}"`;
+        } else {
+            displayVal = String(value);
+        }
         return (
             <div className="csc-tree-row" style={{ paddingLeft: `${depth * 18}px` }}>
                 {renderKey()}
@@ -5790,14 +5866,31 @@ function ConfigViewerModal({ open, onClose, products, initialProductId, installe
         ? products.map(enrichProduct)
         : enrichProduct(products.find(p => p.product_id === selectedProduct) || products[0]);
 
-    const rawOutput = viewMode === 'yaml'
-        ? (Array.isArray(data)
-            ? data.map((d) => `# ── ${d.display_name || d.product_id} ──\n- ${toYaml(d, 1).trimStart()}`).join('\n\n')
-            : `# ── ${data.display_name || data.product_id} ──\n${toYaml(data)}`)
-        : viewMode === 'conf'
-            ? toSplunkConf(data)
-            : JSON.stringify(data, null, 2);
+    let rawOutput;
+    if (viewMode === 'yaml') {
+        if (Array.isArray(data)) {
+            rawOutput = data.map((d) => `# ── ${d.display_name || d.product_id} ──\n- ${toYaml(d, 1).trimStart()}`).join('\n\n');
+        } else {
+            rawOutput = `# ── ${data.display_name || data.product_id} ──\n${toYaml(data)}`;
+        }
+    } else if (viewMode === 'conf') {
+        rawOutput = toSplunkConf(data);
+    } else {
+        rawOutput = JSON.stringify(data, null, 2);
+    }
 
+    const renderHighlightedOutput = () => {
+        if (viewMode === 'json') {
+            return highlightJson(rawOutput);
+        }
+        if (viewMode === 'yaml') {
+            return highlightYaml(rawOutput);
+        }
+        if (viewMode === 'conf') {
+            return highlightConf(rawOutput);
+        }
+        return rawOutput;
+    };
     const handleCopy = () => {
         const text = viewMode === 'tree' ? JSON.stringify(data, null, 2) : rawOutput;
         const onSuccess = () => {
@@ -5888,10 +5981,7 @@ function ConfigViewerModal({ open, onClose, products, initialProductId, installe
                     </div>
                 ) : (
                     <pre className="csc-devmode-output csc-devmode-highlighted">
-                        {viewMode === 'json' ? highlightJson(rawOutput)
-                            : viewMode === 'yaml' ? highlightYaml(rawOutput)
-                            : viewMode === 'conf' ? highlightConf(rawOutput)
-                            : rawOutput}
+                        {renderHighlightedOutput()}
                     </pre>
                 )}
             </Modal.Body>
@@ -6160,7 +6250,18 @@ function TechStackModal({ open, onClose }) {
         const addSection = (title, arr) => {
             lines.push(`## ${title}`);
             arr.forEach(d => {
-                const status = d.latest ? (d.cmp < 0 ? 'OUTDATED' : d.cmp > 0 ? 'AHEAD' : 'CURRENT') : '';
+                let status;
+                if (d.latest) {
+                    if (d.cmp < 0) {
+                        status = 'OUTDATED';
+                    } else if (d.cmp > 0) {
+                        status = 'AHEAD';
+                    } else {
+                        status = 'CURRENT';
+                    }
+                } else {
+                    status = '';
+                }
                 const hold = d.hold ? ` [${d.hold}]` : '';
                 lines.push(`  ${d.name}: ${d.current}${d.latest ? ` → latest ${d.latest} ${status}` : ''}${hold}`);
             });
@@ -6179,12 +6280,30 @@ function TechStackModal({ open, onClose }) {
     if (!open) {return null;}
 
     const renderRow = (d) => {
-        const statusIcon = d.latest
-            ? (d.cmp < 0 ? 'Outdated' : d.cmp > 0 ? 'Ahead' : 'Current')
-            : '—';
-        const statusClass = d.latest
-            ? (d.cmp < 0 ? 'scan-ts-outdated' : d.cmp > 0 ? 'scan-ts-ahead' : 'scan-ts-current')
-            : 'scan-ts-unknown';
+        let statusIcon;
+        if (d.latest) {
+            if (d.cmp < 0) {
+                statusIcon = 'Outdated';
+            } else if (d.cmp > 0) {
+                statusIcon = 'Ahead';
+            } else {
+                statusIcon = 'Current';
+            }
+        } else {
+            statusIcon = '—';
+        }
+        let statusClass;
+        if (d.latest) {
+            if (d.cmp < 0) {
+                statusClass = 'scan-ts-outdated';
+            } else if (d.cmp > 0) {
+                statusClass = 'scan-ts-ahead';
+            } else {
+                statusClass = 'scan-ts-current';
+            }
+        } else {
+            statusClass = 'scan-ts-unknown';
+        }
         return (
             <tr key={d.name} className={statusClass}>
                 <td className="scan-ts-name">{d.name}</td>
@@ -6282,6 +6401,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
     const [legacyUids, setLegacyUids] = useState('');
     const [showAdvanced, setShowAdvanced] = useState(false);
     const [saving, setSaving] = useState(false);
+    const saveButtonLabel = isEdit ? 'Save Changes' : 'Create Product';
     const [formError, setFormError] = useState('');
     const [cloneSource, setCloneSource] = useState('');
 
@@ -6621,7 +6741,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
             </Modal.Body>
             <Modal.Footer>
                 <Button appearance="secondary" label="Cancel" onClick={onClose} disabled={saving} />
-                <Button appearance="primary" label={saving ? 'Saving\u2026' : (isEdit ? 'Save Changes' : 'Create Product')} onClick={handleSubmit} disabled={saving} />
+                <Button appearance="primary" label={saving ? 'Saving\u2026' : saveButtonLabel} onClick={handleSubmit} disabled={saving} />
             </Modal.Footer>
         </Modal>
     );
@@ -6828,9 +6948,15 @@ function UniversalFinderBar({ onSearch, resultCount, totalCount, products, exter
                 )}
             </div>
             <span className="search-result-count">
-                {resultCount != null && totalCount != null
-                    ? resultCount < totalCount ? `${resultCount} of ${totalCount} products` : `${totalCount} products`
-                    : ''}
+                {(() => {
+                    if (resultCount != null && totalCount != null) {
+                        if (resultCount < totalCount) {
+                            return `${resultCount} of ${totalCount} products`;
+                        }
+                        return `${totalCount} products`;
+                    }
+                    return '';
+                })()}
             </span>
         </div>
     );
@@ -7907,9 +8033,16 @@ function SCANProductsPage() {
     }, []);
 
     // ── Apply resolved theme (override > Splunk default) ──
-    const resolvedColorScheme = themeOverride === 'dark' ? 'dark'
-        : themeOverride === 'light' ? 'light'
-        : splunkTheme ? 'dark' : 'light';
+    let resolvedColorScheme;
+    if (themeOverride === 'dark') {
+        resolvedColorScheme = 'dark';
+    } else if (themeOverride === 'light') {
+        resolvedColorScheme = 'light';
+    } else if (splunkTheme) {
+        resolvedColorScheme = 'dark';
+    } else {
+        resolvedColorScheme = 'light';
+    }
 
     useEffect(() => {
         const html = document.documentElement;
@@ -7926,7 +8059,14 @@ function SCANProductsPage() {
     const handleThemeCycle = useCallback(() => {
         setThemeOverride((prev) => {
             // Cycle: auto → light → dark → auto
-            const next = prev === 'auto' ? 'light' : prev === 'light' ? 'dark' : 'auto';
+            let next;
+            if (prev === 'auto') {
+                next = 'light';
+            } else if (prev === 'light') {
+                next = 'dark';
+            } else {
+                next = 'auto';
+            }
             saveThemePreference(next);
             return next;
         });
@@ -8371,11 +8511,18 @@ function SCANProductsPage() {
             const entryCount = countRow ? parseInt(countRow.count, 10) : 0;
             const catStatus = catalogRow ? catalogRow.status : '';
             const reloadFailed = catalogRow?.reload_status === 'Failed' || catStatus === 'Partial Success';
-            const catNote = reloadFailed ? 'Catalog file updated; configuration reload failed'
-                : catStatus === 'Success' ? 'Product catalog updated'
-                : catStatus === 'Skipped' ? (catalogRow.reason || 'Product catalog update skipped')
-                : catStatus === 'Failed' ? 'Product catalog sync failed'
-                : '';
+            let catNote;
+            if (reloadFailed) {
+                catNote = 'Catalog file updated; configuration reload failed';
+            } else if (catStatus === 'Success') {
+                catNote = 'Product catalog updated';
+            } else if (catStatus === 'Skipped') {
+                catNote = catalogRow.reason || 'Product catalog update skipped';
+            } else if (catStatus === 'Failed') {
+                catNote = 'Product catalog sync failed';
+            } else {
+                catNote = '';
+            }
             if (entryCount > 0) {
                 setCsvSyncStatus(catStatus === 'Failed' || reloadFailed ? 'error' : 'success');
                 const parts = [`${entryCount.toLocaleString()} apps`];
@@ -8792,6 +8939,42 @@ function SCANProductsPage() {
         );
     }
 
+    let themeLabel = 'Dark';
+    let ThemeIcon = MoonIcon;
+    if (themeOverride === 'auto') {
+        themeLabel = 'Auto (Splunk)';
+        ThemeIcon = PaletteIcon;
+    } else if (themeOverride === 'light') {
+        themeLabel = 'Light';
+        ThemeIcon = SunIcon;
+    }
+
+    const syncClass = (status, busy) => {
+        if (status === 'success') {
+            return 'scan-sync-ok';
+        }
+        if (status === 'error') {
+            return 'scan-sync-err';
+        }
+        return status === busy ? 'scan-sync-busy' : '';
+    };
+    let catalogSyncTitle = 'Sync product catalog and Splunkbase apps';
+    if (csvSyncStatus === 'success') {
+        catalogSyncTitle = `✓ ${csvSyncMessage}`;
+    } else if (csvSyncStatus === 'error') {
+        catalogSyncTitle = `✗ ${csvSyncMessage}`;
+    } else if (csvSyncStatus === 'syncing') {
+        catalogSyncTitle = 'Syncing…';
+    }
+    let reloadTitle = 'Force splunkd to re-read products.conf from disk (no restart needed)';
+    if (confReloadStatus === 'success') {
+        reloadTitle = '✓ products.conf reloaded';
+    } else if (confReloadStatus === 'error') {
+        reloadTitle = '✗ Reload failed';
+    } else if (confReloadStatus === 'reloading') {
+        reloadTitle = 'Reloading…';
+    }
+
     return (
         <div className={`products-page ${devMode ? 'scan-devmode-active' : ''}`}>
             {/* Dev Mode Banner */}
@@ -8899,11 +9082,11 @@ function SCANProductsPage() {
                     <button type="button"
                         className="scan-util-pill scan-util-theme"
                         onClick={handleThemeCycle}
-                        title={`Theme: ${themeOverride === 'auto' ? 'Auto (Splunk)' : themeOverride === 'light' ? 'Light' : 'Dark'} — click to cycle`}
-                        aria-label={`Theme: ${themeOverride === 'auto' ? 'Auto (Splunk)' : themeOverride === 'light' ? 'Light' : 'Dark'}`}
+                        title={`Theme: ${themeLabel} — click to cycle`}
+                        aria-label={`Theme: ${themeLabel}`}
                     >
                         <span className="scan-util-theme-label">
-                            {React.createElement(themeOverride === 'auto' ? PaletteIcon : themeOverride === 'light' ? SunIcon : MoonIcon, { size: 14, 'aria-hidden': true })}
+                            {React.createElement(ThemeIcon, { size: 14, 'aria-hidden': true })}
                         </span>
                     </button>
                     <InfoTooltip
@@ -8923,10 +9106,10 @@ function SCANProductsPage() {
                         }
                     >
                         <button type="button"
-                            className={`scan-util-pill scan-util-sync ${csvSyncStatus === 'success' ? 'scan-sync-ok' : csvSyncStatus === 'error' ? 'scan-sync-err' : csvSyncStatus === 'syncing' ? 'scan-sync-busy' : ''}`}
+                            className={`scan-util-pill scan-util-sync ${syncClass(csvSyncStatus, 'syncing')}`}
                             onClick={handleSyncSplunkbase}
                             disabled={csvSyncStatus === 'syncing'}
-                            title={csvSyncStatus === 'success' ? `✓ ${csvSyncMessage}` : csvSyncStatus === 'error' ? `✗ ${csvSyncMessage}` : csvSyncStatus === 'syncing' ? 'Syncing…' : 'Sync product catalog and Splunkbase apps'}
+                            title={catalogSyncTitle}
                             style={{ cursor: csvSyncStatus === 'syncing' ? 'wait' : 'pointer' }}
                         >
                             Sync Catalog
@@ -8934,10 +9117,10 @@ function SCANProductsPage() {
                     </InfoTooltip>
                     {devMode && (
                         <button type="button"
-                            className={`scan-util-pill scan-util-sync ${confReloadStatus === 'success' ? 'scan-sync-ok' : confReloadStatus === 'error' ? 'scan-sync-err' : confReloadStatus === 'reloading' ? 'scan-sync-busy' : ''}`}
+                            className={`scan-util-pill scan-util-sync ${syncClass(confReloadStatus, 'reloading')}`}
                             onClick={handleConfReload}
                             disabled={confReloadStatus === 'reloading'}
-                            title={confReloadStatus === 'success' ? '✓ products.conf reloaded' : confReloadStatus === 'error' ? '✗ Reload failed' : confReloadStatus === 'reloading' ? 'Reloading…' : 'Force splunkd to re-read products.conf from disk (no restart needed)'}
+                            title={reloadTitle}
                             style={{ cursor: confReloadStatus === 'reloading' ? 'wait' : 'pointer' }}
                         >
                             {confReloadStatus === 'reloading' ? 'Reloading…' : 'Reload Conf'}
@@ -9346,7 +9529,15 @@ function SCANProductsPage() {
                                 {issues.map(issue => (
                                     <div key={`${issue.product.product_id}-${issue.type}`} className={`csc-issue-row csc-issue-row--${issue.severity}`}>
                                         <span className="csc-issue-severity-icon">
-                                            {issue.severity === 'critical' ? '\u26D4' : issue.severity === 'warning' ? '\u26A0' : '\u2139\uFE0F'}
+                                            {(() => {
+                                                if (issue.severity === 'critical') {
+                                                    return '\u26D4';
+                                                }
+                                                if (issue.severity === 'warning') {
+                                                    return '\u26A0';
+                                                }
+                                                return '\u2139\uFE0F';
+                                            })()}
                                         </span>
                                         <div className="csc-issue-content">
                                             <div className="csc-issue-title">{issue.title}</div>
@@ -9356,7 +9547,14 @@ function SCANProductsPage() {
                                                     const p = issue.product;
                                                     const installUrl = p.addon_install_url;
                                                     const uid = p.addon_splunkbase_uid || (appidToUidMap && appidToUidMap[p.addon]) || '';
-                                                    const href = installUrl ? createURL(installUrl) : uid ? generateSplunkbaseUrl(uid) : '';
+                                                    let href;
+                                                    if (installUrl) {
+                                                        href = createURL(installUrl);
+                                                    } else if (uid) {
+                                                        href = generateSplunkbaseUrl(uid);
+                                                    } else {
+                                                        href = '';
+                                                    }
                                                     return href ? (
                                                         <a
                                                             href={href}
@@ -9377,7 +9575,14 @@ function SCANProductsPage() {
                                                     const p = issue.product;
                                                     const installUrl = p.addon_install_url;
                                                     const uid = p.addon_splunkbase_uid || (appidToUidMap && appidToUidMap[p.addon]) || '';
-                                                    const href = installUrl ? createURL(installUrl) : uid ? generateSplunkbaseUrl(uid) : '';
+                                                    let href;
+                                                    if (installUrl) {
+                                                        href = createURL(installUrl);
+                                                    } else if (uid) {
+                                                        href = generateSplunkbaseUrl(uid);
+                                                    } else {
+                                                        href = '';
+                                                    }
                                                     return href ? (
                                                         <a
                                                             href={href}
@@ -9755,7 +9960,15 @@ function SCANProductsPage() {
                     </div>
                 ) : (
                     <div className="empty-section" style={{ textAlign: 'center', padding: '24px' }}>
-                        {searchQuery ? 'No custom products match your search.' : (filteredCustomProducts.length > 0 ? 'All custom products are configured — see Configured Products above.' : 'No custom products yet.')}
+                        {(() => {
+                            if (searchQuery) {
+                                return 'No custom products match your search.';
+                            }
+                            if (filteredCustomProducts.length > 0) {
+                                return 'All custom products are configured — see Configured Products above.';
+                            }
+                            return 'No custom products yet.';
+                        })()}
                     </div>
                 )}
                 <div style={{ marginTop: '12px' }}>
