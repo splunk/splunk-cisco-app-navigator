@@ -1157,9 +1157,7 @@ function renderFormattedText(text) {
         const tokens = [];
         const regex = /\{(small|large|h)\}(.*?)\{\/\1\}|\*\*(.+?)\*\*|\*(.+?)\*|`(.+?)`|\[([^\]]+)\]\(([^)]+)\)/g;
         let lastIndex = 0;
-        let match;
-
-        while ((match = regex.exec(line)) !== null) {
+        for (let match = regex.exec(line); match !== null; match = regex.exec(line)) {
             // Push plain text before this match
             if (match.index > lastIndex) {
                 // eslint-disable-next-line react/no-array-index-key -- Generated text tokens use positions because the source supplies no IDs.
@@ -5466,8 +5464,7 @@ function highlightJson(text) {
     const parts = [];
     const regex = /("(?:[^"\\]|\\.)*")\s*(:)|"(?:[^"\\]|\\.)*"|\b(true|false|null)\b|(-?\d+\.?\d*(?:[eE][+-]?\d+)?)|([{}[\],])/g;
     let last = 0;
-    let m;
-    while ((m = regex.exec(text)) !== null) {
+    for (let m = regex.exec(text); m !== null; m = regex.exec(text)) {
         if (m.index > last) {parts.push(<span key={`w${last}`} className="sh-plain">{text.slice(last, m.index)}</span>);}
         if (m[1]) {
             // key
