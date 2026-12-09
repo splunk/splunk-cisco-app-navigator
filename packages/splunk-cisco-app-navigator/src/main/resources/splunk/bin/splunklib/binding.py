@@ -851,7 +851,7 @@ class Context:
             path_segment, owner=owner, app=app, sharing=sharing
         )
 
-        logger.debug("POST request to %s (body: %s)", path, mask_sensitive_data(query))
+        logger.debug("POST request to %s", path)
         all_headers = headers + self.additional_headers + self._auth_headers
         response = self.http.post(path, all_headers, **query)
         return response
