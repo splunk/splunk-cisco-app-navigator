@@ -1,6 +1,4 @@
-import releases from './releaseNotes.generated.json';
 import ChevronRight from '@splunk/react-icons/ChevronRight';
-import { readUserTheme } from '../../common/shellTheme';
 import { getThemeOptions } from '@splunk/splunk-utils/themes';
 /* eslint-disable import/no-extraneous-dependencies, react/prop-types */
 /* global SCAN_APP_VERSION, SCAN_BUILD_HASH */
@@ -29,6 +27,8 @@ import Printer from '@splunk/react-icons/Printer';
 import QuestionCircle from '@splunk/react-icons/QuestionCircle';
 import Shield from '@splunk/react-icons/Shield';
 import Wrench from '@splunk/react-icons/Wrench';
+import { readUserTheme } from '../../common/shellTheme';
+import releases from './releaseNotes.generated.json';
 
 import { PRODUCT_CATALOG } from '../products/productCatalog.generated';
 
@@ -254,8 +254,8 @@ function DataTable({ columns, rows }) {
 
 function ReleaseText({ text }) {
     return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, index) => {
-        if (part.startsWith('**')) return <strong key={index}>{part.slice(2, -2)}</strong>;
-        if (part.startsWith('`')) return <code key={index}>{part.slice(1, -1)}</code>;
+        if (part.startsWith('**')) {return <strong key={index}>{part.slice(2, -2)}</strong>;}
+        if (part.startsWith('`')) {return <code key={index}>{part.slice(1, -1)}</code>;}
         return part;
     });
 }
@@ -280,8 +280,8 @@ function ReleaseHistory() {
                     <div className="scan-guide-release-body">
                         <h4>{`Version ${release.version} — ${release.date}`}</h4>
                         {release.blocks.map((line, index) => {
-                            if (line.startsWith('### ')) return <h5 key={index}>{line.slice(4)}</h5>;
-                            if (/^[*-] /.test(line)) return <ul key={index}><li><ReleaseText text={line.slice(2)} /></li></ul>;
+                            if (line.startsWith('### ')) {return <h5 key={index}>{line.slice(4)}</h5>;}
+                            if (/^[*-] /.test(line)) {return <ul key={index}><li><ReleaseText text={line.slice(2)} /></li></ul>;}
                             return <p key={index}><ReleaseText text={line} /></p>;
                         })}
                     </div>
@@ -553,7 +553,7 @@ function UserGuideContent() {
         currentSearchIndexRef.current = nextIndex;
         match.classList.add('scan-guide-search-current');
         const panel = match.closest('details');
-        if (panel) panel.open = true;
+        if (panel) {panel.open = true;}
         setCurrentSearchIndex(nextIndex);
         setSearchStatus(`${matches.length} ${matches.length === 1 ? 'match' : 'matches'}`);
         const section = match.closest('[data-guide-section]');
@@ -609,7 +609,7 @@ function UserGuideContent() {
         if (section?.dataset?.guideSection) {setActiveSection(section.dataset.guideSection);}
         setActiveHeading(id);
         const panel = heading.closest('details');
-        if (panel) panel.open = true;
+        if (panel) {panel.open = true;}
         heading.scrollIntoView({ behavior: smoothScrollBehavior(), block: 'start' });
         window.history.replaceState(null, '', `#${id}`);
     }, [smoothScrollBehavior]);
@@ -652,7 +652,7 @@ function UserGuideContent() {
             }];
             const seen = new Set();
             section.querySelectorAll('h3, h4, summary.scan-guide-release-summary').forEach((heading) => {
-                if (heading.closest('.scan-guide-release-body')) return;
+                if (heading.closest('.scan-guide-release-body')) {return;}
                 const label = heading.matches('summary') ? heading.querySelector('.scan-guide-release-meta')?.textContent?.trim() : heading.textContent?.trim();
                 if (!label) {return;}
                 const base = heading.id || `${sectionDefinition.id}-${headingSlug(label)}`;

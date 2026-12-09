@@ -1,4 +1,3 @@
-import { readUserTheme } from '../../common/shellTheme';
 /**
  * Splunk Cisco App Navigator — Products Page ("The Glass Pane")
  *
@@ -64,6 +63,14 @@ import Card from '@splunk/react-ui/Card';
 // eslint-disable-next-line import/no-extraneous-dependencies -- Splunk UI is declared in this app's devDependencies.
 import Link from '@splunk/react-ui/Link';
 import Tooltip from '@splunk/react-ui/Tooltip';
+import { readUserTheme } from '../../common/shellTheme';
+
+// Icon mapping removed — all products now use icon_svg with letter fallback.
+
+// ─────────────────  STATIC PRODUCT CATALOG  ─────────────────
+// Generated at build time from products.conf by bin/generate-catalog.js.
+// To add/edit products, update products.conf and rebuild.
+import { PRODUCT_CATALOG } from './productCatalog.generated';
 
 // ─────────────────────────────  CONSTANTS  ─────────────────────────────
 
@@ -216,13 +223,6 @@ const GTM_PILLAR_LABELS = {
     5: 'Pillar 5: Industrial / OT',
 };
 
-// Icon mapping removed — all products now use icon_svg with letter fallback.
-
-// ─────────────────  STATIC PRODUCT CATALOG  ─────────────────
-// Generated at build time from products.conf by bin/generate-catalog.js.
-// To add/edit products, update products.conf and rebuild.
-import { PRODUCT_CATALOG } from './productCatalog.generated';
-
 // ─────────────────────────────  HELPERS  ─────────────────────────────
 
 function getConfiguredIds() {
@@ -283,7 +283,7 @@ function splunkFetch(url, options = {}) {
 }
 
 function csvToArray(val) {
-    if (!val) return [];
+    if (!val) {return [];}
     return val.split(',').map(s => s.trim()).filter(Boolean);
 }
 
@@ -325,7 +325,7 @@ function uniqueProductsById(productList, source = 'catalog') {
  * false positives like "enterprise" matching a query of "ise".
  */
 function keywordMatchesQuery(keyword, query) {
-    if (keyword === query) return true;
+    if (keyword === query) {return true;}
     const re = new RegExp(`(?:^|[\\s,\\-_/])${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:$|[\\s,\\-_/])`, 'i');
     return re.test(keyword);
 }
@@ -337,13 +337,13 @@ function keywordMatchesQuery(keyword, query) {
 function productMatchesSearch(p, q) {
     if (p.essentials_dashboards?.length && ESSENTIALS_NAME.toLowerCase().includes(q)) { return true; }
     const nameField = `${p.display_name} ${p.vendor} ${p.product_id}`.toLowerCase();
-    if (nameField.includes(q)) return true;
+    if (nameField.includes(q)) {return true;}
     const als = (p.aliases || []).map(a => a.toLowerCase());
-    if (als.some(a => a.includes(q) || q.includes(a))) return true;
+    if (als.some(a => a.includes(q) || q.includes(a))) {return true;}
     const kws = (p.keywords || []).map(k => k.toLowerCase());
-    if (kws.some(k => k === q || keywordMatchesQuery(k, q))) return true;
+    if (kws.some(k => k === q || keywordMatchesQuery(k, q))) {return true;}
     const sts = (p.sourcetypes || []).map(s => s.toLowerCase());
-    if (sts.some(s => s === q || s.includes(q))) return true;
+    if (sts.some(s => s === q || s.includes(q))) {return true;}
     return false;
 }
 
@@ -355,7 +355,7 @@ const CISCO_PRODUCT_DIRECTORY_URL = 'https://www.cisco.com/site/us/en/products/i
  * e.g. 7404 → "https://splunkbase.splunk.com/app/7404"
  */
 function generateSplunkbaseUrl(uid) {
-    if (!uid) return '';
+    if (!uid) {return '';}
     return `https://splunkbase.splunk.com/app/${uid}`;
 }
 
@@ -364,7 +364,7 @@ function generateSplunkbaseUrl(uid) {
  * e.g. "https://splunkbase.splunk.com/app/7404" → "7404"
  */
 function extractSplunkbaseUid(url) {
-    if (!url) return null;
+    if (!url) {return null;}
     const m = url.match(/\/app\/(\d+)/);
     return m ? m[1] : null;
 }
@@ -375,9 +375,9 @@ function extractSplunkbaseUid(url) {
  */
 function getProductUids(product) {
     const uids = new Set();
-    if (product.addon_splunkbase_uid) uids.add(String(product.addon_splunkbase_uid));
-    if (product.app_viz_splunkbase_uid) uids.add(String(product.app_viz_splunkbase_uid));
-    if (product.app_viz_2_splunkbase_uid) uids.add(String(product.app_viz_2_splunkbase_uid));
+    if (product.addon_splunkbase_uid) {uids.add(String(product.addon_splunkbase_uid));}
+    if (product.app_viz_splunkbase_uid) {uids.add(String(product.app_viz_splunkbase_uid));}
+    if (product.app_viz_2_splunkbase_uid) {uids.add(String(product.app_viz_2_splunkbase_uid));}
     return [...uids];
 }
 
@@ -391,19 +391,19 @@ function getAllProductUids(product, appidToUidMap) {
     mainUids.forEach(uid => uids.add(uid));
     
     // Add legacy, legacy viz, and community UIDs directly
-    (product.legacy_uids || []).forEach(uid => { if (uid) uids.add(String(uid)); });
-    (product.legacy_viz_uids || []).forEach(uid => { if (uid) uids.add(String(uid)); });
-    (product.community_uids || []).forEach(uid => { if (uid) uids.add(String(uid)); });
+    (product.legacy_uids || []).forEach(uid => { if (uid) {uids.add(String(uid));} });
+    (product.legacy_viz_uids || []).forEach(uid => { if (uid) {uids.add(String(uid));} });
+    (product.community_uids || []).forEach(uid => { if (uid) {uids.add(String(uid));} });
 
     // Also resolve addon/viz app folder names to UIDs via the lookup map
     const appFolders = [];
-    if (product.addon) appFolders.push(product.addon);
-    if (product.app_viz) appFolders.push(product.app_viz);
-    if (product.app_viz_2) appFolders.push(product.app_viz_2);
+    if (product.addon) {appFolders.push(product.addon);}
+    if (product.app_viz) {appFolders.push(product.app_viz);}
+    if (product.app_viz_2) {appFolders.push(product.app_viz_2);}
     if (appidToUidMap) {
         appFolders.forEach(folder => {
             const uid = appidToUidMap[folder];
-            if (uid) uids.add(String(uid));
+            if (uid) {uids.add(String(uid));}
         });
     }
     
@@ -426,7 +426,7 @@ function getAllProductUids(product, appidToUidMap) {
  * filter values, allowing the caller to skip Splunkbase lookups.
  */
 function sc4sCoversFilter(product, platformFilter) {
-    if (!product.sc4s_supported) return false;
+    if (!product.sc4s_supported) {return false;}
     return platformFilter.some(pf => {
         const lc = pf.toLowerCase();
         return lc.includes('cloud') || lc.includes('enterprise');
@@ -444,20 +444,20 @@ function resolveLabel(uid, staticLabel, folderName, splunkbaseData) {
 }
 
 function productSupportsVersions(product, versions, splunkbaseData, appidToUidMap) {
-    if (product.sc4s_supported) return true;
+    if (product.sc4s_supported) {return true;}
     const uidSupports = (uid) => {
         const entry = splunkbaseData[uid];
-        if (!entry || !entry.version_compatibility) return false;
+        if (!entry || !entry.version_compatibility) {return false;}
         const supported = entry.version_compatibility.split(/[|,]/).map(v => v.trim());
         return versions.some(vf => supported.includes(vf));
     };
     // If product has an addon, the addon MUST support the version
     const addonUid = product.addon_splunkbase_uid ? String(product.addon_splunkbase_uid)
         : (appidToUidMap && product.addon ? appidToUidMap[product.addon] : null);
-    if (addonUid) return uidSupports(addonUid);
+    if (addonUid) {return uidSupports(addonUid);}
     // No addon — check all other UIDs (viz apps, community apps, etc.)
     const uids = getAllProductUids(product, appidToUidMap);
-    if (uids.length === 0) return true; // no Splunkbase apps = pass through (e.g. SC4S-only)
+    if (uids.length === 0) {return true;} // no Splunkbase apps = pass through (e.g. SC4S-only)
     return uids.some(uid => uidSupports(uid));
 }
 
@@ -471,7 +471,7 @@ function sortVersionsDesc(versions) {
         const bp = b.split('.').map(Number);
         for (let i = 0; i < Math.max(ap.length, bp.length); i++) {
             const diff = (bp[i] || 0) - (ap[i] || 0);
-            if (diff !== 0) return diff;
+            if (diff !== 0) {return diff;}
         }
         return 0;
     });
@@ -490,7 +490,7 @@ async function loadProductsFromConf() {
         const c = entry.content || {};
         const d = c.disabled;
         const isDisabled = d === true || d === "true" || d === "1" || d === 1;
-        const name = entry.name;
+        const {name} = entry;
         const laUids   = csvToArray(c.legacy_uids);
         const lvUids   = csvToArray(c.legacy_viz_uids);
         const caUids   = csvToArray(c.community_uids);
@@ -594,10 +594,10 @@ async function loadProductsFromConf() {
  * Check a single Splunk app: installed? version? update available?
  */
 async function checkAppStatus(appId) {
-    if (!appId) return { installed: false, version: null, updateVersion: null, disabled: false, visible: false };
+    if (!appId) {return { installed: false, version: null, updateVersion: null, disabled: false, visible: false };}
     try {
         const res = await splunkFetch(`${APPS_LOCAL_ENDPOINT}/${encodeURIComponent(appId)}?output_mode=json`);
-        if (!res.ok) return { installed: false, version: null, updateVersion: null, disabled: false, visible: false };
+        if (!res.ok) {return { installed: false, version: null, updateVersion: null, disabled: false, visible: false };}
         const data = await res.json();
         const c = data.entry?.[0]?.content || {};
         return {
@@ -617,9 +617,9 @@ async function checkAppStatus(appId) {
  * e.g. 1234 → "1.2K", 2500000 → "2.5M", 45 → "45"
  */
 function formatCount(n) {
-    if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, '') + 'B';
-    if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
-    if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+    if (n >= 1e9) {return `${(n / 1e9).toFixed(1).replace(/\.0$/, '')  }B`;}
+    if (n >= 1e6) {return `${(n / 1e6).toFixed(1).replace(/\.0$/, '')  }M`;}
+    if (n >= 1e3) {return `${(n / 1e3).toFixed(1).replace(/\.0$/, '')  }K`;}
     return String(n);
 }
 
@@ -631,16 +631,16 @@ function formatCount(n) {
 function collectReferencedUids(productList) {
     const uids = new Set();
     for (const p of productList) {
-        if (p.addon_splunkbase_uid) uids.add(String(p.addon_splunkbase_uid));
-        if (p.app_viz_splunkbase_uid) uids.add(String(p.app_viz_splunkbase_uid));
-        if (p.app_viz_2_splunkbase_uid) uids.add(String(p.app_viz_2_splunkbase_uid));
-        if (p.sc4s_search_head_ta_splunkbase_id) uids.add(String(p.sc4s_search_head_ta_splunkbase_id));
-        if (p.netflow_addon_splunkbase_id) uids.add(String(p.netflow_addon_splunkbase_id));
-        (p.legacy_uids || []).forEach(u => { if (u) uids.add(String(u)); });
-        (p.legacy_viz_uids || []).forEach(u => { if (u) uids.add(String(u)); });
-        (p.community_uids || []).forEach(u => { if (u) uids.add(String(u)); });
-        (p.alert_action_uids || []).forEach(u => { if (u) uids.add(String(u)); });
-        (p.soar_connector_uids || []).forEach(u => { if (u) uids.add(String(u)); });
+        if (p.addon_splunkbase_uid) {uids.add(String(p.addon_splunkbase_uid));}
+        if (p.app_viz_splunkbase_uid) {uids.add(String(p.app_viz_splunkbase_uid));}
+        if (p.app_viz_2_splunkbase_uid) {uids.add(String(p.app_viz_2_splunkbase_uid));}
+        if (p.sc4s_search_head_ta_splunkbase_id) {uids.add(String(p.sc4s_search_head_ta_splunkbase_id));}
+        if (p.netflow_addon_splunkbase_id) {uids.add(String(p.netflow_addon_splunkbase_id));}
+        (p.legacy_uids || []).forEach(u => { if (u) {uids.add(String(u));} });
+        (p.legacy_viz_uids || []).forEach(u => { if (u) {uids.add(String(u));} });
+        (p.community_uids || []).forEach(u => { if (u) {uids.add(String(u));} });
+        (p.alert_action_uids || []).forEach(u => { if (u) {uids.add(String(u));} });
+        (p.soar_connector_uids || []).forEach(u => { if (u) {uids.add(String(u));} });
     }
     uids.delete('');
     return [...uids].sort();
@@ -654,7 +654,7 @@ function collectReferencedUids(productList) {
  */
 function buildSplunkbaseLookupSPL(productList) {
     const uids = collectReferencedUids(productList);
-    if (uids.length === 0) return null;
+    if (uids.length === 0) {return null;}
     const whereClause = uids.map(u => `uid=${u}`).join(' OR ');
     return `| inputlookup scan_splunkbase_apps where ${whereClause} | fields uid appid version_compatibility product_compatibility app_version title archive_status`;
 }
@@ -669,8 +669,8 @@ function sourcetypePatternToRegex(pattern) {
 }
 
 function sourcetypeMatchesPattern(sourcetype, pattern) {
-    if (!sourcetype || !pattern) return false;
-    if (!String(pattern).includes('*')) return sourcetype === pattern;
+    if (!sourcetype || !pattern) {return false;}
+    if (!String(pattern).includes('*')) {return sourcetype === pattern;}
     return sourcetypePatternToRegex(pattern).test(sourcetype);
 }
 
@@ -680,7 +680,7 @@ function sourcetypeMatchesAnyPattern(sourcetype, patterns) {
 
 function catalogSourcetypeHasFlow(catalogSourcetype, sourcetypeInfo) {
     const matchedCatalogSTs = sourcetypeInfo?.matchedCatalogSTs || [];
-    if (matchedCatalogSTs.includes(catalogSourcetype)) return true;
+    if (matchedCatalogSTs.includes(catalogSourcetype)) {return true;}
     return (sourcetypeInfo?.matchedSTs || []).some(st => sourcetypeMatchesPattern(st, catalogSourcetype));
 }
 
@@ -703,7 +703,7 @@ function buildSourcetypeMatchRegex(patterns) {
 
 function buildSourcetypeMetadataSPL(sourcetypes) {
     const pattern = buildSourcetypeMatchRegex(sourcetypes);
-    if (!pattern) return null;
+    if (!pattern) {return null;}
     const splPattern = pattern.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
     return `| metadata type=sourcetypes index=* | where match(sourcetype, "${splPattern}") | convert ctime(*Time) | table sourcetype recentTime firstTime lastTime totalCount | eventstats sum(totalCount) as GrandTotal | sort - totalCount`;
 }
@@ -965,7 +965,7 @@ async function detectAllSourcetypeData(products, onDiagnostic = () => {}) {
  */
 async function detectIndexerTierApps() {
     const csrf = getCSRFToken();
-    if (!csrf) return null;
+    if (!csrf) {return null;}
     try {
         // The subsearch filters to servers that are BOTH "indexer" AND "search_peer".
         // On standalone the local server has "indexer" but NOT "search_peer", so the
@@ -986,11 +986,11 @@ async function detectIndexerTierApps() {
             body: `search=${encodeURIComponent(spl)}&output_mode=json&exec_mode=normal&count=0&timeout=120`,
         });
         if (!dispatchRes.ok) {
-            console.warn('[SCAN] Indexer tier detection dispatch failed (HTTP ' + dispatchRes.status + ')');
+            console.warn(`[SCAN] Indexer tier detection dispatch failed (HTTP ${  dispatchRes.status  })`);
             return null;
         }
         const dispatchData = await dispatchRes.json();
-        const sid = dispatchData.sid;
+        const {sid} = dispatchData;
         if (!sid) { console.warn('[SCAN] Indexer tier detection: no SID returned'); return null; }
 
         // Poll for completion
@@ -1001,18 +1001,18 @@ async function detectIndexerTierApps() {
         while (Date.now() - start < maxWait) {
             await new Promise(r => setTimeout(r, 2000));
             const statusRes = await splunkFetch(statusUrl);
-            if (!statusRes.ok) break;
+            if (!statusRes.ok) {break;}
             const statusData = await statusRes.json();
             const state = statusData.entry?.[0]?.content?.dispatchState;
-            if (state === 'DONE' || state === 'FINALIZED') break;
+            if (state === 'DONE' || state === 'FINALIZED') {break;}
             if (state === 'FAILED') { console.warn('[SCAN] Indexer tier detection search failed'); return null; }
         }
 
         const res = await splunkFetch(resultsUrl);
-        if (!res.ok) { console.warn('[SCAN] Indexer tier detection results failed (HTTP ' + res.status + ')'); return null; }
+        if (!res.ok) { console.warn(`[SCAN] Indexer tier detection results failed (HTTP ${  res.status  })`); return null; }
         const data = await res.json();
         const rows = data.results || [];
-        if (rows.length === 0) return {};
+        if (rows.length === 0) {return {};}
         const lookup = {};
         rows.forEach(r => {
             lookup[r.title] = {
@@ -1033,9 +1033,9 @@ async function detectIndexerTierApps() {
  *   | metadata type=sourcetypes | where match(sourcetype, "pattern")
  */
 function buildSourcetypeSearchUrl(sourcetypes) {
-    if (!sourcetypes || sourcetypes.length === 0) return null;
+    if (!sourcetypes || sourcetypes.length === 0) {return null;}
     const spl = buildSourcetypeMetadataSPL(sourcetypes);
-    if (!spl) return null;
+    if (!spl) {return null;}
     return buildAppSearchUrl(spl);
 }
 
@@ -1076,7 +1076,7 @@ async function createCustomProduct(productId, fields) {
     const url = `/splunkd/__raw/servicesNS/nobody/${APP_ID}/configs/conf-products`;
     const params = new URLSearchParams({ output_mode: 'json', name: productId });
     Object.entries(fields).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== '') params.append(k, String(v));
+        if (v !== undefined && v !== null && v !== '') {params.append(k, String(v));}
     });
     const res = await splunkFetch(url, {
         method: 'POST',
@@ -1143,7 +1143,7 @@ async function deleteCustomProduct(productId) {
  *   {h}text{/h}         → heading-style text (16px bold)
  */
 function renderFormattedText(text) {
-    if (!text) return null;
+    if (!text) {return null;}
 
     // Split on pipe or literal \n to create paragraphs/line breaks
     const lines = text.replace(/\\n/g, '|').split('|');
@@ -1273,7 +1273,7 @@ function IntelligenceBadges({ appStatus, vizAppStatus, vizApp2Status, sourcetype
             items.push({ cls: 'data-none', label: sourcetypeInfo.detail || 'No data (7d)', key: 'data-none', url: sourcetypeSearchUrl });
         }
     }
-    if (items.length === 0) return null;
+    if (items.length === 0) {return null;}
 
     return (
         <div className="csc-intelligence-badges">
@@ -1299,7 +1299,7 @@ function CopyModalButton() {
     const handleClick = useCallback(() => {
         const modal = btnRef.current?.closest('[data-test="modal"]');
         const body = modal?.querySelector('.csc-sc4s-info');
-        if (!body) return;
+        if (!body) {return;}
         // Expand any collapsed sections before cloning (e.g. "Show all N detections")
         body.querySelectorAll('.csc-es-show-all-btn').forEach(btn => btn.click());
         // Allow React to re-render expanded content, then proceed
@@ -1313,8 +1313,8 @@ function CopyModalButton() {
         clone.querySelectorAll('button, input, select, .scan-modal-resize-handle, .csc-sc4s-info-footer, .csc-sc4s-info-card-icon').forEach(el => el.remove());
         // Remove install status blocks by class before classes are stripped
         clone.querySelectorAll('[class*="scan-m8-"]').forEach(el => {
-            let target = el.closest('[class*="csc-sc4s-info-section"]') ? el.closest('div[style]') : el.closest('div');
-            if (target && /install\s*status|not on this SH/i.test(target.textContent)) target.remove();
+            const target = el.closest('[class*="csc-sc4s-info-section"]') ? el.closest('div[style]') : el.closest('div');
+            if (target && /install\s*status|not on this SH/i.test(target.textContent)) {target.remove();}
         });
         // Convert info-card grids into clean separated blocks
         clone.querySelectorAll('.csc-sc4s-info-grid').forEach(grid => {
@@ -1330,7 +1330,7 @@ function CopyModalButton() {
                     block.appendChild(h);
                 }
                 card.querySelectorAll(':scope > span').forEach(sp => {
-                    if (sp.classList.contains('csc-sc4s-info-card-icon')) return;
+                    if (sp.classList.contains('csc-sc4s-info-card-icon')) {return;}
                     const p = document.createElement('p');
                     p.style.cssText = 'margin:0 0 3px;font-size:12px;line-height:1.5;color:#333;';
                     p.innerHTML = sp.innerHTML;
@@ -1407,7 +1407,7 @@ function CopyModalButton() {
         clone.querySelectorAll('h3').forEach(el => { el.style.cssText = 'margin:16px 0 6px;color:#003366;font-size:16px;font-weight:700;border-bottom:1px solid #003366;padding-bottom:4px;'; });
         clone.querySelectorAll('h4').forEach(el => { el.style.cssText = 'margin:12px 0 4px;color:#003366;font-size:14px;font-weight:700;'; });
         clone.querySelectorAll('a').forEach(el => { el.style.cssText = 'color:#0066cc;text-decoration:underline;'; });
-        clone.querySelectorAll('p').forEach(el => { if (!el.style.cssText) el.style.cssText = 'margin:0 0 8px;font-size:13px;line-height:1.5;'; });
+        clone.querySelectorAll('p').forEach(el => { if (!el.style.cssText) {el.style.cssText = 'margin:0 0 8px;font-size:13px;line-height:1.5;';} });
         clone.querySelectorAll('ul').forEach(el => { el.style.cssText = 'margin:4px 0 10px;padding-left:24px;'; });
         clone.querySelectorAll('li').forEach(el => { el.style.cssText = 'margin:0 0 4px;font-size:13px;line-height:1.5;'; });
         clone.querySelectorAll('strong').forEach(el => { el.style.cssText = 'font-weight:700;color:#1a1a1a;'; });
@@ -1417,7 +1417,7 @@ function CopyModalButton() {
         clone.querySelectorAll('th').forEach(el => { el.style.cssText = 'padding:8px 10px;border:1px solid #ccc;text-align:left;font-size:13px;font-weight:700;color:#003366;background:#f3f0ec;'; });
         clone.querySelectorAll('td').forEach(el => { el.style.cssText = 'padding:6px 10px;border:1px solid #e0e0e0;text-align:left;font-size:13px;vertical-align:top;'; });
         const wrap = `<div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#1a1a1a;line-height:1.6;background:#ffffff;max-width:700px;">${clone.innerHTML}<hr style="border:none;border-top:1px solid #ccc;margin:16px 0 6px;" /><p style="margin:0;font-size:11px;color:#888;">Generated by Splunk Cisco App Navigator (SCAN)</p></div>`;
-        const text = (clone.innerText || clone.textContent || '').trim() + '\n\nGenerated by Splunk Cisco App Navigator (SCAN)';
+        const text = `${(clone.innerText || clone.textContent || '').trim()  }\n\nGenerated by Splunk Cisco App Navigator (SCAN)`;
         copyRichToClipboard(wrap, text, () => {
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
@@ -1442,7 +1442,7 @@ function CopyModalButton() {
 
 function SC4SInfoModal({ open, onClose, productContext }) {
     const returnFocusRef = useRef(null);
-    if (!open) return null;
+    if (!open) {return null;}
     const pc = productContext || null;
     return (
         <Modal className="scan-app-modal" open returnFocus={returnFocusRef} onRequestClose={onClose} style={{ maxWidth: '820px', width: '92vw' }}>
@@ -1487,7 +1487,7 @@ function SC4SInfoModal({ open, onClose, productContext }) {
                         </div>
                     )}
                     <div className="csc-sc4s-info-hero">
-                        <div className="csc-sc4s-info-hero-icon"></div>
+                        <div className="csc-sc4s-info-hero-icon" />
                         <div className="csc-sc4s-info-hero-text">
                             <h3>Technical Overview</h3>
                             <p>SC4S is an open-source, containerized solution designed to streamline the ingestion of syslog data into Splunk. Built on the <strong>syslog-ng Open Source Edition (OSE)</strong> engine, SC4S shifts the paradigm from traditional disk-based collection to a high-performance, streaming architecture.</p>
@@ -1503,32 +1503,32 @@ function SC4SInfoModal({ open, onClose, productContext }) {
                         <h4>Key Technical Benefits</h4>
                         <div className="csc-sc4s-info-grid">
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Prescriptive & Repeatable</strong>
                                 <span>Standardized "Splunk-best-practice" approach to syslog, reducing "snowflake" configurations.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Reduced Overhead</strong>
                                 <span>Eliminates the need for a Universal Forwarder on the syslog server, simplifying architecture and reducing disk I/O.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Containerized Agility</strong>
                                 <span>Deployed via Docker or Podman for easy updates and consistent Dev/Test/Prod behavior.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Optimized Search</strong>
                                 <span>Natively balances traffic across all Splunk Indexers via HEC, preventing "hot indexers."</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Metadata Enrichment</strong>
                                 <span>Injects rich metadata (vendor, product, geo info) at the point of ingestion, beyond standard host and sourcetype.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Extensive Library</strong>
                                 <span>Out-of-the-box support for 100+ common technology platforms (Cisco, Palo Alto, Checkpoint, etc.).</span>
                             </div>
@@ -1559,28 +1559,28 @@ function SC4SInfoModal({ open, onClose, productContext }) {
                         <h4>Best Practices & Recommendations</h4>
                         <div className="csc-sc4s-info-bp">
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-warn">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Avoid Direct "514" Ingestion</strong>
                                     <p>Sending raw UDP/514 traffic directly to a Splunk Heavy Forwarder or Indexer is a deprecated practice. It lacks buffering, creates load-balancing issues, and often results in malformed data.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-good">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Use SC4S</strong>
                                     <p>For all enterprise-grade syslog requirements, especially for high-volume sources like Cisco ISE, ASA, and Firepower.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-alt">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Use a TA on a Heavy Forwarder</strong>
                                     <p>Only for "micro" environments or single-integration POCs where the overhead of a container runtime is not feasible.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Load Balancing</strong>
                                     <p>For HA environments, place a Load Balancer (F5 or HAProxy) in front of multiple SC4S instances to ensure zero data loss during maintenance.</p>
@@ -1632,7 +1632,7 @@ function SC4SInfoModal({ open, onClose, productContext }) {
 
 function NetFlowInfoModal({ open, onClose, installedApps, productContext }) {
     const returnFocusRef = useRef(null);
-    if (!open) return null;
+    if (!open) {return null;}
     const pc = productContext || null;
     const setupUrl = pc?.netflowSetupUrl || pc?.addonSetupUrl || '';
     const hasNetFlowSetup = Boolean(pc?.netflowSetupUrl);
@@ -1691,7 +1691,7 @@ function NetFlowInfoModal({ open, onClose, installedApps, productContext }) {
                         </div>
                     )}
                     <div className="csc-sc4s-info-hero">
-                        <div className="csc-sc4s-info-hero-icon"></div>
+                        <div className="csc-sc4s-info-hero-icon" />
                         <div className="csc-sc4s-info-hero-text">
                             <h3>Technical overview</h3>
                             <p>The core NetFlow solution uses <strong>3 Splunk Stream packages</strong>. For supported Cisco Catalyst SD-WAN enterprise IPFIX or High Speed Logging (HSL) fields, also install <strong>Cisco Catalyst Enhanced NetFlow Add-on (6872)</strong> on the Stream Forwarder. <strong>Cisco Catalyst Add-on for Splunk (7538)</strong> provides the SD-WAN guided setup, deployment guide, <code>cisco_netflow</code> eventtype, and bounded Common Information Model (CIM) normalization.</p>
@@ -1734,25 +1734,25 @@ function NetFlowInfoModal({ open, onClose, installedApps, productContext }) {
 
                         <div className="csc-sc4s-info-grid">
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Splunk Add-on for Stream Forwarders</strong>
                                 <span style={{ fontSize: '11px', fontStyle: 'italic' }}><a href="https://splunkbase.splunk.com/app/5238" target="_blank" rel="noopener noreferrer">Splunkbase 5238</a> &middot; Splunk</span>
                                 <span>The <strong>collection agent</strong>. Receives NetFlow/IPFIX exports from Cisco devices on configured UDP ports. Install on any <strong>Heavy Forwarder or Universal Forwarder</strong> that receives network flow traffic.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Splunk App for Stream</strong>
                                 <span style={{ fontSize: '11px', fontStyle: 'italic' }}><a href="https://splunkbase.splunk.com/app/1809" target="_blank" rel="noopener noreferrer">Splunkbase 1809</a> &middot; Splunk</span>
                                 <span>The <strong>management UI</strong>. Provides dashboards, stream configurations, and forwarder management. Install on <strong>Search Heads</strong>.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Splunk Add-on for Stream Wire Data</strong>
                                 <span style={{ fontSize: '11px', fontStyle: 'italic' }}><a href="https://splunkbase.splunk.com/app/5234" target="_blank" rel="noopener noreferrer">Splunkbase 5234</a> &middot; Splunk</span>
                                 <span>Provides Stream parsing on <strong>indexers</strong> and search-time knowledge on <strong>search heads</strong>. Install package 5234 on both tiers so indexed Stream events and search-time fields use the same supported knowledge package.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Cisco Catalyst Enhanced NetFlow Add-on</strong>
                                 <span style={{ fontSize: '11px', fontStyle: 'italic' }}><a href="https://splunkbase.splunk.com/app/6872" target="_blank" rel="noopener noreferrer">Splunkbase 6872</a> &middot; Cisco</span>
                                 <span>Provides <strong>NetFlow element mapping</strong> for supported Cisco Catalyst SD-WAN HSL and enterprise IPFIX templates. Install it on each <strong>Stream Forwarder</strong> that decodes those records. If Splunk App for Stream does not show the Cisco stream definition, also install package 6872 on its search head for management visibility.</span>
@@ -1849,22 +1849,22 @@ function NetFlowInfoModal({ open, onClose, installedApps, productContext }) {
                         <h4>Technical benefits</h4>
                         <div className="csc-sc4s-info-grid">
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Cisco SD-WAN visibility</strong>
                                 <span>Cisco Catalyst Enhanced NetFlow Add-on decodes supported Cisco Catalyst SD-WAN enterprise HSL/IPFIX information elements. Cisco Catalyst Add-on for Splunk adds the <code>cisco_netflow</code> eventtype and bounded field normalization.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Flow aggregation</strong>
                                 <span>Stream aggregation can reduce indexed volume. Validate retained fields, event counts, and troubleshooting value with representative traffic before production use.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Multiple protocols</strong>
                                 <span>Splunk Stream supports NetFlow v5, NetFlow v9, IPFIX, sFlow v5, and jFlow over UDP. SPAN and ERSPAN are separate packet-mirroring inputs, not NetFlow protocol variants.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>CIM alignment</strong>
                                 <span>Splunk Add-on for Stream Wire Data supplies Stream parsing and search-time knowledge. Cisco Catalyst Add-on for Splunk adds the <code>cisco_netflow</code> eventtype, Network Traffic tags, and bounded field normalization; package 6872 does not make every enterprise field CIM-compliant.</span>
                             </div>
@@ -1875,35 +1875,35 @@ function NetFlowInfoModal({ open, onClose, installedApps, productContext }) {
                         <h4>Best practices</h4>
                         <div className="csc-sc4s-info-bp">
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-good">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Install all 3 Stream packages</strong>
                                     <p>Install Splunk Add-on for Stream Forwarders (5238) on flow collectors, Splunk App for Stream (1809) on search heads, and Splunk Add-on for Stream Wire Data (5234) on indexers and search heads.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-good">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Add Cisco Enhanced NetFlow for Catalyst SD-WAN</strong>
                                     <p>Cisco Catalyst Enhanced NetFlow Add-on (6872) supports Cisco Catalyst SD-WAN HSL and IPFIX templates. Install it on Stream Forwarders that decode those records. Do not use it as the default enterprise decoder for other IOS-XE, IOS-XR, NX-OS, ACI, or Meraki exporters.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-good">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Use the Catalyst TA workflow for SD-WAN</strong>
                                     <p>Open <strong>Application Setup → Cisco Catalyst SD-WAN → NetFlow</strong> in Cisco Catalyst Add-on for Splunk. Check dependencies, choose v9/HSL or v10/Unified Logging, configure receiver 0, confirm the destination index, and validate one canary edge.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-good">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Keep one production definition enabled</strong>
                                     <p>Splunk Stream owns the production <code>stream:netflow</code> sourcetype. Use <code>eventtype=cisco_netflow</code> for CIM-scoped searches, and avoid duplicate indexing from overlapping enabled definitions.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Validate capacity before expansion</strong>
                                     <p>Start with one canary edge. Measure packet rate, decoded records, UDP receive loss, template misses, CPU, queue growth, indexed bytes, and indexing delay before expanding to the planned collector load.</p>
@@ -1939,14 +1939,14 @@ function NetFlowInfoModal({ open, onClose, installedApps, productContext }) {
 
 function HFInfoModal({ open, onClose, isCloud }) {
     const returnFocusRef = useRef(null);
-    if (!open) return null;
+    if (!open) {return null;}
     return (
         <Modal className="scan-app-modal" open returnFocus={returnFocusRef} onRequestClose={onClose} style={{ maxWidth: '720px', width: '92vw' }}>
             <Modal.Header title="Heavy Forwarder Deployment" />
             <Modal.Body>
                 <div className="csc-sc4s-info" style={{ '--info-accent': '#0A60FF' }}>
                     <div className="csc-sc4s-info-hero">
-                        <div className="csc-sc4s-info-hero-icon"></div>
+                        <div className="csc-sc4s-info-hero-icon" />
                         <div className="csc-sc4s-info-hero-text">
                             <h3>What is a Heavy Forwarder?</h3>
                             <p>A <strong>Heavy Forwarder (HF)</strong> is a full Splunk Enterprise instance configured to forward data to indexers rather than indexing it locally. It provides capabilities that Universal Forwarders cannot — such as receiving <strong>syslog (TCP/UDP)</strong>, running <strong>HEC (HTTP Event Collector)</strong> endpoints, and performing <strong>data routing, filtering, and masking</strong> before forwarding.</p>
@@ -1957,22 +1957,22 @@ function HFInfoModal({ open, onClose, isCloud }) {
                         <h4>When Do You Need a Heavy Forwarder?</h4>
                         <div className="csc-sc4s-info-grid">
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Syslog Collection</strong>
                                 <span>When Cisco devices send syslog over TCP/UDP, a Heavy Forwarder can act as the syslog receiver with the appropriate Splunk Add-on installed.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>API / HEC Inputs</strong>
                                 <span>Some Cisco add-ons require modular inputs or scripted inputs that pull data from APIs. These run on the Heavy Forwarder, not the Search Head.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Data Routing & Filtering</strong>
                                 <span>Heavy Forwarders can route data to specific indexes, filter out unwanted events, and mask sensitive fields before forwarding to indexers.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Splunk Cloud Deployments</strong>
                                 <span>In Splunk Cloud, you cannot enable TCP/UDP inputs directly. A Heavy Forwarder bridges your on-prem data sources to your Cloud environment.</span>
                             </div>
@@ -1984,7 +1984,7 @@ function HFInfoModal({ open, onClose, isCloud }) {
                             <h4>Splunk Cloud Note</h4>
                             <div className="csc-sc4s-info-bp">
                                 <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-warn">
-                                    <span className="csc-sc4s-info-bp-marker"></span>
+                                    <span className="csc-sc4s-info-bp-marker" />
                                     <div>
                                         <strong>Restricted Permissions</strong>
                                         <p>In Splunk Cloud, certain permissions are restricted, such as enabling TCP/UDP streams directly. Contact Splunk Cloud Support to request the necessary permissions, or set up the add-on locally using a Heavy Forwarder and configure a secure connection to your Splunk Cloud instance.</p>
@@ -2166,9 +2166,9 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
     const [sortDirection, setSortDirection] = useState('asc');
 
     // Portal-based resizable modal (bypasses @splunk/react-ui Modal + react-spring)
-    const INIT_W = 960, INIT_H = 640;
-    const MIN_W = 600, MAX_W = Math.round(window.innerWidth * 0.96);
-    const MIN_H = 400, MAX_H = Math.round(window.innerHeight * 0.92);
+    const INIT_W = 960; const INIT_H = 640;
+    const MIN_W = 600; const MAX_W = Math.round(window.innerWidth * 0.96);
+    const MIN_H = 400; const MAX_H = Math.round(window.innerHeight * 0.92);
     const [size, setSize] = useState({ w: INIT_W, h: INIT_H });
     const [pos, setPos] = useState({ x: Math.round((window.innerWidth - INIT_W) / 2), y: Math.max(24, Math.round((window.innerHeight - INIT_H) / 2)) });
     const [isDragging, setIsDragging] = useState(false);
@@ -2178,14 +2178,14 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
 
     // Drag-to-move (header)
     const onDragStart = useCallback((e) => {
-        if (e.target.closest('button')) return; // don't drag on close button
+        if (e.target.closest('button')) {return;} // don't drag on close button
         e.preventDefault();
         dragRef.current = { x: e.clientX, y: e.clientY, startX: pos.x, startY: pos.y };
         setIsDragging(true);
     }, [pos]);
 
     useEffect(() => {
-        if (!isDragging) return;
+        if (!isDragging) {return;}
         const onMove = (e) => {
             const dx = e.clientX - dragRef.current.x;
             const dy = e.clientY - dragRef.current.y;
@@ -2206,7 +2206,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
     }, [size]);
 
     useEffect(() => {
-        if (!isResizing) return;
+        if (!isResizing) {return;}
         const onMove = (e) => {
             const dx = e.clientX - resizeRef.current.x;
             const dy = e.clientY - resizeRef.current.y;
@@ -2230,8 +2230,8 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
 
     // ESC key to close
     useEffect(() => {
-        if (!open) return;
-        const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+        if (!open) {return;}
+        const onKey = (e) => { if (e.key === 'Escape') {onClose();} };
         document.addEventListener('keydown', onKey);
         return () => document.removeEventListener('keydown', onKey);
     }, [open, onClose]);
@@ -2239,11 +2239,11 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
 
     // Build tier version rows for addon + app_viz + app_viz_2
     const tierRows = useMemo(() => {
-        if (!installedApps) return [];
+        if (!installedApps) {return [];}
         const apps = [];
-        if (addonApp) apps.push({ id: addonApp, label: addonLabel || addonApp, role: 'Add-on' });
-        if (appViz) apps.push({ id: appViz, label: appViz, role: 'App' });
-        if (appViz2) apps.push({ id: appViz2, label: appViz2, role: 'App' });
+        if (addonApp) {apps.push({ id: addonApp, label: addonLabel || addonApp, role: 'Add-on' });}
+        if (appViz) {apps.push({ id: appViz, label: appViz, role: 'App' });}
+        if (appViz2) {apps.push({ id: appViz2, label: appViz2, role: 'App' });}
         return apps.map(a => {
             const sh = installedApps[a.id];
             const isAddon = a.role === 'Add-on';
@@ -2274,7 +2274,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
     }, [addonApp, addonLabel, appViz, appViz2, installedApps, indexerApps]);
 
     useEffect(() => {
-        if (!open || !sourcetypes || sourcetypes.length === 0) return;
+        if (!open || !sourcetypes || sourcetypes.length === 0) {return;}
         let cancelled = false;
         setLoading(true);
         setError(null);
@@ -2326,13 +2326,13 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                 setSearchSpl(spl);
 
                 const csrf = getCSRFToken();
-                if (!csrf) throw new Error('No CSRF token');
+                if (!csrf) {throw new Error('No CSRF token');}
                 const res = await splunkFetch(SEARCH_ENDPOINT, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                     body: `search=${encodeURIComponent(spl)}&output_mode=json&exec_mode=oneshot&count=0&timeout=60`,
                 });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) {throw new Error(`HTTP ${res.status}`);}
                 const data = await res.json();
                 const rows = data.results || [];
 
@@ -2356,18 +2356,18 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                     }
                 });
 
-                if (!cancelled) setResults(lookup);
+                if (!cancelled) {setResults(lookup);}
             } catch (e) {
-                if (!cancelled) setError(e.message || 'Failed to load props.conf data');
+                if (!cancelled) {setError(e.message || 'Failed to load props.conf data');}
             } finally {
-                if (!cancelled) setLoading(false);
+                if (!cancelled) {setLoading(false);}
             }
         })();
 
         return () => { cancelled = true; };
     }, [open, sourcetypes]);
 
-    if (!open) return null;
+    if (!open) {return null;}
 
     const sortedSts = results ? Object.keys(results).sort((a, b) => {
         const dir = sortDirection === 'asc' ? 1 : -1;
@@ -2377,9 +2377,9 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
         if (sortColumn === 'defining_apps') {
             const aVal = (results[a].defining_apps || []).join(', ');
             const bVal = (results[b].defining_apps || []).join(', ');
-            if (!aVal && !bVal) return a.localeCompare(b);
-            if (!aVal) return 1;
-            if (!bVal) return -1;
+            if (!aVal && !bVal) {return a.localeCompare(b);}
+            if (!aVal) {return 1;}
+            if (!bVal) {return -1;}
             return dir * aVal.localeCompare(bVal);
         }
         // Config columns: group empty/missing together at the end
@@ -2387,9 +2387,9 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
         const bRaw = results[b][sortColumn];
         const aEmpty = aRaw === null || aRaw === undefined || aRaw === '';
         const bEmpty = bRaw === null || bRaw === undefined || bRaw === '';
-        if (aEmpty && bEmpty) return a.localeCompare(b);
-        if (aEmpty) return 1;
-        if (bEmpty) return -1;
+        if (aEmpty && bEmpty) {return a.localeCompare(b);}
+        if (aEmpty) {return 1;}
+        if (bEmpty) {return -1;}
         return dir * String(aRaw).localeCompare(String(bRaw));
     }) : [];
     const handleSort = (col) => {
@@ -2412,7 +2412,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
         });
     });
 
-    if (!open) return null;
+    if (!open) {return null;}
 
     const modalStyle = {
         position: 'fixed',
@@ -2592,7 +2592,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                     {error && (
                         <div className="csc-sc4s-info-bp">
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-warn">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div><strong>Error:</strong> {error}</div>
                             </div>
                         </div>
@@ -2836,7 +2836,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
 
 function SOARInfoModal({ open, onClose, soarConnectorUids, splunkbaseData, productName }) {
     const returnFocusRef = useRef(null);
-    if (!open) return null;
+    if (!open) {return null;}
     const connectors = (soarConnectorUids || []).map(uid => {
         const sb = splunkbaseData && splunkbaseData[uid];
         return { uid, label: sb ? (sb.title || sb.appid || `App #${uid}`) : `App #${uid}` };
@@ -2847,7 +2847,7 @@ function SOARInfoModal({ open, onClose, soarConnectorUids, splunkbaseData, produ
             <Modal.Body>
                 <div className="csc-sc4s-info" style={{ '--info-accent': '#00838f' }}>
                     <div className="csc-sc4s-info-hero">
-                        <div className="csc-sc4s-info-hero-icon"></div>
+                        <div className="csc-sc4s-info-hero-icon" />
                         <div className="csc-sc4s-info-hero-text">
                             <h3>Security Orchestration, Automation & Response</h3>
                             <p>Splunk SOAR (formerly Phantom) enables organizations to <strong>automate security workflows</strong>, orchestrate actions across tools, and respond to threats in seconds rather than hours. SOAR connectors bridge Splunk SOAR with {productName ? <strong>{productName}</strong> : 'Cisco products'}, enabling automated investigation, containment, and remediation playbooks.</p>
@@ -2863,22 +2863,22 @@ function SOARInfoModal({ open, onClose, soarConnectorUids, splunkbaseData, produ
                         <h4>Key Capabilities</h4>
                         <div className="csc-sc4s-info-grid">
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Automated Playbooks</strong>
                                 <span>Build visual, code-free playbooks that trigger on Splunk alerts or external events. Automate triage, enrichment, containment, and remediation workflows.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Bi-Directional Actions</strong>
                                 <span>SOAR connectors support both <em>investigative</em> actions (pull data from Cisco) and <em>response</em> actions (push changes to Cisco devices like blocking IPs, quarantining hosts, or updating policies).</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Case Management</strong>
                                 <span>Centralized workspace for security analysts to collaborate on incidents with full audit trails, evidence collection, and SLA tracking.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
-                                <span className="csc-sc4s-info-card-icon"></span>
+                                <span className="csc-sc4s-info-card-icon" />
                                 <strong>Threat Intelligence</strong>
                                 <span>Integrate with Cisco Talos and other threat intel feeds to automatically enrich IOCs, score risk, and prioritize investigations.</span>
                             </div>
@@ -2919,21 +2919,21 @@ function SOARInfoModal({ open, onClose, soarConnectorUids, splunkbaseData, produ
                         <h4>Best Practices</h4>
                         <div className="csc-sc4s-info-bp">
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-good">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Install Connectors from Splunkbase</strong>
                                     <p>SOAR connectors are installed within SOAR's "Apps" menu, not via Splunk Enterprise. Download from Splunkbase and import into your SOAR instance.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-good">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Use Service Accounts</strong>
                                     <p>Configure SOAR connectors with dedicated service accounts (not personal credentials) with least-privilege access for each Cisco product integration.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-good">
-                                <span className="csc-sc4s-info-bp-marker"></span>
+                                <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Start with Investigation Playbooks</strong>
                                     <p>Before enabling automated response actions, start with investigative playbooks that enrich and triage. Graduate to automated containment once confidence is established.</p>
@@ -2964,7 +2964,7 @@ function SOARInfoModal({ open, onClose, soarConnectorUids, splunkbaseData, produ
 
 function AlertActionsInfoModal({ open, onClose, alertActionUids, splunkbaseData, productName }) {
     const returnFocusRef = useRef(null);
-    if (!open) return null;
+    if (!open) {return null;}
     const actions = (alertActionUids || []).map(uid => {
         const sb = splunkbaseData && splunkbaseData[uid];
         return { uid, label: sb ? (sb.title || sb.appid || `App #${uid}`) : `App #${uid}` };
@@ -2974,7 +2974,7 @@ function AlertActionsInfoModal({ open, onClose, alertActionUids, splunkbaseData,
             <Modal.Header title="Alert Actions" />
             <Modal.Body>
                 <div className="csc-sc4s-info" style={{ fontSize: '13px' }}>
-                    <p>This product has <strong>custom alert actions</strong> available on Splunkbase. Install them to send Splunk alerts to {productName ? productName : 'Cisco'} systems (e.g. create tickets, trigger workflows).</p>
+                    <p>This product has <strong>custom alert actions</strong> available on Splunkbase. Install them to send Splunk alerts to {productName || 'Cisco'} systems (e.g. create tickets, trigger workflows).</p>
                     {actions.length > 0 && (
                         <div style={{ marginTop: '12px' }}>
                             <h4 style={{ marginBottom: '8px' }}>Available alert actions</h4>
@@ -3006,14 +3006,14 @@ function AlertActionsInfoModal({ open, onClose, alertActionUids, splunkbaseData,
 function ITOpsContentModal({ open, onClose, itsiContentPack, iteLearnContent, iteLearnProcedures, iteLearnProcedureCount, productName, installedApps }) {
     const returnFocusRef = useRef(null);
     const [showProcedures, setShowProcedures] = useState(false);
-    if (!open) return null;
+    if (!open) {return null;}
     const pack = itsiContentPack || {};
     const hasItsi = !!pack.label;
     const procedures = iteLearnProcedures || [];
     const procCount = iteLearnProcedureCount || 0;
     const hasIteLearn = iteLearnContent && procCount > 0;
-    const itsiInstalled = installedApps?.['itsi'];
-    const iteInstalled = installedApps?.['it_essentials_learn'];
+    const itsiInstalled = installedApps?.itsi;
+    const iteInstalled = installedApps?.it_essentials_learn;
 
     return (
         <Modal className="scan-app-modal" open returnFocus={returnFocusRef} onRequestClose={onClose} style={{ maxWidth: '860px', width: '92vw' }}>
@@ -3021,7 +3021,7 @@ function ITOpsContentModal({ open, onClose, itsiContentPack, iteLearnContent, it
             <Modal.Body>
                 <div className="csc-sc4s-info" style={{ '--info-accent': '#2e7d32' }}>
                     <div className="csc-sc4s-info-hero">
-                        <div className="csc-sc4s-info-hero-icon"></div>
+                        <div className="csc-sc4s-info-hero-icon" />
                         <div className="csc-sc4s-info-hero-text">
                             <h3>IT Operations</h3>
                             <p>
@@ -3156,7 +3156,7 @@ function SecOpsContentModal({ open, onClose, productName, esCompatible, cimDataM
     const returnFocusRef = useRef(null);
     const [showDetections, setShowDetections] = useState(false);
     const [showSseUseCases, setShowSseUseCases] = useState(false);
-    if (!open) return null;
+    if (!open) {return null;}
     const models = cimDataModels || [];
     const stories = escuStories || [];
     const detections = escuDetections || [];
@@ -3165,8 +3165,8 @@ function SecOpsContentModal({ open, onClose, productName, esCompatible, cimDataM
     const sseList = sseUseCases || [];
     const sseCount = sseUseCaseCount || 0;
     const hasSse = sseContent && sseCount > 0;
-    const esInstalled = installedApps?.['SplunkEnterpriseSecuritySuite'];
-    const sseInstalled = installedApps?.['Splunk_Security_Essentials'];
+    const esInstalled = installedApps?.SplunkEnterpriseSecuritySuite;
+    const sseInstalled = installedApps?.Splunk_Security_Essentials;
 
     return (
         <Modal className="scan-app-modal" open returnFocus={returnFocusRef} onRequestClose={onClose} style={{ maxWidth: '900px', width: '92vw' }}>
@@ -3174,7 +3174,7 @@ function SecOpsContentModal({ open, onClose, productName, esCompatible, cimDataM
             <Modal.Body>
                 <div className="csc-sc4s-info" style={{ '--info-accent': '#455a64' }}>
                     <div className="csc-sc4s-info-hero">
-                        <div className="csc-sc4s-info-hero-icon"></div>
+                        <div className="csc-sc4s-info-hero-icon" />
                         <div className="csc-sc4s-info-hero-text">
                             <h3>Security Operations</h3>
                             <p>
@@ -3217,7 +3217,7 @@ function SecOpsContentModal({ open, onClose, productName, esCompatible, cimDataM
                                         <div className="csc-es-stories" style={{ marginTop: '6px' }}>
                                             {stories.map(s => (
                                                 <div key={s} className="csc-es-story-item">
-                                                    <span className="csc-es-story-icon"></span>
+                                                    <span className="csc-es-story-icon" />
                                                     <span>{s}</span>
                                                 </div>
                                             ))}
@@ -3319,10 +3319,10 @@ function SecOpsContentModal({ open, onClose, productName, esCompatible, cimDataM
 
 function BestPracticesModal({ open, onClose, product, platformType, splunkbaseData }) {
     const returnFocusRef = useRef(null);
-    if (!open || !product) return null;
+    if (!open || !product) {return null;}
     const tips = getBestPractices(product, platformType, splunkbaseData);
     return (
-        <Modal className="scan-app-modal" open={true} returnFocus={returnFocusRef} onRequestClose={onClose} style={{ maxWidth: '640px', width: '92vw' }}>
+        <Modal className="scan-app-modal" open returnFocus={returnFocusRef} onRequestClose={onClose} style={{ maxWidth: '640px', width: '92vw' }}>
             <Modal.Header title={`Best Practices — ${product.display_name}`} />
             <Modal.Body>
                 <div className="csc-sc4s-info" style={{ fontSize: '13px', lineHeight: '1.7' }}>
@@ -3361,7 +3361,7 @@ function BestPracticesModal({ open, onClose, product, platformType, splunkbaseDa
 
 function LegacyAuditModal({ open, onClose, legacyUids, installedApps, indexerApps, splunkbaseData, onMigrate }) {
     const returnFocusRef = useRef(null);
-    if (!open) return null;
+    if (!open) {return null;}
 
     // Resolve each UID to an enriched object via splunkbaseData
     const allApps = (legacyUids || []).map(uid => {
@@ -3430,7 +3430,7 @@ function LegacyAuditModal({ open, onClose, legacyUids, installedApps, indexerApp
     };
 
     return (
-        <Modal className="scan-app-modal" open={true} returnFocus={returnFocusRef} onRequestClose={onClose} style={{ maxWidth: '820px', width: '92vw' }}>
+        <Modal className="scan-app-modal" open returnFocus={returnFocusRef} onRequestClose={onClose} style={{ maxWidth: '820px', width: '92vw' }}>
             <Modal.Header title="Legacy Debt Audit Report" />
             <Modal.Body>
                 <div className="csc-sc4s-info">
@@ -3520,7 +3520,7 @@ function FeedbackModal() { return null; }
 function FeedbackTab() {
     return (
         <button className="scan-feedback-tab" onClick={() => window.open(GITHUB_ISSUES_URL, '_blank', 'noopener,noreferrer')} title="Give Feedback on GitHub">
-            <span className="scan-feedback-tab-icon"></span>
+            <span className="scan-feedback-tab-icon" />
             <span className="scan-feedback-tab-text">Give Feedback</span>
         </button>
     );
@@ -3541,7 +3541,7 @@ function InfoTooltip({ placement = 'bottom', width = 500, delay = 400, content, 
 
     // Drag listeners
     useEffect(() => {
-        if (!isDragging) return;
+        if (!isDragging) {return;}
         const onMove = (e) => {
             setCoords({ top: e.clientY - dragOffset.y, left: e.clientX - dragOffset.x });
         };
@@ -3555,10 +3555,10 @@ function InfoTooltip({ placement = 'bottom', width = 500, delay = 400, content, 
     }, [isDragging, dragOffset]);
 
     const show = useCallback(() => {
-        if (pinned) return;
+        if (pinned) {return;}
         clearTimeout(timer.current);
         timer.current = setTimeout(() => {
-            if (!wrapperRef.current) return;
+            if (!wrapperRef.current) {return;}
             const r = wrapperRef.current.getBoundingClientRect();
             const vw = window.innerWidth;
             const vh = window.innerHeight;
@@ -3586,15 +3586,15 @@ function InfoTooltip({ placement = 'bottom', width = 500, delay = 400, content, 
     }, [pinned, placement, width, delay]);
 
     const hide = useCallback(() => {
-        if (pinned) return;
+        if (pinned) {return;}
         clearTimeout(timer.current);
         timer.current = setTimeout(() => {
-            if (!hoveringTip.current) setVisible(false);
+            if (!hoveringTip.current) {setVisible(false);}
         }, 400);
     }, [pinned]);
 
     const handleDragStart = useCallback((e) => {
-        if (!pinned || !tooltipRef.current) return;
+        if (!pinned || !tooltipRef.current) {return;}
         const rect = tooltipRef.current.getBoundingClientRect();
         setDragOffset({ x: e.clientX - rect.left, y: e.clientY - rect.top });
         setIsDragging(true);
@@ -3893,15 +3893,15 @@ function generateCustomerSummary(product, splunkbaseData) {
     }
 
     const docs = [];
-    if (product.learn_more_url) docs.push({ label: 'Product page', url: product.learn_more_url });
-    if (product.addon_docs_url) docs.push({ label: 'Add-on documentation', url: product.addon_docs_url });
-    if (product.addon_setup_url) docs.push({ label: 'Add-on guided setup', url: product.addon_setup_url });
-    if (product.addon_troubleshoot_url) docs.push({ label: 'Add-on troubleshooting', url: product.addon_troubleshoot_url });
-    if (product.app_viz_docs_url) docs.push({ label: 'App documentation', url: product.app_viz_docs_url });
-    if (product.app_viz_troubleshoot_url) docs.push({ label: 'App troubleshooting', url: product.app_viz_troubleshoot_url });
-    if (product.sc4s_url) docs.push({ label: 'SC4S documentation', url: product.sc4s_url });
-    if (product.stream_docs_url) docs.push({ label: 'Splunk Stream documentation', url: product.stream_docs_url });
-    if (product.netflow_addon_docs_url) docs.push({ label: 'NetFlow add-on docs', url: product.netflow_addon_docs_url });
+    if (product.learn_more_url) {docs.push({ label: 'Product page', url: product.learn_more_url });}
+    if (product.addon_docs_url) {docs.push({ label: 'Add-on documentation', url: product.addon_docs_url });}
+    if (product.addon_setup_url) {docs.push({ label: 'Add-on guided setup', url: product.addon_setup_url });}
+    if (product.addon_troubleshoot_url) {docs.push({ label: 'Add-on troubleshooting', url: product.addon_troubleshoot_url });}
+    if (product.app_viz_docs_url) {docs.push({ label: 'App documentation', url: product.app_viz_docs_url });}
+    if (product.app_viz_troubleshoot_url) {docs.push({ label: 'App troubleshooting', url: product.app_viz_troubleshoot_url });}
+    if (product.sc4s_url) {docs.push({ label: 'SC4S documentation', url: product.sc4s_url });}
+    if (product.stream_docs_url) {docs.push({ label: 'Splunk Stream documentation', url: product.stream_docs_url });}
+    if (product.netflow_addon_docs_url) {docs.push({ label: 'NetFlow add-on docs', url: product.netflow_addon_docs_url });}
 
     if (docs.length > 0) {
         html.push(`<h3 style="margin:12px 0 4px;font-size:13px;color:#003366;">Documentation &amp; Links</h3><ul style="margin:0 0 8px;padding-left:20px;">`);
@@ -4093,11 +4093,11 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
 
     // Dependency summary
     const depItems = [];
-    if (addon) depItems.push({ label: 'Add-on', installed: !!appStatus?.installed, disabled: !!appStatus?.disabled });
-    if (app_viz) depItems.push({ label: 'Viz App', installed: !!vizAppStatus?.installed, disabled: !!vizAppStatus?.disabled });
-    if (app_viz_2) depItems.push({ label: 'Viz App 2', installed: !!vizApp2Status?.installed, disabled: !!vizApp2Status?.disabled });
-    if (sc4s_supported && !addon) depItems.push({ label: 'SC4S', installed: true, sc4sOnly: true });
-    if (netflow_supported) depItems.push({ label: 'NetFlow', installed: !!netflowAddonStatus?.installed });
+    if (addon) {depItems.push({ label: 'Add-on', installed: !!appStatus?.installed, disabled: !!appStatus?.disabled });}
+    if (app_viz) {depItems.push({ label: 'Viz App', installed: !!vizAppStatus?.installed, disabled: !!vizAppStatus?.disabled });}
+    if (app_viz_2) {depItems.push({ label: 'Viz App 2', installed: !!vizApp2Status?.installed, disabled: !!vizApp2Status?.disabled });}
+    if (sc4s_supported && !addon) {depItems.push({ label: 'SC4S', installed: true, sc4sOnly: true });}
+    if (netflow_supported) {depItems.push({ label: 'NetFlow', installed: !!netflowAddonStatus?.installed });}
     const allDeps = [...depItems];
     const depsMissing = allDeps.filter(d => !d.installed).length;
     const hasDeps = allDeps.length > 0;
@@ -4107,15 +4107,15 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
     const productDashboards = product.dashboards || (product.dashboard ? [product.dashboard] : []);
 
     const parseDashEntry = (entry) => {
-        if (!entry) return { app: null, view: '' };
+        if (!entry) {return { app: null, view: '' };}
         const slash = entry.indexOf('/');
-        if (slash > 0) return { app: entry.slice(0, slash), view: entry.slice(slash + 1) };
+        if (slash > 0) {return { app: entry.slice(0, slash), view: entry.slice(slash + 1) };}
         return { app: null, view: entry };
     };
 
     const handleLaunchDashboard = (dash) => {
         const fallbackApp = app_viz || addon;
-        if (!fallbackApp || !(vizAppStatus?.installed || appStatus?.installed)) return;
+        if (!fallbackApp || !(vizAppStatus?.installed || appStatus?.installed)) {return;}
         const { app: explicitApp, view } = parseDashEntry(dash);
         if (view) {
             const dashApp = explicitApp || app_viz || addon;
@@ -4128,7 +4128,7 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
         handleLaunchDashboard(productDashboards[0] || '');
     };
     const handleLaunchCustom = () => {
-        let cd = (product.custom_dashboard || '').trim();
+        const cd = (product.custom_dashboard || '').trim();
         if (!cd) { setLaunchMenuOpen(false); return; }
         // If the user pasted a full URL, open it directly
         if (/^https?:\/\//i.test(cd)) {
@@ -4161,8 +4161,8 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
         const sts = product.sourcetypes || [];
         if (sts.length > 0) {
             const spl = buildSourcetypeMetadataSPL(sts);
-            if (spl) window.open(buildAppSearchUrl(spl), '_blank');
-            else window.open(buildAppSearchUrl(), '_blank');
+            if (spl) {window.open(buildAppSearchUrl(spl), '_blank');}
+            else {window.open(buildAppSearchUrl(), '_blank');}
         } else {
             window.open(buildAppSearchUrl(), '_blank');
         }
@@ -4177,7 +4177,7 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
         setCustomDashMsg(null);
         try {
             await saveCustomDashboard(product_id, customDashInput.trim());
-            if (onSetCustomDashboard) onSetCustomDashboard(product_id, customDashInput.trim());
+            if (onSetCustomDashboard) {onSetCustomDashboard(product_id, customDashInput.trim());}
             setCustomDashMsg({ type: 'success', text: customDashInput.trim() ? 'Custom dashboard saved' : 'Custom dashboard cleared' });
             setTimeout(() => { setCustomDashModalOpen(false); setCustomDashMsg(null); }, 1200);
         } catch (e) {
@@ -4214,11 +4214,11 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
 
     // Close launch dropdown on outside click
     useEffect(() => {
-        if (!launchMenuOpen) return;
+        if (!launchMenuOpen) {return;}
         const handler = (e) => {
             const inWrap = launchBtnRef.current && launchBtnRef.current.contains(e.target);
             const inMenu = launchMenuRef.current && launchMenuRef.current.contains(e.target);
-            if (!inWrap && !inMenu) setLaunchMenuOpen(false);
+            if (!inWrap && !inMenu) {setLaunchMenuOpen(false);}
         };
         document.addEventListener('mousedown', handler);
         return () => document.removeEventListener('mousedown', handler);
@@ -4317,7 +4317,7 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                                 src={createURL(`/static/app/${APP_ID}/icons/${icon_svg}${document.documentElement.classList.contains('dce-dark') ? '_white' : ''}.svg`)}
                                 alt=""
                                 className="csc-product-icon-svg"
-                                onError={(e) => { e.target.style.display = 'none'; if (e.target.nextSibling) e.target.nextSibling.style.display = 'inline'; }}
+                                onError={(e) => { e.target.style.display = 'none'; if (e.target.nextSibling) {e.target.nextSibling.style.display = 'inline';} }}
                             />
                         ) : null}
                         <span className="csc-icon-fallback" style={icon_svg ? {display:'none'} : undefined}>
@@ -4684,18 +4684,18 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                                 }).filter(Boolean) : [];
                                 const hasCompat = compatEntries.length > 0;
                                 const hasSc4sCompat = sc4s_supported && !hasCompat;
-                                if (!hasLegacyInstalled && !hasCompat && !hasSc4sCompat && !hasLegacyCataloged) return null;
+                                if (!hasLegacyInstalled && !hasCompat && !hasSc4sCompat && !hasLegacyCataloged) {return null;}
                                 const tagParts = [];
-                                if (hasLegacyInstalled) tagParts.push(`${legacyInstalled.length} legacy`);
-                                if (hasLegacyCataloged && !hasLegacyInstalled) tagParts.push(`${allLegacyUids.length} legacy (catalog)`);
-                                if (hasCompat || hasSc4sCompat) tagParts.push('compat');
+                                if (hasLegacyInstalled) {tagParts.push(`${legacyInstalled.length} legacy`);}
+                                if (hasLegacyCataloged && !hasLegacyInstalled) {tagParts.push(`${allLegacyUids.length} legacy (catalog)`);}
+                                if (hasCompat || hasSc4sCompat) {tagParts.push('compat');}
                                 const renderLegacyGroup = (groupUids, groupLabel, supersededBy) => {
-                                    if (!groupUids || groupUids.length === 0) return null;
+                                    if (!groupUids || groupUids.length === 0) {return null;}
                                     const installed = groupUids.filter(uid => {
                                         const sb = splunkbaseData && splunkbaseData[uid];
                                         return sb && sb.appid && installedApps[sb.appid];
                                     });
-                                    if (installed.length === 0) return null;
+                                    if (installed.length === 0) {return null;}
                                     return (
                                         <div className="csc-dp-group">
                                             <div className="csc-dp-group-header">
@@ -4710,7 +4710,7 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                                             </div>
                                             {installed.map(uid => {
                                                 const sb = splunkbaseData && splunkbaseData[uid];
-                                                if (!sb) return null;
+                                                if (!sb) {return null;}
                                                 const legStatus = installedApps[sb.appid];
                                                 return (
                                                     <div className="csc-dep-detail" key={uid}>
@@ -4844,13 +4844,13 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                                             renderSourcetypeChips(product.sourcetypes)
                                         )}
                                         {(() => {
-                                            if (!sharedSourcetypeMap) return null;
+                                            if (!sharedSourcetypeMap) {return null;}
                                             const sharedSts = product.sourcetypes.filter(st => sharedSourcetypeMap[st] && sharedSourcetypeMap[st].length > 1);
-                                            if (sharedSts.length === 0) return null;
+                                            if (sharedSts.length === 0) {return null;}
                                             const peerNames = new Set();
                                             for (const st of sharedSts) {
                                                 for (const p of sharedSourcetypeMap[st]) {
-                                                    if (p.product_id !== product.product_id) peerNames.add(p.display_name);
+                                                    if (p.product_id !== product.product_id) {peerNames.add(p.display_name);}
                                                 }
                                             }
                                             return (
@@ -5268,7 +5268,7 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                 netflowAddonDocsUrl: netflow_addon_docs_url,
                 netflowSetupUrl: netflow_setup_url,
                 addonSetupUrl: addon_setup_url,
-                netflowAddonStatus: netflowAddonStatus,
+                netflowAddonStatus,
                 netflowConfigNotes: netflow_config_notes,
                 setupAppLabel: _addonLabel,
                 setupAppStatus: appStatus,
@@ -5317,22 +5317,22 @@ function toSplunkConf(data) {
         ];
         for (const f of SCALAR_FIELDS) {
             const v = p[f];
-            if (v !== undefined && v !== null && v !== '' && v !== false) lines.push(`${f} = ${v}`);
+            if (v !== undefined && v !== null && v !== '' && v !== false) {lines.push(`${f} = ${v}`);}
         }
         // Boolean fields
-        if (p.is_new) lines.push('is_new = true');
-        if (p.secure_networking_gtm) lines.push('secure_networking_gtm = true');
-        if (p.coverage_gap) lines.push('coverage_gap = true');
-        if (p.sc4s_supported) lines.push('sc4s_supported = true');
+        if (p.is_new) {lines.push('is_new = true');}
+        if (p.secure_networking_gtm) {lines.push('secure_networking_gtm = true');}
+        if (p.coverage_gap) {lines.push('coverage_gap = true');}
+        if (p.sc4s_supported) {lines.push('sc4s_supported = true');}
         // CSV array fields
-        if (p.sourcetypes && p.sourcetypes.length) lines.push(`sourcetypes = ${p.sourcetypes.join(',')}`);
-        if (p.current_sourcetypes && p.current_sourcetypes.length) lines.push(`current_sourcetypes = ${p.current_sourcetypes.join(',')}`);
-        if (p.legacy_sourcetypes && p.legacy_sourcetypes.length) lines.push(`legacy_sourcetypes = ${p.legacy_sourcetypes.join(',')}`);
-        if (p.dashboards && p.dashboards.length) lines.push(`dashboards = ${p.dashboards.join(',')}`);
+        if (p.sourcetypes && p.sourcetypes.length) {lines.push(`sourcetypes = ${p.sourcetypes.join(',')}`);}
+        if (p.current_sourcetypes && p.current_sourcetypes.length) {lines.push(`current_sourcetypes = ${p.current_sourcetypes.join(',')}`);}
+        if (p.legacy_sourcetypes && p.legacy_sourcetypes.length) {lines.push(`legacy_sourcetypes = ${p.legacy_sourcetypes.join(',')}`);}
+        if (p.dashboards && p.dashboards.length) {lines.push(`dashboards = ${p.dashboards.join(',')}`);}
         if (p.essentials_dashboards && p.essentials_dashboards.length) { lines.push(`essentials_dashboards = ${p.essentials_dashboards.join(',')}`); }
-        if (p.custom_dashboard) lines.push(`custom_dashboard = ${p.custom_dashboard}`);
-        if (p.keywords && p.keywords.length) lines.push(`keywords = ${p.keywords.join(',')}`);
-        if (p.aliases && p.aliases.length) lines.push(`aliases = ${p.aliases.join(',')}`);
+        if (p.custom_dashboard) {lines.push(`custom_dashboard = ${p.custom_dashboard}`);}
+        if (p.keywords && p.keywords.length) {lines.push(`keywords = ${p.keywords.join(',')}`);}
+        if (p.aliases && p.aliases.length) {lines.push(`aliases = ${p.aliases.join(',')}`);}
         // Legacy UIDs
         if (p.legacy_uids && p.legacy_uids.length) {
             lines.push(`legacy_uids = ${p.legacy_uids.join(',')}`);
@@ -5353,24 +5353,24 @@ function toSplunkConf(data) {
         // SSE
         if (p.sse_content) {
             lines.push(`sse_content = true`);
-            if (p.sse_use_case_count) lines.push(`sse_use_case_count = ${p.sse_use_case_count}`);
-            if (p.sse_use_cases && p.sse_use_cases.length) lines.push(`sse_use_cases = ${p.sse_use_cases.join(',')}`);
-            if (p.sse_data_sources && p.sse_data_sources.length) lines.push(`sse_data_sources = ${p.sse_data_sources.join(',')}`);
+            if (p.sse_use_case_count) {lines.push(`sse_use_case_count = ${p.sse_use_case_count}`);}
+            if (p.sse_use_cases && p.sse_use_cases.length) {lines.push(`sse_use_cases = ${p.sse_use_cases.join(',')}`);}
+            if (p.sse_data_sources && p.sse_data_sources.length) {lines.push(`sse_data_sources = ${p.sse_data_sources.join(',')}`);}
         }
         // ITSI
         if (p.itsi_content_pack) {
             lines.push(`itsi_content_pack_label = ${p.itsi_content_pack.label}`);
-            if (p.itsi_content_pack.docs_url) lines.push(`itsi_content_pack_docs_url = ${p.itsi_content_pack.docs_url}`);
+            if (p.itsi_content_pack.docs_url) {lines.push(`itsi_content_pack_docs_url = ${p.itsi_content_pack.docs_url}`);}
         }
         // ITE Learn
         if (p.ite_learn_content) {
             lines.push(`ite_learn_content = true`);
-            if (p.ite_learn_procedure_count) lines.push(`ite_learn_procedure_count = ${p.ite_learn_procedure_count}`);
-            if (p.ite_learn_procedures && p.ite_learn_procedures.length) lines.push(`ite_learn_procedures = ${p.ite_learn_procedures.join(',')}`);
+            if (p.ite_learn_procedure_count) {lines.push(`ite_learn_procedure_count = ${p.ite_learn_procedure_count}`);}
+            if (p.ite_learn_procedures && p.ite_learn_procedures.length) {lines.push(`ite_learn_procedures = ${p.ite_learn_procedures.join(',')}`);}
         }
         // SC4S config notes / best practices (pipe-delimited)
-        if (p.sc4s_config_notes && p.sc4s_config_notes.length) lines.push(`sc4s_config_notes = ${p.sc4s_config_notes.join('|')}`);
-        if (p.best_practices && p.best_practices.length) lines.push(`best_practices = ${p.best_practices.join('|')}`);
+        if (p.sc4s_config_notes && p.sc4s_config_notes.length) {lines.push(`sc4s_config_notes = ${p.sc4s_config_notes.join('|')}`);}
+        if (p.best_practices && p.best_practices.length) {lines.push(`best_practices = ${p.best_practices.join('|')}`);}
         sections.push(lines.join('\n'));
     }
     return sections.join('\n\n');
@@ -5384,7 +5384,7 @@ function highlightJson(text) {
     let last = 0;
     let m;
     while ((m = regex.exec(text)) !== null) {
-        if (m.index > last) parts.push(<span key={`w${last}`} className="sh-plain">{text.slice(last, m.index)}</span>);
+        if (m.index > last) {parts.push(<span key={`w${last}`} className="sh-plain">{text.slice(last, m.index)}</span>);}
         if (m[1]) {
             // key
             parts.push(<span key={`k${m.index}`} className="sh-key">{m[1]}</span>);
@@ -5401,7 +5401,7 @@ function highlightJson(text) {
         }
         last = m.index + m[0].length;
     }
-    if (last < text.length) parts.push(<span key={`e${last}`} className="sh-plain">{text.slice(last)}</span>);
+    if (last < text.length) {parts.push(<span key={`e${last}`} className="sh-plain">{text.slice(last)}</span>);}
     return parts;
 }
 
@@ -5433,7 +5433,7 @@ function highlightYaml(text) {
                 parts.push(<span key={`sp${i}`} className="sh-plain">{kvMatch[1]}</span>);
                 parts.push(<span key={`k${i}`} className="sh-key">{kvMatch[2]}</span>);
                 parts.push(<span key={`co${i}`} className="sh-colon">{kvMatch[3]}</span>);
-                if (kvMatch[4]) parts.push(highlightYamlValue(kvMatch[4], i));
+                if (kvMatch[4]) {parts.push(highlightYamlValue(kvMatch[4], i));}
             } else {
                 parts.push(<span key={`p${i}`} className="sh-plain">{line}</span>);
             }
@@ -5442,12 +5442,12 @@ function highlightYaml(text) {
     });
 }
 function highlightYamlValue(val, lineIdx) {
-    if (!val) return null;
-    if (val === 'true' || val === 'false') return <span key={`bv${lineIdx}`} className="sh-bool">{val}</span>;
-    if (val === 'null') return <span key={`nv${lineIdx}`} className="sh-null">{val}</span>;
-    if (/^-?\d+\.?\d*$/.test(val)) return <span key={`nv${lineIdx}`} className="sh-number">{val}</span>;
-    if (/^".*"$/.test(val)) return <span key={`sv${lineIdx}`} className="sh-string">{val}</span>;
-    if (/^\[\]$|^\{\}$/.test(val)) return <span key={`ev${lineIdx}`} className="sh-punct">{val}</span>;
+    if (!val) {return null;}
+    if (val === 'true' || val === 'false') {return <span key={`bv${lineIdx}`} className="sh-bool">{val}</span>;}
+    if (val === 'null') {return <span key={`nv${lineIdx}`} className="sh-null">{val}</span>;}
+    if (/^-?\d+\.?\d*$/.test(val)) {return <span key={`nv${lineIdx}`} className="sh-number">{val}</span>;}
+    if (/^".*"$/.test(val)) {return <span key={`sv${lineIdx}`} className="sh-string">{val}</span>;}
+    if (/^\[\]$|^\{\}$/.test(val)) {return <span key={`ev${lineIdx}`} className="sh-punct">{val}</span>;}
     return <span key={`sv${lineIdx}`} className="sh-string">{val}</span>;
 }
 
@@ -5488,15 +5488,15 @@ function highlightConf(text) {
 /** Simple object → YAML serializer (no external dependencies) */
 function toYaml(obj, indent = 0) {
     const pad = '  '.repeat(indent);
-    if (obj === null || obj === undefined) return `${pad}null`;
-    if (typeof obj === 'boolean' || typeof obj === 'number') return `${pad}${obj}`;
+    if (obj === null || obj === undefined) {return `${pad}null`;}
+    if (typeof obj === 'boolean' || typeof obj === 'number') {return `${pad}${obj}`;}
     if (typeof obj === 'string') {
         if (obj.includes('\n') || obj.includes(':') || obj.includes('#') || obj.includes('"') || obj.includes("'") || /^[\[\]{}&*!|>'"%@`]/.test(obj) || obj.trim() !== obj || obj === '')
-            return `${pad}"${obj.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+            {return `${pad}"${obj.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;}
         return `${pad}${obj}`;
     }
     if (Array.isArray(obj)) {
-        if (obj.length === 0) return `${pad}[]`;
+        if (obj.length === 0) {return `${pad}[]`;}
         return obj.map(item => {
             if (typeof item === 'object' && item !== null) {
                 const inner = toYaml(item, indent + 1).trimStart();
@@ -5507,7 +5507,7 @@ function toYaml(obj, indent = 0) {
     }
     if (typeof obj === 'object') {
         const entries = Object.entries(obj).filter(([, v]) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && v.length === 0));
-        if (entries.length === 0) return `${pad}{}`;
+        if (entries.length === 0) {return `${pad}{}`;}
         return entries.map(([k, v]) => {
             if (typeof v === 'object') {
                 const inner = toYaml(v, indent + 1);
@@ -5521,12 +5521,12 @@ function toYaml(obj, indent = 0) {
 
 /** Check if a value or any nested value matches a search query */
 function deepMatch(value, query) {
-    if (!query) return false;
+    if (!query) {return false;}
     const q = query.toLowerCase();
-    if (value === null || value === undefined) return 'null'.includes(q);
-    if (typeof value === 'boolean' || typeof value === 'number') return String(value).toLowerCase().includes(q);
-    if (typeof value === 'string') return value.toLowerCase().includes(q);
-    if (Array.isArray(value)) return value.some(item => deepMatch(item, query));
+    if (value === null || value === undefined) {return 'null'.includes(q);}
+    if (typeof value === 'boolean' || typeof value === 'number') {return String(value).toLowerCase().includes(q);}
+    if (typeof value === 'string') {return value.toLowerCase().includes(q);}
+    if (Array.isArray(value)) {return value.some(item => deepMatch(item, query));}
     if (typeof value === 'object') {
         return Object.entries(value).some(([k, v]) => k.toLowerCase().includes(q) || deepMatch(v, query));
     }
@@ -5535,10 +5535,10 @@ function deepMatch(value, query) {
 
 /** Highlight matching text with a <mark> tag */
 function HighlightText({ text, query }) {
-    if (!query || !text) return <>{String(text)}</>;
+    if (!query || !text) {return <>{String(text)}</>;}
     const str = String(text);
     const idx = str.toLowerCase().indexOf(query.toLowerCase());
-    if (idx === -1) return <>{str}</>;
+    if (idx === -1) {return <>{str}</>;}
     return (
         <>
             {str.slice(0, idx)}
@@ -5563,14 +5563,14 @@ function JsonTreeNode({ keyName, value, depth, defaultOpen, searchQuery, isArray
 
     // Re-expand when search changes
     useEffect(() => {
-        if (searchQuery && (matchesSearch || keyMatches)) setExpanded(true);
+        if (searchQuery && (matchesSearch || keyMatches)) {setExpanded(true);}
     }, [searchQuery, matchesSearch, keyMatches]);
 
     const toggle = () => setExpanded(prev => !prev);
 
     // Render the key label
     const renderKey = () => {
-        if (keyName === undefined || keyName === null) return null;
+        if (keyName === undefined || keyName === null) {return null;}
         const displayKey = isArrayItem ? `[${arrayIndex}]` : keyName;
         return (
             <span className="csc-tree-key">
@@ -5704,10 +5704,10 @@ function ConfigViewerModal({ open, onClose, products, initialProductId, installe
     const [treeSearch, setTreeSearch] = useState('');
 
     useEffect(() => {
-        if (initialProductId) setSelectedProduct(initialProductId);
+        if (initialProductId) {setSelectedProduct(initialProductId);}
     }, [initialProductId]);
 
-    if (!open) return null;
+    if (!open) {return null;}
 
     const INTERNAL_KEYS = new Set(['custom', 'catalog_disabled']);
 
@@ -5718,7 +5718,7 @@ function ConfigViewerModal({ open, onClose, products, initialProductId, installe
         const stData = sourcetypeData[p.product_id] || null;
         const clean = {};
         for (const [k, v] of Object.entries(p)) {
-            if (!INTERNAL_KEYS.has(k)) clean[k] = v;
+            if (!INTERNAL_KEYS.has(k)) {clean[k] = v;}
         }
         return {
             ...clean,
@@ -6059,12 +6059,12 @@ const HOLD_REASONS = {
 
 /** Compare two semver strings. Returns -1 (behind), 0 (match), 1+ (ahead) */
 function compareSemver(current, latest) {
-    if (!current || !latest) return 0;
+    if (!current || !latest) {return 0;}
     const a = current.split('.').map(Number);
     const b = latest.split('.').map(Number);
     for (let i = 0; i < 3; i++) {
-        if ((a[i] || 0) < (b[i] || 0)) return -1;
-        if ((a[i] || 0) > (b[i] || 0)) return 1;
+        if ((a[i] || 0) < (b[i] || 0)) {return -1;}
+        if ((a[i] || 0) > (b[i] || 0)) {return 1;}
     }
     return 0;
 }
@@ -6138,7 +6138,7 @@ function TechStackModal({ open, onClose }) {
         }
     };
 
-    if (!open) return null;
+    if (!open) {return null;}
 
     const renderRow = (d) => {
         const statusIcon = d.latest
@@ -6285,7 +6285,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
     }, []);
 
     useEffect(() => {
-        if (!open) return;
+        if (!open) {return;}
         if (editProduct) {
             populateFromProduct(editProduct, false);
             setCloneSource('');
@@ -6304,7 +6304,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
         setCloneSource(pid);
         if (!pid) { resetForm(); return; }
         const source = (allProducts || []).find(p => p.product_id === pid);
-        if (source) populateFromProduct(source, true);
+        if (source) {populateFromProduct(source, true);}
     }, [allProducts, populateFromProduct, resetForm]);
 
     const sortedCloneOptions = useMemo(() =>
@@ -6329,7 +6329,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
                 description: description.trim(),
                 tagline: tagline.trim(),
                 category,
-                subcategory: subcategory,
+                subcategory,
                 version: version.trim() || '1.0.0',
                 sourcetypes: sourcetypes.trim(),
                 keywords: keywords.trim(),
@@ -6369,7 +6369,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
 
     const categoryIcons = { security: '🛡️', networking: '🌐', collaboration: '🎧', observability: '📊' };
 
-    if (!open) return null;
+    if (!open) {return null;}
     return (
         <Modal className="scan-app-modal" open returnFocus={returnFocusRef} onRequestClose={onClose} style={{ maxWidth: '860px', width: '94vw' }}>
             <Modal.Header title={isEdit ? 'Edit Custom Product' : 'Add Custom Product'} />
@@ -6401,7 +6401,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
                             <div className="csc-custom-preview-name">{displayName}</div>
                             {tagline && <div className="csc-custom-preview-tagline">{tagline}</div>}
                             {vendor && <div className="csc-custom-preview-vendor">{vendor}</div>}
-                            {description && <div className="csc-custom-preview-desc">{description.length > 120 ? description.slice(0, 120) + '\u2026' : description}</div>}
+                            {description && <div className="csc-custom-preview-desc">{description.length > 120 ? `${description.slice(0, 120)  }\u2026` : description}</div>}
                         </div>
                     )}
 
@@ -6591,7 +6591,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
 
 function DeleteCustomProductModal({ open, onClose, product, onConfirm }) {
     const [deleting, setDeleting] = useState(false);
-    if (!open || !product) return null;
+    if (!open || !product) {return null;}
 
     const handleDelete = async () => {
         setDeleting(true);
@@ -6643,22 +6643,22 @@ function UniversalFinderBar({ onSearch, resultCount, totalCount, products, exter
     }, [externalQuery]);
 
     // Cleanup debounce timer on unmount
-    useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current); }, []);
+    useEffect(() => () => { if (debounceRef.current) {clearTimeout(debounceRef.current);} }, []);
 
     const keywordMap = useMemo(() => {
         const map = {};
         (products || []).forEach((p) => {
             (p.keywords || []).forEach((kw) => {
                 const k = kw.toLowerCase().trim();
-                if (!k) return;
-                if (!map[k]) map[k] = [];
-                if (!map[k].includes(p.product_id)) map[k].push(p.product_id);
+                if (!k) {return;}
+                if (!map[k]) {map[k] = [];}
+                if (!map[k].includes(p.product_id)) {map[k].push(p.product_id);}
             });
             (p.sourcetypes || []).forEach((st) => {
                 const s = st.toLowerCase().trim();
-                if (!s || s.includes('*')) return;
-                if (!map[s]) map[s] = [];
-                if (!map[s].includes(p.product_id)) map[s].push(p.product_id);
+                if (!s || s.includes('*')) {return;}
+                if (!map[s]) {map[s] = [];}
+                if (!map[s].includes(p.product_id)) {map[s].push(p.product_id);}
             });
         });
         return map;
@@ -6666,12 +6666,12 @@ function UniversalFinderBar({ onSearch, resultCount, totalCount, products, exter
 
     const broadMatchCount = useCallback((term) => {
         const q = term.toLowerCase().trim();
-        if (!q) return 0;
+        if (!q) {return 0;}
         return (products || []).filter((p) => productMatchesSearch(p, q)).length;
     }, [products]);
 
     const suggestions = useMemo(() => {
-        if (!query || query.length < 1) return [];
+        if (!query || query.length < 1) {return [];}
         const q = query.toLowerCase();
         return Object.keys(keywordMap)
             .filter((kw) => kw.startsWith(q) || kw.includes(q))
@@ -6684,24 +6684,24 @@ function UniversalFinderBar({ onSearch, resultCount, totalCount, products, exter
     const handleChange = (e) => {
         const v = e.target.value;
         setQuery(v);
-        if (debounceRef.current) clearTimeout(debounceRef.current);
+        if (debounceRef.current) {clearTimeout(debounceRef.current);}
         debounceRef.current = setTimeout(() => onSearch(v), 250);
     };
     const handleSuggestionClick = (kw) => {
         setQuery(kw);
-        if (debounceRef.current) clearTimeout(debounceRef.current);
+        if (debounceRef.current) {clearTimeout(debounceRef.current);}
         onSearch(kw);
         setFocused(false);
         setSelectedIdx(-1);
     };
     const handleClear = () => {
         setQuery('');
-        if (debounceRef.current) clearTimeout(debounceRef.current);
+        if (debounceRef.current) {clearTimeout(debounceRef.current);}
         onSearch('');
         setSelectedIdx(-1);
     };
     const handleKeyDown = (e) => {
-        if (!focused || suggestions.length === 0) return;
+        if (!focused || suggestions.length === 0) {return;}
         if (e.key === 'ArrowDown') {
             e.preventDefault();
             setSelectedIdx((prev) => (prev < suggestions.length - 1 ? prev + 1 : 0));
@@ -6834,24 +6834,24 @@ function FilterDrawer({
         if (platformFilter.length > 0 && splunkbaseData && Object.keys(splunkbaseData).length > 0) {
             if (platformFilterMode === 'include') {
                 result = result.filter((p) => {
-                    if (sc4sCoversFilter(p, platformFilter)) return true;
+                    if (sc4sCoversFilter(p, platformFilter)) {return true;}
                     const uids = getAllProductUids(p, appidToUidMap);
-                    if (uids.length === 0) return true;
+                    if (uids.length === 0) {return true;}
                     return uids.some(uid => {
                         const entry = splunkbaseData[uid];
-                        if (!entry || !entry.product_compatibility) return false;
+                        if (!entry || !entry.product_compatibility) {return false;}
                         const platforms = entry.product_compatibility.split(/[|,]/).map(v => v.trim());
                         return platformFilter.some(pf => platforms.some(pl => pl.toLowerCase().includes(pf.toLowerCase())));
                     });
                 });
             } else {
                 result = result.filter((p) => {
-                    if (sc4sCoversFilter(p, platformFilter)) return false;
+                    if (sc4sCoversFilter(p, platformFilter)) {return false;}
                     const uids = getAllProductUids(p, appidToUidMap);
-                    if (uids.length === 0) return true;
+                    if (uids.length === 0) {return true;}
                     return !uids.some(uid => {
                         const entry = splunkbaseData[uid];
-                        if (!entry || !entry.product_compatibility) return false;
+                        if (!entry || !entry.product_compatibility) {return false;}
                         const platforms = entry.product_compatibility.split(/[|,]/).map(v => v.trim());
                         return platformFilter.some(pf => platforms.some(pl => pl.toLowerCase().includes(pf.toLowerCase())));
                     });
@@ -6879,21 +6879,21 @@ function FilterDrawer({
 
     // Category + capability: main categories (security, networking, …) or cross-cutting (es, itsi, sc4s, netflow, soar, alert_actions, etc.)
     let catBase = portfolioBase;
-    if (selectedCategory === 'soar') catBase = catBase.filter(p => p.soar_connector_uids && p.soar_connector_uids.length > 0);
-    else if (selectedCategory === 'alert_actions') catBase = catBase.filter(p => p.alert_action_uids && p.alert_action_uids.length > 0);
-    else if (selectedCategory === 'secure_networking') catBase = catBase.filter(p => p.secure_networking_gtm);
-    else if (selectedCategory === 'secops') catBase = catBase.filter(p => p.es_compatible || p.sse_content);
-    else if (selectedCategory === 'itops') catBase = catBase.filter(p => p.itsi_content_pack || p.ite_learn_content);
-    else if (selectedCategory === 'sc4s') catBase = catBase.filter(p => p.sc4s_supported);
-    else if (selectedCategory === 'netflow') catBase = catBase.filter(p => p.netflow_supported);
-    else if (selectedCategory) catBase = catBase.filter(p => p.category === selectedCategory);
+    if (selectedCategory === 'soar') {catBase = catBase.filter(p => p.soar_connector_uids && p.soar_connector_uids.length > 0);}
+    else if (selectedCategory === 'alert_actions') {catBase = catBase.filter(p => p.alert_action_uids && p.alert_action_uids.length > 0);}
+    else if (selectedCategory === 'secure_networking') {catBase = catBase.filter(p => p.secure_networking_gtm);}
+    else if (selectedCategory === 'secops') {catBase = catBase.filter(p => p.es_compatible || p.sse_content);}
+    else if (selectedCategory === 'itops') {catBase = catBase.filter(p => p.itsi_content_pack || p.ite_learn_content);}
+    else if (selectedCategory === 'sc4s') {catBase = catBase.filter(p => p.sc4s_supported);}
+    else if (selectedCategory === 'netflow') {catBase = catBase.filter(p => p.netflow_supported);}
+    else if (selectedCategory) {catBase = catBase.filter(p => p.category === selectedCategory);}
 
     /* Support counts */
     let supportCountBase = catBase;
-    if (!showRetired) supportCountBase = supportCountBase.filter(p => p.status !== 'retired');
-    if (!showDeprecated) supportCountBase = supportCountBase.filter(p => p.status !== 'deprecated');
-    if (!showComingSoon) supportCountBase = supportCountBase.filter(p => p.status !== 'under_development');
-    if (!showGtmRoadmap) supportCountBase = supportCountBase.filter(p => !p.coverage_gap || (p.addon || p.app_viz || p.app_viz_2 || p.sc4s_supported));
+    if (!showRetired) {supportCountBase = supportCountBase.filter(p => p.status !== 'retired');}
+    if (!showDeprecated) {supportCountBase = supportCountBase.filter(p => p.status !== 'deprecated');}
+    if (!showComingSoon) {supportCountBase = supportCountBase.filter(p => p.status !== 'under_development');}
+    if (!showGtmRoadmap) {supportCountBase = supportCountBase.filter(p => !p.coverage_gap || (p.addon || p.app_viz || p.app_viz_2 || p.sc4s_supported));}
     const supportCounts = {
         cisco_supported: supportCountBase.filter(p => p.support_level === 'cisco_supported').length,
         splunk_supported: supportCountBase.filter(p => p.support_level === 'splunk_supported').length,
@@ -6904,8 +6904,8 @@ function FilterDrawer({
 
     /* Visibility counts — retired/deprecated bypass support-level filter to match rendering */
     let visCountBase = catBase;
-    if (supportLevelFilter.length > 0) visCountBase = visCountBase.filter(p => supportLevelFilter.includes(p.support_level)
-        || p.status === 'retired' || p.status === 'deprecated');
+    if (supportLevelFilter.length > 0) {visCountBase = visCountBase.filter(p => supportLevelFilter.includes(p.support_level)
+        || p.status === 'retired' || p.status === 'deprecated');}
     const retiredCount = visCountBase.filter(p => p.status === 'retired').length;
     const deprecatedCount = visCountBase.filter(p => p.status === 'deprecated').length;
     const comingSoonCount = visCountBase.filter(p => p.status === 'under_development').length;
@@ -6917,7 +6917,7 @@ function FilterDrawer({
     const secNetCount = categoryCounts?.secure_networking || 0;
     /* Compatibility version list */
     const versionList = (() => {
-        if (!splunkbaseData || Object.keys(splunkbaseData).length === 0) return [];
+        if (!splunkbaseData || Object.keys(splunkbaseData).length === 0) {return [];}
         const productUidSet = new Set();
         (allProducts || []).forEach(p => { 
             getAllProductUids(p, appidToUidMap).forEach(uid => productUidSet.add(uid)); 
@@ -6928,7 +6928,7 @@ function FilterDrawer({
             if (entry && entry.version_compatibility) {
                 entry.version_compatibility.split(/[|,]/).map(v => v.trim()).filter(Boolean).forEach(v => {
                     const major = parseFloat(v);
-                    if (!isNaN(major)) cardVersions.add(v);
+                    if (!isNaN(major)) {cardVersions.add(v);}
                 });
             }
         });
@@ -6947,13 +6947,13 @@ function FilterDrawer({
                 if (p.sc4s_supported) { sc4sOnly++; } else { standalone++; }
                 return;
             }
-            if (!map[p.addon]) map[p.addon] = { label: resolveLabel(p.addon_splunkbase_uid, p.addon_label, p.addon, splunkbaseData), folder: p.addon, uid: p.addon_splunkbase_uid || '', count: 0 };
+            if (!map[p.addon]) {map[p.addon] = { label: resolveLabel(p.addon_splunkbase_uid, p.addon_label, p.addon, splunkbaseData), folder: p.addon, uid: p.addon_splunkbase_uid || '', count: 0 };}
             map[p.addon].count++;
         });
         const entries = Object.entries(map)
             .sort((a, b) => b[1].count - a[1].count || a[1].label.localeCompare(b[1].label));
-        if (sc4sOnly > 0) entries.push(['__sc4s__', { label: 'SC4S Only', count: sc4sOnly }]);
-        if (standalone > 0) entries.push(['__standalone__', { label: 'Standalone', count: standalone }]);
+        if (sc4sOnly > 0) {entries.push(['__sc4s__', { label: 'SC4S Only', count: sc4sOnly }]);}
+        if (standalone > 0) {entries.push(['__standalone__', { label: 'Standalone', count: standalone }]);}
         return entries;
     }, [preAddonProducts, splunkbaseData]);
 
@@ -7203,7 +7203,7 @@ function FilterDrawer({
                                                     title="Toggle between showing products WITH or WITHOUT selected platforms"
                                                     style={{
                                                         background: platformFilterMode === 'exclude' ? 'var(--warning-color, #f7931e)' : 'var(--button-bg, #e8e8e8)',
-                                                        border: '1px solid ' + (platformFilterMode === 'exclude' ? 'var(--warning-border, #d4791b)' : 'var(--button-border, #999)'),
+                                                        border: `1px solid ${  platformFilterMode === 'exclude' ? 'var(--warning-border, #d4791b)' : 'var(--button-border, #999)'}`,
                                                         borderRadius: '4px',
                                                         padding: '4px 8px',
                                                         fontSize: '11px',
@@ -7235,7 +7235,7 @@ function FilterDrawer({
                                 </div>
                                 {versionList.length > 0 && (() => {
                                     const vGroups = {};
-                                    versionList.forEach(v => { const m = v.split('.')[0]; if (!vGroups[m]) vGroups[m] = []; vGroups[m].push(v); });
+                                    versionList.forEach(v => { const m = v.split('.')[0]; if (!vGroups[m]) {vGroups[m] = [];} vGroups[m].push(v); });
                                     const gKeys = Object.keys(vGroups).sort((a, b) => parseInt(b) - parseInt(a));
                                     return (
                                         <div className="scan-drawer-version-list">
@@ -7264,7 +7264,7 @@ function FilterDrawer({
                                                             title="Toggle between showing products WITH or WITHOUT selected versions"
                                                             style={{
                                                                 background: versionFilterMode === 'exclude' ? 'var(--warning-color, #f7931e)' : 'var(--button-bg, #e8e8e8)',
-                                                                border: '1px solid ' + (versionFilterMode === 'exclude' ? 'var(--warning-border, #d4791b)' : 'var(--button-border, #999)'),
+                                                                border: `1px solid ${  versionFilterMode === 'exclude' ? 'var(--warning-border, #d4791b)' : 'var(--button-border, #999)'}`,
                                                                 borderRadius: '4px',
                                                                 padding: '4px 8px',
                                                                 fontSize: '11px',
@@ -7385,11 +7385,11 @@ function ActiveFilterChips({
             chips.push({ label: labels[level] || level, onRemove: () => onSelectSupportLevel(level) });
         });
     }
-    if (showRetired) chips.push({ label: 'Show Retired', onRemove: () => onToggleShowRetired(false) });
-    if (showDeprecated) chips.push({ label: 'Show Deprecated', onRemove: () => onToggleShowDeprecated(false) });
-    if (showComingSoon) chips.push({ label: 'Show Coming Soon', onRemove: () => onToggleShowComingSoon(false) });
-    if (showGtmRoadmap) chips.push({ label: 'Show GTM Roadmap', onRemove: () => onToggleShowGtmRoadmap(false) });
-    if (showVault) chips.push({ label: 'Catalog Vault', onRemove: () => onToggleShowVault(false) });
+    if (showRetired) {chips.push({ label: 'Show Retired', onRemove: () => onToggleShowRetired(false) });}
+    if (showDeprecated) {chips.push({ label: 'Show Deprecated', onRemove: () => onToggleShowDeprecated(false) });}
+    if (showComingSoon) {chips.push({ label: 'Show Coming Soon', onRemove: () => onToggleShowComingSoon(false) });}
+    if (showGtmRoadmap) {chips.push({ label: 'Show GTM Roadmap', onRemove: () => onToggleShowGtmRoadmap(false) });}
+    if (showVault) {chips.push({ label: 'Catalog Vault', onRemove: () => onToggleShowVault(false) });}
     if (platformFilter.length > 0) {
         platformFilter.forEach(p => {
             chips.push({ label: p, onRemove: () => onSelectPlatform(p) });
@@ -7400,12 +7400,12 @@ function ActiveFilterChips({
             chips.push({ label: `Splunk ${v}`, onRemove: () => onSelectVersion(v) });
         });
     }
-    if (selectedAddon) chips.push({ label: `Powered By: ${addonLabel || selectedAddon}`, onRemove: () => onSelectAddon(null) });
+    if (selectedAddon) {chips.push({ label: `Powered By: ${addonLabel || selectedAddon}`, onRemove: () => onSelectAddon(null) });}
 
-    if (chips.length === 0) return null;
+    if (chips.length === 0) {return null;}
 
     const clearAll = () => {
-        if (crossCutLabels[selectedCategory]) onSelectCategory(null);
+        if (crossCutLabels[selectedCategory]) {onSelectCategory(null);}
         onSelectSupportLevel(null);
         onToggleShowRetired(false);
         onToggleShowDeprecated(false);
@@ -7453,26 +7453,26 @@ function AddonFilterBar({ selectedAddon, onSelectAddon, products, splunkbaseData
                 else { standalone++; }
                 return;
             }
-            if (!map[p.addon]) map[p.addon] = { label: resolveLabel(p.addon_splunkbase_uid, p.addon_label, p.addon, splunkbaseData), folder: p.addon, uid: p.addon_splunkbase_uid || '', count: 0 };
+            if (!map[p.addon]) {map[p.addon] = { label: resolveLabel(p.addon_splunkbase_uid, p.addon_label, p.addon, splunkbaseData), folder: p.addon, uid: p.addon_splunkbase_uid || '', count: 0 };}
             map[p.addon].count++;
         });
         // Sort by count desc, then alphabetical
         const entries = Object.entries(map)
             .sort((a, b) => b[1].count - a[1].count || a[1].label.localeCompare(b[1].label));
-        if (sc4sOnly > 0) entries.push(['__sc4s__', { label: 'Splunk Connect for Syslog (SC4S)', count: sc4sOnly }]);
-        if (standalone > 0) entries.push(['__standalone__', { label: 'Standalone', count: standalone }]);
+        if (sc4sOnly > 0) {entries.push(['__sc4s__', { label: 'Splunk Connect for Syslog (SC4S)', count: sc4sOnly }]);}
+        if (standalone > 0) {entries.push(['__standalone__', { label: 'Standalone', count: standalone }]);}
         return entries;          // [[ addonId, { label, folder, uid, count }], …]
     }, [products, splunkbaseData]);
 
     // Close on outside click
     useEffect(() => {
-        if (!open) return;
-        const handler = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+        if (!open) {return;}
+        const handler = (e) => { if (ref.current && !ref.current.contains(e.target)) {setOpen(false);} };
         document.addEventListener('mousedown', handler);
         return () => document.removeEventListener('mousedown', handler);
     }, [open]);
 
-    if (groups.length <= 1) return null;   // nothing to filter
+    if (groups.length <= 1) {return null;}   // nothing to filter
 
     const total = (products || []).length;
     const activeLabel = selectedAddon
@@ -7523,7 +7523,7 @@ function AddonFilterBar({ selectedAddon, onSelectAddon, products, splunkbaseData
 
 function PersonaModal({ open, onClose, onSelectPersona, products }) {
     const returnFocusRef = useRef(null);
-    if (!open) return null;
+    if (!open) {return null;}
 
     const handleSelect = (preset) => {
         onSelectPersona(preset);
@@ -7592,24 +7592,24 @@ function CategoryFilterBar({
         if (platformFilter.length > 0 && splunkbaseData && Object.keys(splunkbaseData).length > 0) {
             if (platformFilterMode === 'include') {
                 result = result.filter((p) => {
-                    if (sc4sCoversFilter(p, platformFilter)) return true;
+                    if (sc4sCoversFilter(p, platformFilter)) {return true;}
                     const uids = getAllProductUids(p, appidToUidMap);
-                    if (uids.length === 0) return true;
+                    if (uids.length === 0) {return true;}
                     return uids.some(uid => {
                         const entry = splunkbaseData[uid];
-                        if (!entry || !entry.product_compatibility) return false;
+                        if (!entry || !entry.product_compatibility) {return false;}
                         const platforms = entry.product_compatibility.split(/[|,]/).map(v => v.trim());
                         return platformFilter.some(pf => platforms.some(pl => pl.toLowerCase().includes(pf.toLowerCase())));
                     });
                 });
             } else {
                 result = result.filter((p) => {
-                    if (sc4sCoversFilter(p, platformFilter)) return false;
+                    if (sc4sCoversFilter(p, platformFilter)) {return false;}
                     const uids = getAllProductUids(p, appidToUidMap);
-                    if (uids.length === 0) return true;
+                    if (uids.length === 0) {return true;}
                     return !uids.some(uid => {
                         const entry = splunkbaseData[uid];
-                        if (!entry || !entry.product_compatibility) return false;
+                        if (!entry || !entry.product_compatibility) {return false;}
                         const platforms = entry.product_compatibility.split(/[|,]/).map(v => v.trim());
                         return platformFilter.some(pf => platforms.some(pl => pl.toLowerCase().includes(pf.toLowerCase())));
                     });
@@ -7631,7 +7631,7 @@ function CategoryFilterBar({
     const isDark = document.documentElement.classList.contains('dce-dark');
     const renderCatIcon = (catId, active) => {
         const svgName = catIconMap[catId];
-        if (!svgName) return null;
+        if (!svgName) {return null;}
         return React.createElement('img', {
             src: createURL(`/static/app/${APP_ID}/icons/${svgName}.svg`),
             alt: '',
@@ -7710,7 +7710,7 @@ function CategoryFilterBar({
             subs.forEach(s => { subCounts[s.id] = countBase.filter(p => p.subcategory === s.id).length; });
             const unassigned = countBase.filter(p => !p.subcategory || !subs.some(s => s.id === p.subcategory)).length;
             const hasAnySubs = subs.some(s => subCounts[s.id] > 0);
-            if (!hasAnySubs) return null;
+            if (!hasAnySubs) {return null;}
             return (
                 <div className="csc-subcategory-bar" style={{ display: 'flex', gap: '6px', marginTop: '8px', paddingLeft: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                     <span style={{ fontSize: '11px', color: 'var(--faint-color, #888)', fontWeight: 500, marginRight: '4px' }}>Sub:</span>
@@ -7719,7 +7719,7 @@ function CategoryFilterBar({
                     </button>
                     {subs.map(sub => {
                         const count = subCounts[sub.id];
-                        if (count === 0) return null;
+                        if (count === 0) {return null;}
                         const active = selectedSubCategory === sub.id;
                         return (
                             <button key={sub.id} onClick={() => onSelectSubCategory(active ? null : sub.id)}
@@ -7873,7 +7873,7 @@ function SCANProductsPage() {
         const expand = allPanelsCollapsed;
         setPanelState(prev => {
             const next = {};
-            for (const key of Object.keys(prev)) next[key] = expand;
+            for (const key of Object.keys(prev)) {next[key] = expand;}
             savePanelState(next);
             return next;
         });
@@ -7929,13 +7929,13 @@ function SCANProductsPage() {
 
         const isDarkDOM = () => {
             const html = document.documentElement;
-            const body = document.body;
+            const {body} = document;
             const htmlTheme = html.getAttribute('data-theme');
             const bodyTheme = body?.getAttribute('data-theme');
-            if (htmlTheme === 'dark' || bodyTheme === 'dark') return true;
-            if (htmlTheme === 'light' || bodyTheme === 'light') return false;
-            if (body?.classList?.contains('dark') || body?.classList?.contains('theme-dark')) return true;
-            if (html.classList.contains('theme-dark')) return true;
+            if (htmlTheme === 'dark' || bodyTheme === 'dark') {return true;}
+            if (htmlTheme === 'light' || bodyTheme === 'light') {return false;}
+            if (body?.classList?.contains('dark') || body?.classList?.contains('theme-dark')) {return true;}
+            if (html.classList.contains('theme-dark')) {return true;}
             return null;
         };
 
@@ -7949,15 +7949,15 @@ function SCANProductsPage() {
         };
 
         const domResult = isDarkDOM();
-        if (domResult !== null) setSplunkTheme(domResult);
+        if (domResult !== null) {setSplunkTheme(domResult);}
         fetchSplunkTheme().then((isDark) => {
-            if (!cancelled && isDark !== null) setSplunkTheme(isDark);
+            if (!cancelled && isDark !== null) {setSplunkTheme(isDark);}
         });
 
         // Watch for Splunk toggling theme dynamically
         const observer = new MutationObserver(() => {
             const result = isDarkDOM();
-            if (!cancelled && result !== null) setSplunkTheme(result);
+            if (!cancelled && result !== null) {setSplunkTheme(result);}
         });
         observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
         if (document.body) {
@@ -8064,7 +8064,7 @@ function SCANProductsPage() {
         if (cmd === 'devmode') {
             setDevMode(prev => {
                 const next = !prev;
-                try { if (next) localStorage.setItem(DEVMODE_STORAGE_KEY, 'true'); else localStorage.removeItem(DEVMODE_STORAGE_KEY); } catch {}
+                try { if (next) {localStorage.setItem(DEVMODE_STORAGE_KEY, 'true');} else {localStorage.removeItem(DEVMODE_STORAGE_KEY);} } catch {}
                 setDevToast(next ? 'Developer Mode ON' : 'Developer Mode OFF');
                 setTimeout(() => setDevToast(null), 2500);
                 if (next) {
@@ -8076,7 +8076,7 @@ function SCANProductsPage() {
                     setShowVault(true);
                     setPanelState(prev => {
                         const collapsed = {};
-                        for (const key of Object.keys(prev)) collapsed[key] = false;
+                        for (const key of Object.keys(prev)) {collapsed[key] = false;}
                         savePanelState(collapsed);
                         return collapsed;
                     });
@@ -8118,7 +8118,7 @@ function SCANProductsPage() {
                     setShowFullPortfolio(true);
                     setPanelState(prev => {
                         const collapsed = {};
-                        for (const key of Object.keys(prev)) collapsed[key] = false;
+                        for (const key of Object.keys(prev)) {collapsed[key] = false;}
                         savePanelState(collapsed);
                         return collapsed;
                     });
@@ -8161,7 +8161,7 @@ function SCANProductsPage() {
                 const existing = new Set(prev);
                 const validIds = new Set(products.map(p => p.product_id));
                 const toAdd = preset.suggested.filter(id => !existing.has(id) && validIds.has(id));
-                if (toAdd.length === 0) return prev;
+                if (toAdd.length === 0) {return prev;}
                 const next = [...prev, ...toAdd];
                 saveConfiguredIds(next);
                 return next;
@@ -8246,7 +8246,7 @@ function SCANProductsPage() {
                 const vContent = vEntry.content || {};
                 setAppVersion(vContent.version || '');
                 const restBuild = String(vContent.build || vEntry.build || '').replace(/^0$/, '');
-                if (restBuild) setAppBuild(restBuild);
+                if (restBuild) {setAppBuild(restBuild);}
                 setAppUpdateVersion(vContent['update.version'] || '');
             } catch (e) { /* ok */ }
         } catch (err) {
@@ -8261,15 +8261,15 @@ function SCANProductsPage() {
 
     // ── Per-app version checks (runs after products load) ──
     useEffect(() => {
-        if (loading || products.length === 0 || Object.keys(installedApps).length === 0) return;
+        if (loading || products.length === 0 || Object.keys(installedApps).length === 0) {return;}
         // Collect unique app IDs that need checking — only for apps we know are installed
         const appIds = new Set();
         products.forEach((p) => {
-            if (p.addon && installedApps[p.addon]) appIds.add(p.addon);
-            if (p.app_viz && installedApps[p.app_viz]) appIds.add(p.app_viz);
-            if (p.app_viz_2 && installedApps[p.app_viz_2]) appIds.add(p.app_viz_2);
-            if (p.sc4s_search_head_ta && installedApps[p.sc4s_search_head_ta]) appIds.add(p.sc4s_search_head_ta);
-            if (p.netflow_addon && installedApps[p.netflow_addon]) appIds.add(p.netflow_addon);
+            if (p.addon && installedApps[p.addon]) {appIds.add(p.addon);}
+            if (p.app_viz && installedApps[p.app_viz]) {appIds.add(p.app_viz);}
+            if (p.app_viz_2 && installedApps[p.app_viz_2]) {appIds.add(p.app_viz_2);}
+            if (p.sc4s_search_head_ta && installedApps[p.sc4s_search_head_ta]) {appIds.add(p.sc4s_search_head_ta);}
+            if (p.netflow_addon && installedApps[p.netflow_addon]) {appIds.add(p.netflow_addon);}
         });
         const checkAll = async () => {
             const statuses = {};
@@ -8330,7 +8330,7 @@ function SCANProductsPage() {
     //   Distributed → indexers have search_peer → full detection → SH + IDX chips
     //   Cloud → if peers visible, shows indexer status; if REST blocked, null → {} fallback
     useEffect(() => {
-        if (loading) return;
+        if (loading) {return;}
         const detect = async () => {
             const result = await detectIndexerTierApps();
             setIndexerApps(result !== null ? result : {});
@@ -8344,7 +8344,7 @@ function SCANProductsPage() {
 
     // ── Load Splunkbase CSV data via inputlookup (scoped to referenced UIDs) ──
     useEffect(() => {
-        if (loading || !referencedUidKey) return;
+        if (loading || !referencedUidKey) {return;}
         const loadSplunkbaseData = async () => {
             try {
                 const searchStr = buildSplunkbaseLookupSPL(products);
@@ -8370,7 +8370,7 @@ function SCANProductsPage() {
                             appid: r.appid || '',
                             status: (r.archive_status || '').startsWith('archived') ? 'archived' : (r.archive_status || 'live'),
                         };
-                        if (r.appid) appidMap[r.appid] = String(r.uid);
+                        if (r.appid) {appidMap[r.appid] = String(r.uid);}
                     }
                 });
                 setSplunkbaseData(lookup);
@@ -8443,11 +8443,11 @@ function SCANProductsPage() {
             if (entryCount > 0) {
                 setCsvSyncStatus(catStatus === 'Failed' || reloadFailed ? 'error' : 'success');
                 const parts = [`${entryCount.toLocaleString()} apps`];
-                if (catNote) parts.push(catNote);
+                if (catNote) {parts.push(catNote);}
                 setCsvSyncMessage(`${catStatus === 'Failed' || reloadFailed ? 'Sync incomplete' : 'Synced'} — ${parts.join(' · ')}`);
                 // Reload only the UIDs our catalog references
                 const reloadSearch = buildSplunkbaseLookupSPL(products);
-                if (!reloadSearch) return;
+                if (!reloadSearch) {return;}
                 const rRes = await splunkFetch(`/splunkd/__raw/servicesNS/-/${APP_ID}/search/jobs`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -8461,7 +8461,7 @@ function SCANProductsPage() {
                     rows.forEach(r => {
                         if (r.uid) {
                             lookup[String(r.uid)] = { version_compatibility: r.version_compatibility || '', product_compatibility: r.product_compatibility || '', app_version: r.app_version || '', title: r.title || '', appid: r.appid || '', status: (r.archive_status || '').startsWith('archived') ? 'archived' : (r.archive_status || 'live') };
-                            if (r.appid) appidMap[r.appid] = String(r.uid);
+                            if (r.appid) {appidMap[r.appid] = String(r.uid);}
                         }
                     });
                     setSplunkbaseData(lookup);
@@ -8564,13 +8564,13 @@ function SCANProductsPage() {
             filtered.sort((a, b) => {
                 const aExact = a.display_name.toLowerCase().includes(q) ? 0 : 1;
                 const bExact = b.display_name.toLowerCase().includes(q) ? 0 : 1;
-                if (aExact !== bExact) return aExact - bExact;
+                if (aExact !== bExact) {return aExact - bExact;}
                 const aAlias = (a.aliases || []).some(al => al.toLowerCase().includes(q)) ? 0 : 1;
                 const bAlias = (b.aliases || []).some(al => al.toLowerCase().includes(q)) ? 0 : 1;
-                if (aAlias !== bAlias) return aAlias - bAlias;
+                if (aAlias !== bAlias) {return aAlias - bAlias;}
                 const aSt = (a.sourcetypes || []).some(s => s.toLowerCase().includes(q)) ? 0 : 1;
                 const bSt = (b.sourcetypes || []).some(s => s.toLowerCase().includes(q)) ? 0 : 1;
-                if (aSt !== bSt) return aSt - bSt;
+                if (aSt !== bSt) {return aSt - bSt;}
                 return (a.sort_order || 100) - (b.sort_order || 100);
             });
         }
@@ -8578,24 +8578,24 @@ function SCANProductsPage() {
         if (platformFilter.length > 0 && splunkbaseData && Object.keys(splunkbaseData).length > 0) {
             if (platformFilterMode === 'include') {
                 filtered = filtered.filter((p) => {
-                    if (sc4sCoversFilter(p, platformFilter)) return true;
+                    if (sc4sCoversFilter(p, platformFilter)) {return true;}
                     const uids = getAllProductUids(p, appidToUidMap);
-                    if (uids.length === 0) return true;
+                    if (uids.length === 0) {return true;}
                     return uids.some(uid => {
                         const entry = splunkbaseData[uid];
-                        if (!entry || !entry.product_compatibility) return false;
+                        if (!entry || !entry.product_compatibility) {return false;}
                         const platforms = entry.product_compatibility.split(/[|,]/).map(v => v.trim());
                         return platformFilter.some(pf => platforms.some(pl => pl.toLowerCase().includes(pf.toLowerCase())));
                     });
                 });
             } else {
                 filtered = filtered.filter((p) => {
-                    if (sc4sCoversFilter(p, platformFilter)) return false;
+                    if (sc4sCoversFilter(p, platformFilter)) {return false;}
                     const uids = getAllProductUids(p, appidToUidMap);
-                    if (uids.length === 0) return true;
+                    if (uids.length === 0) {return true;}
                     return !uids.some(uid => {
                         const entry = splunkbaseData[uid];
-                        if (!entry || !entry.product_compatibility) return false;
+                        if (!entry || !entry.product_compatibility) {return false;}
                         const platforms = entry.product_compatibility.split(/[|,]/).map(v => v.trim());
                         return platformFilter.some(pf => platforms.some(pl => pl.toLowerCase().includes(pf.toLowerCase())));
                     });
@@ -8614,10 +8614,10 @@ function SCANProductsPage() {
     }, [portfolioProducts, selectedCategory, selectedSubCategory, searchQuery, platformFilter, versionFilter, splunkbaseData, appidToUidMap, versionFilterMode, platformFilterMode]);
 
     const filteredProducts = useMemo(() => {
-        if (!selectedAddon) return preAddonProducts;
+        if (!selectedAddon) {return preAddonProducts;}
         if (selectedAddon === '__standalone__') {
             return preAddonProducts.filter((p) => !p.addon && !p.sc4s_supported);
-        } else if (selectedAddon === '__sc4s__') {
+        } if (selectedAddon === '__sc4s__') {
             return preAddonProducts.filter((p) => !p.addon && p.sc4s_supported);
         }
         return preAddonProducts.filter((p) => p.addon === selectedAddon);
@@ -8627,23 +8627,23 @@ function SCANProductsPage() {
     const crossCutLabels = { soar: 1, alert_actions: 1, secure_networking: 1, secops: 1, itops: 1, sc4s: 1, netflow: 1 };
     const activeFilterCount = useMemo(() => {
         let count = 0;
-        if (selectedCategory && crossCutLabels[selectedCategory]) count++;
-        if (supportLevelFilter.length > 0) count++;
-        if (showRetired) count++;
-        if (showDeprecated) count++;
-        if (showComingSoon) count++;
-        if (showGtmRoadmap) count++;
-        if (platformFilter.length > 0) count++;
-        if (versionFilter.length > 0) count++;
-        if (selectedAddon) count++;
+        if (selectedCategory && crossCutLabels[selectedCategory]) {count++;}
+        if (supportLevelFilter.length > 0) {count++;}
+        if (showRetired) {count++;}
+        if (showDeprecated) {count++;}
+        if (showComingSoon) {count++;}
+        if (showGtmRoadmap) {count++;}
+        if (platformFilter.length > 0) {count++;}
+        if (versionFilter.length > 0) {count++;}
+        if (selectedAddon) {count++;}
         return count;
     }, [selectedCategory, supportLevelFilter, showRetired, showDeprecated, showComingSoon, showGtmRoadmap, platformFilter, versionFilter, selectedAddon]);
 
     /* Addon label for active chip display */
     const activeAddonLabel = useMemo(() => {
-        if (!selectedAddon || !preAddonProducts) return '';
-        if (selectedAddon === '__standalone__') return 'Standalone';
-        if (selectedAddon === '__sc4s__') return 'SC4S Only';
+        if (!selectedAddon || !preAddonProducts) {return '';}
+        if (selectedAddon === '__standalone__') {return 'Standalone';}
+        if (selectedAddon === '__sc4s__') {return 'SC4S Only';}
         const match = preAddonProducts.find(p => p.addon === selectedAddon);
         return match ? resolveLabel(match.addon_splunkbase_uid, match.addon_label, match.addon, splunkbaseData) : selectedAddon;
     }, [selectedAddon, preAddonProducts, splunkbaseData]);
@@ -8658,7 +8658,7 @@ function SCANProductsPage() {
     const includeInMainSections = (p) => !p.coverage_gap || !!(p.addon || p.app_viz || p.app_viz_2 || p.sc4s_supported);
 
     const filteredCustomProducts = useMemo(() => {
-        if (!searchQuery) return customProducts;
+        if (!searchQuery) {return customProducts;}
         const q = searchQuery.toLowerCase().trim();
         return customProducts.filter((p) => productMatchesSearch(p, q));
     }, [customProducts, searchQuery]);
@@ -8679,15 +8679,15 @@ function SCANProductsPage() {
     const sharedSourcetypeMap = useMemo(() => {
         const stMap = {};
         for (const p of products) {
-            if (!p.sourcetypes || p.catalog_disabled) continue;
+            if (!p.sourcetypes || p.catalog_disabled) {continue;}
             for (const st of p.sourcetypes) {
-                if (!stMap[st]) stMap[st] = [];
+                if (!stMap[st]) {stMap[st] = [];}
                 stMap[st].push({ product_id: p.product_id, display_name: p.display_name });
             }
         }
         const shared = {};
         for (const [st, prods] of Object.entries(stMap)) {
-            if (prods.length > 1) shared[st] = prods;
+            if (prods.length > 1) {shared[st] = prods;}
         }
         return shared;
     }, [products]);
@@ -8728,17 +8728,17 @@ function SCANProductsPage() {
 
     // ── Effective panel open state (search overrides collapsed panels) ──
     const effectivePanelOpen = useMemo(() => {
-        if (!searchQuery) return panelState;
+        if (!searchQuery) {return panelState;}
         const overrides = {};
-        if (configuredProducts.length > 0)    overrides.configured_products = true;
-        if (detectedProducts.length > 0)      overrides.detected_products = true;
-        if (availableProducts.length > 0)     overrides.available_products = true;
-        if (unsupportedProducts.length > 0)   overrides.unsupported_products = true;
-        if (comingSoonProducts.length > 0)    overrides.coming_soon_products = true;
-        if (deprecatedProducts.length > 0)    overrides.deprecated_products = true;
-        if (retiredProducts.length > 0)       overrides.retired_products = true;
-        if (gtmGapProducts.length > 0)        overrides.gtm_coverage_gaps = true;
-        if (unconfiguredCustomProducts.length > 0) overrides.custom_products = true;
+        if (configuredProducts.length > 0)    {overrides.configured_products = true;}
+        if (detectedProducts.length > 0)      {overrides.detected_products = true;}
+        if (availableProducts.length > 0)     {overrides.available_products = true;}
+        if (unsupportedProducts.length > 0)   {overrides.unsupported_products = true;}
+        if (comingSoonProducts.length > 0)    {overrides.coming_soon_products = true;}
+        if (deprecatedProducts.length > 0)    {overrides.deprecated_products = true;}
+        if (retiredProducts.length > 0)       {overrides.retired_products = true;}
+        if (gtmGapProducts.length > 0)        {overrides.gtm_coverage_gaps = true;}
+        if (unconfiguredCustomProducts.length > 0) {overrides.custom_products = true;}
         return { ...panelState, ...overrides };
     }, [searchQuery, panelState, configuredProducts.length, detectedProducts.length,
         availableProducts.length, unsupportedProducts.length, comingSoonProducts.length,
@@ -8771,7 +8771,7 @@ function SCANProductsPage() {
         const sorted = [...gapProducts].sort((a, b) => {
             const pa = (a.gtm_pillar && String(a.gtm_pillar).trim()) ? parseInt(a.gtm_pillar, 10) : 99;
             const pb = (b.gtm_pillar && String(b.gtm_pillar).trim()) ? parseInt(b.gtm_pillar, 10) : 99;
-            if (pa !== pb) return pa - pb;
+            if (pa !== pb) {return pa - pb;}
             return (a.sort_order || 100) - (b.sort_order || 100) || (a.display_name || '').localeCompare(b.display_name || '');
         });
         const groups = [];
@@ -8781,13 +8781,13 @@ function SCANProductsPage() {
             const pillar = (p.gtm_pillar && String(p.gtm_pillar).trim()) || '';
             const pillarNum = pillar ? parseInt(pillar, 10) : 0;
             if (pillarNum !== currentPillar) {
-                if (currentProducts.length > 0) groups.push({ pillarNum: currentPillar, pillarLabel: GTM_PILLAR_LABELS[currentPillar] || `Pillar ${currentPillar}`, products: currentProducts });
+                if (currentProducts.length > 0) {groups.push({ pillarNum: currentPillar, pillarLabel: GTM_PILLAR_LABELS[currentPillar] || `Pillar ${currentPillar}`, products: currentProducts });}
                 currentPillar = pillarNum;
                 currentProducts = [];
             }
             currentProducts.push(p);
         }
-        if (currentProducts.length > 0) groups.push({ pillarNum: currentPillar, pillarLabel: GTM_PILLAR_LABELS[currentPillar] || (currentPillar ? `Pillar ${currentPillar}` : 'Other'), products: currentProducts });
+        if (currentProducts.length > 0) {groups.push({ pillarNum: currentPillar, pillarLabel: GTM_PILLAR_LABELS[currentPillar] || (currentPillar ? `Pillar ${currentPillar}` : 'Other'), products: currentProducts });}
         return groups;
     }, [filteredProducts]);
 
@@ -8799,12 +8799,12 @@ function SCANProductsPage() {
         }
         if (platformFilter.length > 0 && splunkbaseData && Object.keys(splunkbaseData).length > 0) {
             base = base.filter((p) => {
-                if (sc4sCoversFilter(p, platformFilter)) return true;
+                if (sc4sCoversFilter(p, platformFilter)) {return true;}
                 const uids = getAllProductUids(p, appidToUidMap);
-                if (uids.length === 0) return true;
+                if (uids.length === 0) {return true;}
                 return uids.some(uid => {
                     const entry = splunkbaseData[uid];
-                    if (!entry || !entry.product_compatibility) return false;
+                    if (!entry || !entry.product_compatibility) {return false;}
                     const platforms = entry.product_compatibility.split(/[|,]/).map(v => v.trim());
                     return platformFilter.some(pf => platforms.some(pl => pl.toLowerCase().includes(pf.toLowerCase())));
                 });
@@ -8936,7 +8936,7 @@ function SCANProductsPage() {
                     {devMode && (
                         <span className={`scan-util-pill scan-util-devinfo ${cloudSimulation ? 'scan-util-cloud-sim' : ''}`} title={
                             [
-                                cloudSimulation ? `Cloud Sim v${SIMULATED_CLOUD_VERSION}` : `${effectivePlatformType === 'cloud' ? 'Splunk Cloud' : 'Splunk Enterprise'}${effectiveSplunkVersion ? ' v' + effectiveSplunkVersion : ''}`,
+                                cloudSimulation ? `Cloud Sim v${SIMULATED_CLOUD_VERSION}` : `${effectivePlatformType === 'cloud' ? 'Splunk Cloud' : 'Splunk Enterprise'}${effectiveSplunkVersion ? ` v${  effectiveSplunkVersion}` : ''}`,
                                 appVersion ? `SCAN v${appVersion}` : null,
                                 appBuild ? `build ${appBuild}` : null,
                             ].filter(Boolean).join(' · ')
@@ -9039,7 +9039,7 @@ function SCANProductsPage() {
                             onClick={() => {
                                 setCloudSimulation(prev => {
                                     const next = !prev;
-                                    setDevToast(next ? 'Cloud Simulation ON — v' + SIMULATED_CLOUD_VERSION : 'Cloud Simulation OFF — using real platform');
+                                    setDevToast(next ? `Cloud Simulation ON — v${  SIMULATED_CLOUD_VERSION}` : 'Cloud Simulation OFF — using real platform');
                                     setTimeout(() => setDevToast(null), 2500);
                                     return next;
                                 });

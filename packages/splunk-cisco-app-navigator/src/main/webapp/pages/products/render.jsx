@@ -1,7 +1,7 @@
-import { mountWithUserTheme } from '../../common/shellTheme';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SplunkThemeProvider } from '@splunk/themes';
+import { mountWithUserTheme } from '../../common/shellTheme';
 import ProductsPage, { PRODUCTS_THEME_CHANGE_EVENT } from './index.jsx';
 
 /**

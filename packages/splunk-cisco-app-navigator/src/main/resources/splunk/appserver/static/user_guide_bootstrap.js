@@ -4,8 +4,7 @@
  */
 var scanUserGuideAssetVersion = Date.now();
 require([
-    '/static/app/splunk-cisco-app-navigator/pages/user_guide.js?v=' +
-        scanUserGuideAssetVersion,
-], function () {
+    `/static/app/splunk-cisco-app-navigator/pages/user_guide.js?v=${scanUserGuideAssetVersion}`,
+], () => {
     // The React bundle self-initializes on load.
 });
