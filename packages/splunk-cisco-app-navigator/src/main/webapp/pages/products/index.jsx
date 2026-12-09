@@ -5464,7 +5464,7 @@ function toSplunkConf(data) {
 function highlightJson(text) {
     // Tokenize JSON for syntax coloring
     const parts = [];
-    const regex = /("(?:[^"\\]|\\.)*")\s*(:)|"(?:[^"\\]|\\.)*"|\b(true|false|null)\b|(-?\d+\.?\d*(?:[eE][+-]?\d+)?)|([{}\[\],])/g;
+    const regex = /("(?:[^"\\]|\\.)*")\s*(:)|"(?:[^"\\]|\\.)*"|\b(true|false|null)\b|(-?\d+\.?\d*(?:[eE][+-]?\d+)?)|([{}[\],])/g;
     let last = 0;
     let m;
     while ((m = regex.exec(text)) !== null) {
@@ -5595,7 +5595,7 @@ function toYaml(obj, indent = 0) {
     if (obj === null || obj === undefined) {return `${pad}null`;}
     if (typeof obj === 'boolean' || typeof obj === 'number') {return `${pad}${obj}`;}
     if (typeof obj === 'string') {
-        if (obj.includes('\n') || obj.includes(':') || obj.includes('#') || obj.includes('"') || obj.includes("'") || /^[\[\]{}&*!|>'"%@`]/.test(obj) || obj.trim() !== obj || obj === '')
+        if (obj.includes('\n') || obj.includes(':') || obj.includes('#') || obj.includes('"') || obj.includes("'") || /^[[\]{}&*!|>'"%@`]/.test(obj) || obj.trim() !== obj || obj === '')
             {return `${pad}"${obj.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;}
         return `${pad}${obj}`;
     }
