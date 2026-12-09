@@ -9,7 +9,7 @@
 const { spawnSync, execSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
-const glob = require('glob');
+const { globSync } = require('glob');
 
 const cmd = process.argv[2] || 'build';
 const commandArgs = process.argv.slice(3);
@@ -52,8 +52,7 @@ function postBuildRefresh() {
 
   // 1. Clear UI cache files (i18n and static asset cache)
   try {
-    const cachePattern = path.join(cacheDir, 'products*.cache');
-    const cacheFiles = glob.sync(cachePattern);
+    const cacheFiles = globSync('products*.cache', { cwd: cacheDir, absolute: true, nodir: true });
     if (cacheFiles.length > 0) {
       cacheFiles.forEach((f) => fs.unlinkSync(f));
       console.log(`\x1b[36m[post-build]\x1b[0m Cleared ${cacheFiles.length} i18n cache file(s)`);
