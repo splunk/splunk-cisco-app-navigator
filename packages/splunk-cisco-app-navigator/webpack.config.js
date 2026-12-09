@@ -5,6 +5,12 @@ const baseConfig = require('@splunk/webpack-configs').default;
 const CopyPlugin = require('copy-webpack-plugin');
 const pkg = require('./package.json');
 
+const reactVersion = require('react/package.json').version;
+const reactDomVersion = require('react-dom/package.json').version;
+if (reactVersion !== reactDomVersion) {
+  throw new Error(`React and React DOM must match to build Navigator (react ${reactVersion}, react-dom ${reactDomVersion}).`);
+}
+
 // Extract *installed* dependency versions for the Tech Stack dev-mode panel.
 // We read each package's own package.json from node_modules so the modal shows
 // the real resolved version (e.g. 18.3.1) instead of the semver range floor (18.0.0).
