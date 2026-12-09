@@ -1901,6 +1901,15 @@
     querystring "^0.2.1"
     scriptjs "^2.5.8"
 
+"@splunk/splunk-utils@^4.2.0":
+  version "4.2.0"
+  resolved "https://registry.yarnpkg.com/@splunk/splunk-utils/-/splunk-utils-4.2.0.tgz#2f4f23523c1b0a81fb3f8c73f922d87c4416c230"
+  integrity sha512-ahQlLJfVZlyHHH0ptpUYgd8LblqIMpvftMnoh6ekNOpk7EM3uYna513jIyYEqDAs0OyaJOlG58CLbND0JIzBqg==
+  dependencies:
+    "@splunk/ui-utils" "^1.15.0"
+    lodash "^4.18.1"
+    scriptjs "^2.5.8"
+
 "@splunk/stylelint-config@^5.0.0":
   version "5.0.0"
   resolved "https://registry.yarnpkg.com/@splunk/stylelint-config/-/stylelint-config-5.0.0.tgz#d54c0937c6d0fbabff4773a7938a199b7ec20730"
@@ -1919,10 +1928,10 @@
     colorjs.io "^0.6.1"
     lodash "^4.18.1"
 
-"@splunk/ui-utils@^1.12.0", "@splunk/ui-utils@^1.13.0", "@splunk/ui-utils@^1.14.0":
-  version "1.14.0"
-  resolved "https://registry.yarnpkg.com/@splunk/ui-utils/-/ui-utils-1.14.0.tgz#55dd037b9301aa5d9bf7e1fa607674c7534fbc61"
-  integrity sha512-X0Vu0UJFE+34a/OKRxp2ReEiQo7viVKcfSP3s8+dAT39KmveGRYAM4NtNISuzUudS2bNQe2hlGTfW5d9zR4gPw==
+"@splunk/ui-utils@^1.12.0", "@splunk/ui-utils@^1.13.0", "@splunk/ui-utils@^1.14.0", "@splunk/ui-utils@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@splunk/ui-utils/-/ui-utils-1.15.0.tgz#98db8932ed3bbb0d3a952f2fc741963a183c2fcd"
+  integrity sha512-/YD3Tp5+yLRT2f2kH17ewss5aX9kOJPzVMBVTn+esuPAPQQT0Xt+ts7NuzqyOnz7J2A56MmAFioegUzXF09T9w==
   dependencies:
     keycode "^2.1.9"
     lodash "^4.18.1"
