@@ -21,7 +21,7 @@ This project and everyone participating in it is governed by our [Code of Conduc
 
 ### Prerequisites
 
-- Node.js (v18 or higher recommended)
+- Node.js 22 or later
 - Yarn (package manager)
 - Splunk Enterprise (for testing)
 - Git
