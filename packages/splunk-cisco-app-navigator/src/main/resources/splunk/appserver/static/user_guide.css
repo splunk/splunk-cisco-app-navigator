@@ -782,7 +782,7 @@
 
 #scan-root .scan-user-guide button:focus-visible,
 #scan-root .scan-user-guide a:focus-visible,
-#scan-root .scan-user-guide input:focus-visible {
+#scan-root .scan-user-guide input:focus-visible:not(:where(#scan-guide-search)) {
     border-color: var(--guide-info);
     box-shadow: var(--guide-focus);
     outline: 0;
