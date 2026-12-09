@@ -8159,9 +8159,9 @@ function SCANProductsPage() {
                     setShowGtmRoadmap(true);
                     setShowFullPortfolio(true);
                     setShowVault(true);
-                    setPanelState(prev => {
+                    setPanelState(previousPanels => {
                         const collapsed = {};
-                        for (const key of Object.keys(prev)) {collapsed[key] = false;}
+                        for (const key of Object.keys(previousPanels)) {collapsed[key] = false;}
                         savePanelState(collapsed);
                         return collapsed;
                     });
@@ -8201,9 +8201,9 @@ function SCANProductsPage() {
                     setShowComingSoon(true);
                     setShowGtmRoadmap(true);
                     setShowFullPortfolio(true);
-                    setPanelState(prev => {
+                    setPanelState(previousPanels => {
                         const collapsed = {};
-                        for (const key of Object.keys(prev)) {collapsed[key] = false;}
+                        for (const key of Object.keys(previousPanels)) {collapsed[key] = false;}
                         savePanelState(collapsed);
                         return collapsed;
                     });
@@ -9901,11 +9901,11 @@ function SCANProductsPage() {
                     <div style={{ padding: '8px 12px', marginBottom: '12px', background: 'var(--status-neutral-bg, #eceff1)', borderLeft: '4px solid var(--text-tertiary, #607d8b)', borderRadius: '4px', fontSize: '13px', color: 'var(--page-color, #333)' }}>
                         These Cisco products are on the <strong>Secure Networking GTM roadmap</strong> for Splunk integration. Items are ordered by GTM pillar — <strong>Campus &amp; Branch first</strong>, then WAN Edge, Data Center &amp; Cloud, Visibility &amp; Assurance, and Industrial/OT.
                     </div>
-                    {gtmGapProductsByPillar.map(({ pillarNum, pillarLabel, products }) => (
+                    {gtmGapProductsByPillar.map(({ pillarNum, pillarLabel, products: pillarProducts }) => (
                         <div key={pillarNum ?? 'other'} style={{ marginBottom: '20px' }}>
                             <h4 style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary, #546e7a)', margin: '0 0 10px', paddingBottom: '4px', borderBottom: '1px solid var(--border-light, #e0e0e0)' }}>{pillarLabel}</h4>
                             <div className="csc-card-grid">
-                                {products.map((p) => (
+                                {pillarProducts.map((p) => (
                                     <ProductCard
                                         key={p.product_id} product={p}
                                         installedApps={installedApps} appStatuses={appStatuses} indexerApps={indexerApps}
