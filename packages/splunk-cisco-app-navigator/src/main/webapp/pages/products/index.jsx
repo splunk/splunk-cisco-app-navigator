@@ -1496,7 +1496,7 @@ function SC4SInfoModal({ open, onClose, productContext }) {
 
                     <div className="csc-sc4s-info-section">
                         <h4>What is SC4S?</h4>
-                        <p>SC4S is a "turnkey" solution that replaces the traditional method of using a Universal Forwarder (UF) to monitor flat files written by a syslog daemon. Instead, SC4S receives syslog traffic directly, parses it in memory using pre-defined vendor filters, and transmits the events to Splunk via the <strong>HTTP Event Collector (HEC)</strong>.</p>
+                        <p>SC4S is a &quot;turnkey&quot; solution that replaces the traditional method of using a Universal Forwarder (UF) to monitor flat files written by a syslog daemon. Instead, SC4S receives syslog traffic directly, parses it in memory using pre-defined vendor filters, and transmits the events to Splunk via the <strong>HTTP Event Collector (HEC)</strong>.</p>
                     </div>
 
                     <div className="csc-sc4s-info-section">
@@ -1505,7 +1505,7 @@ function SC4SInfoModal({ open, onClose, productContext }) {
                             <div className="csc-sc4s-info-card">
                                 <span className="csc-sc4s-info-card-icon" />
                                 <strong>Prescriptive & Repeatable</strong>
-                                <span>Standardized "Splunk-best-practice" approach to syslog, reducing "snowflake" configurations.</span>
+                                <span>Standardized &quot;Splunk-best-practice&quot; approach to syslog, reducing &quot;snowflake&quot; configurations.</span>
                             </div>
                             <div className="csc-sc4s-info-card">
                                 <span className="csc-sc4s-info-card-icon" />
@@ -1520,7 +1520,7 @@ function SC4SInfoModal({ open, onClose, productContext }) {
                             <div className="csc-sc4s-info-card">
                                 <span className="csc-sc4s-info-card-icon" />
                                 <strong>Optimized Search</strong>
-                                <span>Natively balances traffic across all Splunk Indexers via HEC, preventing "hot indexers."</span>
+                                <span>Natively balances traffic across all Splunk Indexers via HEC, preventing &quot;hot indexers.&quot;</span>
                             </div>
                             <div className="csc-sc4s-info-card">
                                 <span className="csc-sc4s-info-card-icon" />
@@ -1561,7 +1561,7 @@ function SC4SInfoModal({ open, onClose, productContext }) {
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-warn">
                                 <span className="csc-sc4s-info-bp-marker" />
                                 <div>
-                                    <strong>Avoid Direct "514" Ingestion</strong>
+                                    <strong>Avoid Direct &quot;514&quot; Ingestion</strong>
                                     <p>Sending raw UDP/514 traffic directly to a Splunk Heavy Forwarder or Indexer is a deprecated practice. It lacks buffering, creates load-balancing issues, and often results in malformed data.</p>
                                 </div>
                             </div>
@@ -1576,7 +1576,7 @@ function SC4SInfoModal({ open, onClose, productContext }) {
                                 <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Use a TA on a Heavy Forwarder</strong>
-                                    <p>Only for "micro" environments or single-integration POCs where the overhead of a container runtime is not feasible.</p>
+                                    <p>Only for &quot;micro&quot; environments or single-integration POCs where the overhead of a container runtime is not feasible.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item">
@@ -1594,7 +1594,7 @@ function SC4SInfoModal({ open, onClose, productContext }) {
                         <ul className="csc-sc4s-info-list">
                             <li><strong>Core Requirements:</strong> Dedicated HEC Token, HEC URL (Load Balancer or Indexer Cluster), and a default index.</li>
                             <li><strong>Cisco-Specific Tuning:</strong> Supports flags like <code>SC4S_ENABLE_CISCO_IOS_RAW_MSG=yes</code> to preserve original message format for audit compliance.</li>
-                            <li><strong>Custom Parsers:</strong> Developers can create bespoke "app-parsers" to handle proprietary or legacy syslog formats.</li>
+                            <li><strong>Custom Parsers:</strong> Developers can create bespoke &quot;app-parsers&quot; to handle proprietary or legacy syslog formats.</li>
                         </ul>
                     </div>
 
@@ -1603,7 +1603,7 @@ function SC4SInfoModal({ open, onClose, productContext }) {
                         <ul className="csc-sc4s-info-list csc-sc4s-info-list-notes">
                             <li>SC4S is a <strong>container image</strong>, not a monolithic OVA/Virtual Appliance. While it <em>can</em> be packaged as an appliance, its native form is a container.</li>
                             <li>SC4S <em>can</em> buffer to disk (Disk-Assisted Queues) if the HEC endpoint is down, preventing data loss during network outages.</li>
-                            <li>SC4S's primary goal is <strong>data integrity and performance</strong>, which indirectly supports license efficiency and search performance.</li>
+                            <li>SC4S&#39;s primary goal is <strong>data integrity and performance</strong>, which indirectly supports license efficiency and search performance.</li>
                         </ul>
                     </div>
 
@@ -1995,7 +1995,7 @@ function HFInfoModal({ open, onClose, isCloud }) {
                     )}
 
                     <div className="csc-sc4s-info-section">
-                        <h4>Why Can't SCAN Detect It?</h4>
+                        <h4>Why Can&#39;t SCAN Detect It?</h4>
                         <p>Heavy Forwarders are standalone Splunk instances in your network — they do not register as search peers on the Search Head. SCAN can only detect apps installed on the Search Head cluster and indexer tier, not on independent Heavy Forwarders.</p>
                     </div>
 
@@ -2571,7 +2571,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                                 Add-on not installed
                             </div>
                             <div style={{ color: 'var(--text-secondary, #5a5450)', lineHeight: 1.5 }}>
-                                <strong>{addonLabel || addonApp}</strong> is not installed on this search head. Install it to enable index-time parsing (props.conf, transforms.conf) and search-time field extractions for this product's sourcetypes.
+                                <strong>{addonLabel || addonApp}</strong> is not installed on this search head. Install it to enable index-time parsing (props.conf, transforms.conf) and search-time field extractions for this product&#39;s sourcetypes.
                             </div>
                         </div>
                     )}
@@ -2600,7 +2600,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
 
                     {results && sortedSts.length === 0 && (
                         <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-secondary, #5a5450)' }}>
-                            No props.conf stanzas found for this product's sourcetypes.
+                            No props.conf stanzas found for this product&#39;s sourcetypes.
                             This is expected if no add-on is installed.
                         </div>
                     )}
@@ -2702,7 +2702,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                                             <strong><code>{m.key}</code></strong>
                                             <span style={{ fontSize: '10px', padding: '1px 6px', borderRadius: '8px', border: 'none', fontWeight: 600, background: m.difficulty === 'Easy' ? 'rgba(61,133,28,0.10)' : m.difficulty === 'Medium' ? 'rgba(192,118,0,0.10)' : 'rgba(217,24,33,0.10)', color: m.difficulty === 'Easy' ? '#3D851C' : m.difficulty === 'Medium' ? '#C07600' : '#D91821' }}>{m.difficulty}</span>
                                         </div>
-                                        <span style={{ fontSize: '12px', fontStyle: 'italic', color: 'var(--text-secondary, #5a5450)', fontWeight: 600 }}>"{m.nickname}"</span>
+                                        <span style={{ fontSize: '12px', fontStyle: 'italic', color: 'var(--text-secondary, #5a5450)', fontWeight: 600 }}>&quot;{m.nickname}&quot;</span>
                                         <span>{m.desc}</span>
                                         {m.gotcha && (
                                             <span style={{ fontSize: '11px', color: 'var(--text-secondary, #5a5450)' }}>{m.gotcha}</span>
@@ -2719,7 +2719,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                         <h4>Why Does This Matter?</h4>
                         <p style={{ marginBottom: 14, fontSize: '13px', lineHeight: 1.6 }}>
                             Without explicit props.conf settings, you are asking Splunk to <em>guess</em> how to onboard your data.
-                            Don't let Splunk guess — give it a recipe. A well-defined recipe means Splunk spends its CPU on
+                            Don&#39;t let Splunk guess — give it a recipe. A well-defined recipe means Splunk spends its CPU on
                             answering your searches, not on figuring out where one event ends and the next begins.
                         </p>
                         <div className="csc-sc4s-info-bp">
@@ -2728,11 +2728,11 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                                     <strong>Up to 60% CPU Reduction — Measured</strong>
                                     <p>Splunk Professional Services has documented that providing explicit Magic Eight values can
                                     <strong> reduce the CPU and wall-clock cost of ingesting a data set by as much as 60%</strong>.
-                                    The two biggest contributors are SHOULD_LINEMERGE (disabling the aggregator's 4-regex heuristic cycle)
+                                    The two biggest contributors are SHOULD_LINEMERGE (disabling the aggregator&#39;s 4-regex heuristic cycle)
                                     and TIME_FORMAT (eliminating the datetime.xml keyring scan). These savings are cumulative — each
                                     setting you define removes an entire phase of guesswork from the indexing pipeline.</p>
                                     <p className="scan-m8-subtle" style={{ fontSize: '11px', marginTop: 6 }}>
-                                        Source: <em>"The Importance of Being Earnest/Propped"</em> — Splunk Professional Services
+                                        Source: <em>&quot;The Importance of Being Earnest/Propped&quot;</em> — Splunk Professional Services
                                     </p>
                                 </div>
                             </div>
@@ -2741,12 +2741,12 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                                     <strong>The SHOULD_LINEMERGE Cost — 4 Regexes × Every Line Boundary</strong>
                                     <p>When SHOULD_LINEMERGE = true (the default), the aggregator processor runs <strong>four separate
                                     regex evaluations</strong> (BREAK_ONLY_BEFORE, MUST_NOT_BREAK_BEFORE, MUST_BREAK_AFTER,
-                                    MUST_NOT_BREAK_AFTER) on <strong>every single line boundary</strong> to decide whether to "glue"
+                                    MUST_NOT_BREAK_AFTER) on <strong>every single line boundary</strong> to decide whether to &quot;glue&quot;
                                     adjacent lines into one event.</p>
                                     <p style={{ marginTop: 6 }}>For a data source ingesting <strong>1 million events per day</strong> with
-                                    an average of 5 lines each, that's <strong>5 million line boundaries × 4 regexes = 20 million
-                                    unnecessary regex operations per day</strong> — all to decide something you already know: "each
-                                    line is its own event." Setting SHOULD_LINEMERGE = false eliminates the entire aggregation phase.</p>
+                                    an average of 5 lines each, that&#39;s <strong>5 million line boundaries × 4 regexes = 20 million
+                                    unnecessary regex operations per day</strong> — all to decide something you already know: &quot;each
+                                    line is its own event.&quot; Setting SHOULD_LINEMERGE = false eliminates the entire aggregation phase.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-info">
@@ -2754,7 +2754,7 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                                     <strong>The datetime.xml Tax — 30+ Patterns Tested Per Event</strong>
                                     <p>Without an explicit TIME_FORMAT, Splunk loads datetime.xml — a file containing <strong>30+
                                     timestamp patterns</strong> — and tries each one sequentially against every event, like a janitor
-                                    trying every key on a giant keyring to open one door. With 1 million events, that's potentially
+                                    trying every key on a giant keyring to open one door. With 1 million events, that&#39;s potentially
                                     <strong>30 million pattern tests per day</strong>. An explicit strptime format makes it a single
                                     O(1) operation per event. Worse, auto-detection can produce <em>wrong timestamps</em> — serial
                                     numbers, IP octets, or build IDs that look like dates — causing events to appear at incorrect times.</p>
@@ -2769,9 +2769,9 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                                     props.conf), the chef goes straight to cooking.</p>
                                     <p style={{ marginTop: 6 }}>The impact compounds: <strong>faster indexing = more headroom for searches</strong>. Your indexers have
                                     a finite CPU budget. Every cycle spent on heuristic guesswork during ingestion is a cycle stolen from
-                                    search processing. When you optimize props.conf, you're not just making ingestion faster — you're making
-                                    your entire Splunk deployment faster because the indexers aren't burning CPU trying to figure out
-                                    data they've already been told how to handle.</p>
+                                    search processing. When you optimize props.conf, you&#39;re not just making ingestion faster — you&#39;re making
+                                    your entire Splunk deployment faster because the indexers aren&#39;t burning CPU trying to figure out
+                                    data they&#39;ve already been told how to handle.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-warn">
@@ -2779,9 +2779,9 @@ function MagicEightModal({ open, onClose, sourcetypes, productName, addonApp, ad
                                     <strong>The Cascade: Missing One Setting Amplifies Others</strong>
                                     <p>These six settings are interconnected. Without TIME_PREFIX, Splunk scans the entire event for timestamps — but
                                     that scan uses TIME_FORMAT (or datetime.xml), which is bounded by MAX_TIMESTAMP_LOOKAHEAD. Without
-                                    LINE_BREAKER, events aren't properly split — so SHOULD_LINEMERGE kicks in to try to reassemble them,
+                                    LINE_BREAKER, events aren&#39;t properly split — so SHOULD_LINEMERGE kicks in to try to reassemble them,
                                     triggering 4 regexes per boundary. And without TRUNCATE tuning, multi-line events silently lose data.
-                                    Each missing setting doesn't just add cost — it amplifies the cost of every other missing setting.</p>
+                                    Each missing setting doesn&#39;t just add cost — it amplifies the cost of every other missing setting.</p>
                                 </div>
                             </div>
                         </div>
@@ -2922,7 +2922,7 @@ function SOARInfoModal({ open, onClose, soarConnectorUids, splunkbaseData, produ
                                 <span className="csc-sc4s-info-bp-marker" />
                                 <div>
                                     <strong>Install Connectors from Splunkbase</strong>
-                                    <p>SOAR connectors are installed within SOAR's "Apps" menu, not via Splunk Enterprise. Download from Splunkbase and import into your SOAR instance.</p>
+                                    <p>SOAR connectors are installed within SOAR&#39;s &quot;Apps&quot; menu, not via Splunk Enterprise. Download from Splunkbase and import into your SOAR instance.</p>
                                 </div>
                             </div>
                             <div className="csc-sc4s-info-bp-item csc-sc4s-info-bp-good">
@@ -3026,7 +3026,7 @@ function ITOpsContentModal({ open, onClose, itsiContentPack, iteLearnContent, it
                             <h3>IT Operations</h3>
                             <p>
                                 {productName ? <strong>{productName}</strong> : 'This product'} has ITOps content available
-                                across Splunk's operations ecosystem.
+                                across Splunk&#39;s operations ecosystem.
                                 {hasItsi && <>{' '}An <strong>ITSI Content Pack</strong> provides pre-built service templates and KPIs.</>}
                                 {hasIteLearn && <>{' '}<strong>{procCount} IT Essentials Learn</strong> procedures are available.</>}
                             </p>
@@ -3179,7 +3179,7 @@ function SecOpsContentModal({ open, onClose, productName, esCompatible, cimDataM
                             <h3>Security Operations</h3>
                             <p>
                                 {productName ? <strong>{productName}</strong> : 'This product'} has security content available
-                                across Splunk's SecOps ecosystem.
+                                across Splunk&#39;s SecOps ecosystem.
                                 {esCompatible && <>{' '}Data is <strong>CIM-compliant</strong> for Enterprise Security.</>}
                                 {hasSse && <>{' '}<strong>{sseCount} Security Essentials</strong> use cases are available.</>}
                             </p>
@@ -5225,7 +5225,7 @@ function ProductCard({ product, installedApps, appStatuses, indexerApps, sourcet
                                 }}
                             />
                             <p style={{ fontSize: '11px', color: 'var(--faint-color, #888)', marginTop: '6px', lineHeight: '1.5' }}>
-                                Format: <code style={{ background: 'var(--code-bg, #e8e8e8)', padding: '1px 4px', borderRadius: '3px' }}>app_name/view_name</code> or just <code style={{ background: 'var(--code-bg, #e8e8e8)', padding: '1px 4px', borderRadius: '3px' }}>view_name</code> (defaults to the product's add-on app).
+                                Format: <code style={{ background: 'var(--code-bg, #e8e8e8)', padding: '1px 4px', borderRadius: '3px' }}>app_name/view_name</code> or just <code style={{ background: 'var(--code-bg, #e8e8e8)', padding: '1px 4px', borderRadius: '3px' }}>view_name</code> (defaults to the product&#39;s add-on app).
                                 Saved to <code style={{ background: 'var(--code-bg, #e8e8e8)', padding: '1px 4px', borderRadius: '3px' }}>local/products.conf</code> — survives app upgrades. Leave blank to clear.
                             </p>
                             {customDashMsg && (
@@ -6502,13 +6502,13 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
                             <div className="csc-custom-form-row">
                                 <label>Docs URL</label>
                                 <input type="url" value={addonDocsUrl} onChange={e => setAddonDocsUrl(e.target.value)} placeholder="e.g. https://docs.splunk.com/..." />
-                                <span className="csc-custom-form-hint">Link to the add-on's documentation page.</span>
+                                <span className="csc-custom-form-hint">Link to the add-on&#39;s documentation page.</span>
                             </div>
                         </div>
                         <div className="csc-custom-form-row">
                             <label>Troubleshooting URL</label>
                             <input type="url" value={addonTroubleshootUrl} onChange={e => setAddonTroubleshootUrl(e.target.value)} placeholder="e.g. https://docs.splunk.com/.../troubleshoot" />
-                            <span className="csc-custom-form-hint">Link to the add-on's troubleshooting guide. Shows as a link on the card.</span>
+                            <span className="csc-custom-form-hint">Link to the add-on&#39;s troubleshooting guide. Shows as a link on the card.</span>
                         </div>
                     </div>
 
@@ -6518,7 +6518,7 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
                         <div className="csc-custom-form-row">
                             <label>Learn More URL</label>
                             <input type="url" value={learnMoreUrl} onChange={e => setLearnMoreUrl(e.target.value)} placeholder="e.g. https://www.cisco.com/go/secure-firewall" />
-                            <span className="csc-custom-form-hint">Link to the product's official page or documentation.</span>
+                            <span className="csc-custom-form-hint">Link to the product&#39;s official page or documentation.</span>
                         </div>
                     </div>
 
@@ -6565,12 +6565,12 @@ function CustomProductFormModal({ open, onClose, onSave, editProduct, cloneProdu
                             <div className="csc-custom-form-row">
                                 <label>Aliases (former names)</label>
                                 <input type="text" value={aliases} onChange={e => setAliases(e.target.value)} placeholder="e.g. Firepower, ASA" />
-                                <span className="csc-custom-form-hint">Shows "Formerly: ..." on the card and helps with search.</span>
+                                <span className="csc-custom-form-hint">Shows &quot;Formerly: ...&quot; on the card and helps with search.</span>
                             </div>
                             <div className="csc-custom-form-row">
                                 <label>Legacy App UIDs</label>
                                 <input type="text" value={legacyUids} onChange={e => setLegacyUids(e.target.value)} placeholder="e.g. Splunk_TA_cisco-old, cisco_legacy_ta" />
-                                <span className="csc-custom-form-hint">Comma-separated app folder names of previous/retired add-ons. Enables "Legacy App" detection on the card.</span>
+                                <span className="csc-custom-form-hint">Comma-separated app folder names of previous/retired add-ons. Enables &quot;Legacy App&quot; detection on the card.</span>
                             </div>
                             <div className="csc-custom-form-row">
                                 <label>Value Proposition</label>
@@ -7538,7 +7538,7 @@ function PersonaModal({ open, onClose, onSelectPersona, products }) {
             <Modal.Header title="Quick Start — Choose Your Role" />
             <Modal.Body>
                 <div className="csc-persona-intro">
-                    Select your primary role to personalize your view. We'll filter to the most relevant products
+                    Select your primary role to personalize your view. We&#39;ll filter to the most relevant products
                     and pre-add top recommendations to <strong>My Products</strong>.
                     <span className="csc-persona-intro-hint">You can change this anytime via the role button in the header.</span>
                 </div>
@@ -9579,7 +9579,7 @@ function SCANProductsPage() {
                 <div id="detected_products">
                 <CollapsiblePanel headingLevel={2} title={renderSectionTitle('Data Detected', detectedProducts.length, detectedProducts, { pulse: true })} open={effectivePanelOpen.detected_products} onChange={handlePanelToggle} panelId="detected_products">
                     <div style={{ padding: '8px 12px', marginBottom: '12px', background: 'var(--status-info-bg, #f0f9ff)', borderLeft: '4px solid var(--color-primary-hover, #02C8FF)', borderRadius: '4px', fontSize: '13px', color: 'var(--page-color, #333)' }}>
-                        These products have <strong>active sourcetype data flowing</strong> into your Splunk environment but haven't been added to your configured list yet. Click <strong>Add to My Products</strong> to start managing them.
+                        These products have <strong>active sourcetype data flowing</strong> into your Splunk environment but haven&#39;t been added to your configured list yet. Click <strong>Add to My Products</strong> to start managing them.
                     </div>
                     <div className="csc-card-grid">
                         {detectedProducts.map((p) => (
@@ -9786,7 +9786,7 @@ function SCANProductsPage() {
                 panelId="custom_products"
             >
                 <div className="csc-custom-section-banner">
-                    Products you've added beyond the official Cisco catalog. Custom cards are stored in <code>local/products.conf</code> and survive app upgrades.
+                    Products you&#39;ve added beyond the official Cisco catalog. Custom cards are stored in <code>local/products.conf</code> and survive app upgrades.
                     {configuredIdSet.size > 0 && filteredCustomProducts.length !== unconfiguredCustomProducts.length && (
                         <span style={{ marginLeft: '6px', fontStyle: 'italic', opacity: 0.8 }}>
                             ({filteredCustomProducts.length - unconfiguredCustomProducts.length} configured — shown above)
