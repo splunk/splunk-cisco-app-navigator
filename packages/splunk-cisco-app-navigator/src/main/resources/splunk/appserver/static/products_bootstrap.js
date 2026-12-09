@@ -1,3 +1,4 @@
+/* global require:readonly */
 /**
  * Bootstrap loader for the Splunk Cisco App Navigator React app.
  *

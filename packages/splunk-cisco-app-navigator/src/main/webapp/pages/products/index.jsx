@@ -1,3 +1,4 @@
+/* global SCAN_DEPENDENCY_VERSIONS:readonly, SCAN_BUILD_HASH:readonly */
 /**
  * Splunk Cisco App Navigator — Products Page ("The Glass Pane")
  *
